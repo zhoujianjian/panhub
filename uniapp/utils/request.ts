@@ -1,4 +1,5 @@
 import { getString, setString, STORAGE_KEYS } from "./storage";
+import { SEARCH_API_TOKEN } from "../config/secret.local";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -68,6 +69,8 @@ export function apiRequestWithHandle<T>(opts: ApiRequestOptions): ApiRequestHand
   const cookie = getString(STORAGE_KEYS.authCookie, "");
   const headers: Record<string, any> = {
     "content-type": "application/json",
+    // 搜索接口认证：服务端 nginx 校验 X-Panhub-Token，凭据只存在本地私有配置里
+    "x-panhub-token": SEARCH_API_TOKEN,
     ...(opts.headers || {})
   };
 
