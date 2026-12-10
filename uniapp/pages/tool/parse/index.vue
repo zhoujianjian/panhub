@@ -103,6 +103,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { extractShareUrl } from "../../../utils/parseLink";
 import { OPS_DEFAULT } from "../../../config/ops";
 import {
   parseShareLink,
@@ -135,12 +136,17 @@ const videoList = computed(() => {
   return Array.isArray(list) ? list : [];
 });
 
-/** 「粘贴并解析」：优先读剪贴板，剪贴板无链接时沿用输入框内容 */
+/** 「粘贴并解析」：输入框已有内容就直接解析，空输入框才读剪贴板 */
 function pasteAndParse() {
+  if ((link.value || "").trim()) {
+    runParse();
+    return;
+  }
   uni.getClipboardData({
     success: (res) => {
       const v = String(res?.data || "").trim();
-      if (v && /https?:\/\//i.test(v)) link.value = v;
+      const u = extractShareUrl(v);
+      if (u) link.value = u;
       runParse();
     },
     fail: () => {
@@ -167,16 +173,27 @@ function previewImage(index: number) {
   uni.previewImage({ urls: imageList.value, current: index });
 }
 
+/** 把服务端的技术化报错转成用户能看懂的提示 */
+function friendlyParseError(msg: string): string {
+  if (/数据结构不匹配|有效的小红书内容/.test(msg)) {
+    return "这条链接暂时解析不了，请换成完整的分享链接再试";
+  }
+  return msg;
+}
+
 async function runParse() {
-  const url = (link.value || "").trim();
-  if (!url) {
+  const raw = (link.value || "").trim();
+  if (!raw) {
     error.value = "请先粘贴分享链接，或在上方输入框手动填入";
     return;
   }
-  if (!/^https?:\/\//i.test(url) && !/^[a-z0-9.-]+\.[a-z]{2,}/i.test(url)) {
-    error.value = "这看起来不像一个分享链接，请检查后重试";
+  const url = extractShareUrl(raw);
+  if (!url) {
+    error.value = "没识别到分享链接，请粘贴完整的分享文案或直接粘贴链接";
     return;
   }
+  // 输入框回显为提取出的干净链接，避免整段文案干扰下一次解析
+  if (url !== raw) link.value = url;
 
   loading.value = true;
   error.value = "";
@@ -193,7 +210,7 @@ async function runParse() {
       error.value = resp.msg || "登录状态已失效，请重新进入小程序后重试";
       return;
     }
-    error.value = resp.msg || `解析失败（code ${resp.code}）`;
+    error.value = friendlyParseError(resp.msg || `解析失败（code ${resp.code}）`);
   } finally {
     loading.value = false;
   }
