@@ -478,6 +478,7 @@ export class SearchService {
           note: result.title,
           datetime: result.datetime,
           images: result.images,
+          source: result.source,
         });
       }
     }

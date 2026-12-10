@@ -138,6 +138,7 @@ export class OwnIndexPlugin extends BaseAsyncPlugin {
           },
         ],
         tags: item.tags,
+        source: "ownindex",
       } as SearchResult;
     });
   }

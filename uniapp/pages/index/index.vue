@@ -34,6 +34,9 @@
       </view>
 
       <view v-if="locked" class="notice">搜索已上锁，需要先解锁</view>
+      <view v-if="filteredOutCount > 0" class="notice notice-warn">
+        已按小程序展示规则隐藏 {{ filteredOutCount }} 条不符合要求的内容
+      </view>
       <view v-if="error" class="error-text">{{ error }}</view>
       <view v-if="clientConfig.announcement" class="notice">{{ clientConfig.announcement }}</view>
       <view v-if="showDevInfo" class="dev-row">
@@ -128,7 +131,7 @@
           :key="item.url + ':' + idx"
           class="item"
           @click="copyItem(item)">
-          <text class="item-note">{{ item.note || "未命名条目" }}</text>
+          <text class="item-note"><text v-if="isOwnItem(item)" class="own-badge">自有</text>{{ item.note || "未命名条目" }}</text>
           <view class="item-meta">
             <text class="item-url">{{ displayLinkText(item.url) }}</text>
             <text v-if="item.datetime" class="item-time">{{ formatTime(item.datetime) }}</text>
@@ -138,6 +141,7 @@
               <text v-if="item.password" class="item-pwd" @click.stop="copy(item.password)">
                 提取码 {{ item.password }}
               </text>
+              <text v-else-if="isOwnItem(item)" class="item-src own-src">我的资源库</text>
               <text v-else-if="item.source" class="item-src">来源 {{ item.source }}</text>
             </view>
             <view class="copy-btn" :class="{ done: copiedKey === item.url }">
@@ -155,8 +159,15 @@
     </view>
 
     <view v-if="searched && visibleGroups.length === 0 && !loading" class="card block empty">
-      <text class="empty-title">没有找到匹配结果</text>
-      <text class="empty-desc">换个更具体的说法，或试试英文、简称；也可以点上面的主题词再试一次。</text>
+      <text class="empty-title">
+        {{ filteredOutCount > 0 ? "当前接口没有可用的网盘资源" : "没有找到匹配结果" }}
+      </text>
+      <text class="empty-desc">
+        {{ filteredOutCount > 0
+          ? "接口返回的 " + filteredOutCount + " 条内容不符合小程序展示规则，已全部隐藏。请到「设置」里核对接口地址。"
+          : "换个更具体的说法，或试试英文、简称；也可以点上面的主题词再试一次。" }}
+      </text>
+      <view v-if="filteredOutCount > 0" class="empty-btn" @click="goSettings">去核对接口地址</view>
     </view>
 
     <view class="footer-note">索引自第三方公开页面，请自行核实内容与权利归属。</view>
@@ -189,6 +200,7 @@ import { isDevMode } from "../../utils/env";
 import {
   isMiniappBlockedSearchTerm,
   isMiniappDisplayableTerm,
+  filterMergedLinksForClient,
   maskLinkForDisplay,
 } from "../../utils/miniappSafety";
 
@@ -268,6 +280,18 @@ const showDevInfo = computed(() => isDevMode());
 
 /** 搜索后折叠首屏的工具/主题/历史，让结果紧贴搜索框 */
 const showHomeBlocks = computed(() => !searched.value);
+
+/** 被客户端兜底过滤掉的条数：用于提示「接口返回了不合规内容」 */
+const filteredOutCount = ref(0);
+
+/** 是否是自有索引（自己的网盘）里的条目 */
+function isOwnItem(item: { source?: string }): boolean {
+  return String(item?.source || "").toLowerCase().includes("ownindex");
+}
+
+function goSettings() {
+  uni.navigateTo({ url: "/pages/settings/index" });
+}
 
 /** 记录刚复制成功的条目，按钮短暂变「已复制」作为反馈 */
 const copiedKey = ref("");
@@ -544,18 +568,23 @@ async function onSearch() {
       return;
     }
 
-    merged.value = mergedByType || {};
+    // 兜底：部分第三方后端不认识 miniapp_safe 参数，会直接返回 magnet / 影视标题。
+    // 服务端过滤之外，客户端再拦一道，避免把盗版种子展示给审核。
+    const { data: safeMerged, removed } = filterMergedLinksForClient(
+      mergedByType as Record<string, any>
+    );
+    filteredOutCount.value = removed;
+    merged.value = safeMerged as MergedLinks;
     // 默认展开所有平台，避免用户误以为“结果没显示全”
     expandedSet.value = new Set(
       Object.keys(merged.value || {}).map((k) => normalizePlatformType(k))
     );
-    const totalFromResp = Number(resp?.data?.total ?? resp?.total ?? 0);
-    total.value = Number.isFinite(totalFromResp) ? totalFromResp : 0;
     let linkTotal = 0;
-    for (const k of Object.keys(mergedByType || {})) {
-      const arr = (mergedByType as Record<string, unknown>)[k];
+    for (const k of Object.keys(safeMerged || {})) {
+      const arr = (safeMerged as Record<string, unknown>)[k];
       if (Array.isArray(arr)) linkTotal += arr.length;
     }
+    total.value = linkTotal;
     shareSnapshot.value = {
       term,
       outcome: linkTotal > 0 ? "results" : "empty",
@@ -894,6 +923,37 @@ onShareTimeline(() => {
   font-size: 23rpx;
   color: #374151;
   line-height: 1.5;
+}
+
+.notice-warn {
+  background: rgba(180, 83, 9, 0.07);
+  color: #92400e;
+}
+
+.own-badge {
+  display: inline-block;
+  margin-right: 10rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  font-size: 20rpx;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.own-src {
+  color: #059669;
+}
+
+.empty-btn {
+  align-self: flex-start;
+  margin-top: 16rpx;
+  padding: 14rpx 28rpx;
+  border-radius: 14rpx;
+  background: rgba(37, 99, 235, 0.08);
+  color: #2563eb;
+  font-size: 23rpx;
 }
 
 .error-text {

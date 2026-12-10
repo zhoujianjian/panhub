@@ -14,6 +14,8 @@ export interface SearchResult {
   links: Link[];
   tags?: string[];
   images?: string[];
+  /** 来源插件名，用于前端区分自有索引与公开索引 */
+  source?: string;
 }
 
 export interface MergedLink {

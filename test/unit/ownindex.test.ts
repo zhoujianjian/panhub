@@ -94,6 +94,7 @@ describe("OwnIndexPlugin", () => {
     expect(hit).toBeTruthy();
     expect(hit!.links[0]!.type).toBe(first.platform || inferPlatform(first.url));
     expect(hit!.title).toBe(first.title);
+    expect(hit!.source).toBe("ownindex");
   });
 
   it("无关关键词应返回空数组", async () => {
