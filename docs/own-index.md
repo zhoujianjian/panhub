@@ -122,3 +122,17 @@ BaiduPCS-Go share set /我的资源 # 逐个生成分享链接
 前端不需要任何改动，结果会自然出现在对应网盘分组里，来源标记为 `ownindex`。如果要让用户能区分"官方精选"和"公开索引"，在合并层按 `source` 加个标记即可。
 
 关掉公开源只留自有源，只需要在设置里把 `enabledPlugins` 改成 `["ownindex"]`。
+
+---
+
+## 六、结果里的「自有」标记
+
+`SearchResult.source` 会由合并层透传到 `merged_by_type` 的每条结果里。自有索引插件填的是 `ownindex`，小程序端据此显示绿色「自有」徽章，并把来源文案写成「我的资源库」，与公开索引结果区分开。
+
+涉及的三处：
+
+- `server/core/plugins/ownindex.ts` → `source: "ownindex"`
+- `server/core/services/searchService.ts` → `mergeResultsByType` 透传 `result.source`
+- `uniapp/pages/index/index.vue` → `isOwnItem()` 判断并渲染徽章
+
+如果换了别的数据源想复用这个标记，填同样的 `source` 值即可。

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盘搜小程序 · 交互原型</title>
+<style>
+:root{
+  --bg:#f3f4f9; --card:#ffffff; --text:#111827; --sub:#8b93a1;
+  --line:rgba(17,24,39,.07); --blue:#2563eb; --blue-l:#3b82f6;
+  --green:#10b981; --amber:#b45309;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{width:390px;margin:0;padding:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text)}
+.frame{width:390px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;height:844px;position:relative}
+.status{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:600;background:#fff;flex-shrink:0}
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;background:#fff;flex-shrink:0;position:relative}
+.nav .reset{position:absolute;right:16px;font-size:12px;color:var(--blue);font-weight:400;cursor:pointer}
+.scroll{flex:1;overflow-y:auto;padding:14px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.card{background:var(--card);border-radius:13px;padding:14px;box-shadow:0 3px 10px rgba(17,24,39,.06)}
+.block{margin-top:10px}
+.hero{padding-top:14px;background:linear-gradient(180deg,#eff4ff 0%,#ffffff 62%)}
+.brand-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.brand-name{font-size:16px;font-weight:700}
+.brand-tag{font-size:11px;color:var(--sub)}
+.search-bar{height:48px;display:flex;align-items:center;padding:0 4px 0 13px;background:#f4f5f8;border-radius:12px}
+.search-input{flex:1;font-size:14px;color:var(--text);border:0;background:transparent;outline:none}
+.search-btn{height:39px;min-width:64px;padding:0 15px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:linear-gradient(135deg,var(--blue-l),var(--blue));box-shadow:0 2px 5px rgba(37,99,235,.22);color:#fff;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.search-btn:active{opacity:.8}
+.hero-foot{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero-note{font-size:10.5px;color:#b0b5bd}
+.hero-foot-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.hero-count{font-size:11px;color:#9ca3af}
+.hero-link{font-size:11px;color:var(--blue);cursor:pointer}
+.block-head{display:flex;align-items:center;justify-content:space-between}
+.block-title{font-size:13.5px;font-weight:600}
+.block-more{font-size:11px;color:#9ca3af;cursor:pointer}
+.tool-row{margin-top:13px;display:flex;justify-content:space-between}
+.tool-cell{width:25%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tool-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.tool-label{font-size:11.5px;color:#374151}
+.topic-wrap{margin-top:11px;display:flex;flex-wrap:wrap;gap:7px}
+.topic{flex:0 0 calc((100% - 14px)/3);text-align:center;padding:8px 0;border-radius:8px;background:rgba(37,99,235,.06);color:#1d4ed8;font-size:11.5px;cursor:pointer}
+.topic:active{background:rgba(37,99,235,.14)}
+.history-row{margin-top:11px;display:flex;gap:7px}
+.history-chip{flex-shrink:0;padding:6px 12px;border-radius:999px;border:1px solid rgba(17,24,39,.08);background:#fafafa;color:#4b5563;font-size:12px}
+.filter-row{display:flex;align-items:center;gap:8px}
+.filter-inner{display:flex;gap:6px;flex:1;overflow:hidden}
+.chip{flex-shrink:0;padding:6px 13px;border-radius:999px;background:#f4f5f8;color:#4b5563;font-size:12px;cursor:pointer}
+.chip.active{background:var(--blue);color:#fff;font-weight:500}
+.sort-chip{padding:6px 11px;border-radius:999px;border:1px solid rgba(17,24,39,.1);color:#6b7280;font-size:11px;white-space:nowrap}
+.group-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.group-left{display:flex;align-items:center;gap:6px}
+.gicon{width:18px;height:18px;border-radius:5px;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6b7280}
+.group-name{font-size:14px;font-weight:600}
+.group-count{font-size:10.5px;color:#9ca3af;padding:1px 6px;border-radius:999px;background:rgba(17,24,39,.05)}
+.dot{width:6px;height:6px;border-radius:999px}
+.item{padding:12px 0;border-bottom:1px dashed rgba(17,24,39,.08);cursor:pointer;border-radius:6px;transition:background .12s}
+.item:active{background:rgba(37,99,235,.05)}
+.item:last-child{border-bottom:none;padding-bottom:3px}
+.item-note{display:block;font-size:13.5px;font-weight:500;line-height:1.5}
+.badge{display:inline-block;vertical-align:middle;margin-right:5px;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:500;line-height:1.6}
+.badge.own{background:rgba(16,185,129,.12);color:#059669}
+.badge.own::before{content:"● ";font-size:8px}
+.item-meta{margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+.item-url{font-size:11px;color:#9ca3af}
+.item-time{font-size:10.5px;color:#b0b5bd;flex-shrink:0}
+.item-foot{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.item-tags{flex:1;min-width:0}
+.item-src{font-size:10.5px;color:#b0b5bd}
+.item-pwd{display:inline-block;padding:4px 9px;border-radius:5px;background:rgba(180,83,9,.08);font-size:11px;color:var(--amber)}
+.copy-btn{flex-shrink:0;min-width:110px;height:34px;padding:0 16px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(135deg,var(--blue-l),var(--blue));box-shadow:0 2px 5px rgba(37,99,235,.2);cursor:pointer;user-select:none;transition:all .15s}
+.copy-btn:active{opacity:.78}
+.copy-btn.done{background:var(--green);box-shadow:0 2px 5px rgba(16,185,129,.22)}
+.copy-btn-text{font-size:13px;font-weight:500;color:#fff}
+.footer-note{margin:14px 8px 0;padding-bottom:24px;font-size:10.5px;color:#b0b5bd;text-align:center;line-height:1.5}
+.tool2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tool2-card{background:#fafbfc;border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;gap:10px;align-items:center}
+.tool2-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
+.tool2-name{font-size:12.5px;font-weight:500}
+.tool2-desc{font-size:10px;color:#9ca3af;margin-top:2px;line-height:1.4}
+.rank{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
+.rank:last-child{border-bottom:none}
+.rank-poster{width:42px;height:58px;border-radius:6px;background:#e9ebf0;flex-shrink:0}
+.rank-title{font-size:12.5px;line-height:1.4}
+.rank-score{font-size:11px;color:var(--amber);margin-top:4px}
+.mine-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.mine-row:last-child{border-bottom:none}
+.mine-arrow{color:#c4c8d0;font-size:12px}
+.tabbar{height:56px;background:#fff;display:flex;border-top:1px solid var(--line);flex-shrink:0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#9ca3af;cursor:pointer}
+.tab.active{color:var(--blue);font-weight:600}
+.tab-dot{width:18px;height:18px;border-radius:5px;border:2px solid currentColor;opacity:.5}
+.tab.active .tab-dot{opacity:1;background:currentColor}
+.hint{width:390px;box-sizing:border-box;padding:20px 16px 40px;font-size:13px;line-height:1.8;color:#4b5563;background:#e8eaf0}
+.hint h2{font-size:17px;margin-bottom:10px;color:#111827}
+.hint p{margin-bottom:10px}
+.hint code{background:#fff;padding:1px 6px;border-radius:4px;font-size:12px}
+.hint ul{padding-left:18px}
+.hint li{margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav">盘搜<span class="reset" onclick="reset()">重置</span></div>
+  <div class="scroll" id="scroll">
+
+    <!-- ========== 首页 ========== -->
+    <div id="page-home">
+      <div class="card hero">
+        <div id="brand" class="brand-row">
+          <div class="brand-name">找资料，一个框就够</div>
+          <div class="brand-tag">课程、模板、论文与办公素材</div>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" id="kw" value="线性代数" placeholder="输入关键词，如 线性代数">
+          <div class="search-btn" onclick="doSearch()">搜索</div>
+        </div>
+        <div class="hero-foot">
+          <div class="hero-note" id="hero-note">仅索引公开页面，不存储、不转存文件</div>
+          <div class="hero-foot-right" id="hero-right"></div>
+        </div>
+      </div>
+
+      <div id="home-blocks">
+        <div class="card block">
+          <div class="block-head"><div class="block-title">常用工具</div><div class="block-more" onclick="switchTab('tools')">全部 ›</div></div>
+          <div class="tool-row">
+            <div class="tool-cell"><div class="tool-icon" style="background:rgba(219,39,119,.1);color:#db2777">图</div><div class="tool-label">图片压缩</div></div>
+            <div class="tool-cell"><div class="tool-icon" style="background:rgba(22,163,74,.1);color:#16a34a">码</div><div class="tool-label">二维码</div></div>
+            <div class="tool-cell"><div class="tool-icon" style="background:rgba(2,132,199,.1);color:#0284c7">文</div><div class="tool-label">文本工具</div></div>
+            <div class="tool-cell"><div class="tool-icon" style="background:rgba(234,88,12,.1);color:#ea580c">转</div><div class="tool-label">编码转换</div></div>
+          </div>
+        </div>
+        <div class="card block">
+          <div class="block-head"><div class="block-title">热门主题</div><div class="block-more">换一批 ›</div></div>
+          <div class="topic-wrap">
+            <div class="topic">高等数学</div><div class="topic">线性代数</div><div class="topic">概率论</div>
+            <div class="topic">英语四级</div><div class="topic">计算机二级</div><div class="topic">PPT 模板</div>
+          </div>
+        </div>
+        <div class="card block">
+          <div class="block-head"><div class="block-title">最近搜索</div><div class="block-more">清空</div></div>
+          <div class="history-row"><div class="history-chip">Python 基础</div><div class="history-chip">教资笔试</div><div class="history-chip">Excel 教程</div></div>
+        </div>
+      </div>
+
+      <div id="result-area" style="display:none"></div>
+      <div class="footer-note">索引自第三方公开页面，请自行核实内容与权利归属。</div>
+    </div>
+
+    <!-- ========== 工具 ========== -->
+    <div id="page-tools" style="display:none">
+      <div class="card">
+        <div class="block-title">工具箱</div>
+        <div class="tool2">
+          <div class="tool2-card"><div class="tool2-icon" style="background:rgba(219,39,119,.1);color:#db2777">图</div><div><div class="tool2-name">图片压缩</div><div class="tool2-desc">本地压缩，不上传</div></div></div>
+          <div class="tool2-card"><div class="tool2-icon" style="background:rgba(22,163,74,.1);color:#16a34a">码</div><div><div class="tool2-name">二维码</div><div class="tool2-desc">生成与识别</div></div></div>
+          <div class="tool2-card"><div class="tool2-icon" style="background:rgba(2,132,199,.1);color:#0284c7">文</div><div><div class="tool2-name">文本工具</div><div class="tool2-desc">统计与整理</div></div></div>
+          <div class="tool2-card"><div class="tool2-icon" style="background:rgba(234,88,12,.1);color:#ea580c">转</div><div><div class="tool2-name">编码转换</div><div class="tool2-desc">Base64 / URL</div></div></div>
+        </div>
+      </div>
+      <div class="card block">
+        <div class="block-title">说明</div>
+        <div style="font-size:11.5px;color:#8b93a1;line-height:1.7;margin-top:8px">全部工具在设备本地运行，不上传文件，无需登录。</div>
+      </div>
+    </div>
+
+    <!-- ========== 发现 ========== -->
+    <div id="page-discover" style="display:none">
+      <div class="card">
+        <div class="block-head"><div class="block-title">热门榜单</div><div class="block-more">点片名继续检索</div></div>
+        <div class="rank"><div class="rank-poster"></div><div><div class="rank-title">示例条目 A</div><div class="rank-score">评分 8.7</div></div></div>
+        <div class="rank"><div class="rank-poster"></div><div><div class="rank-title">示例条目 B</div><div class="rank-score">评分 8.4</div></div></div>
+        <div class="rank"><div class="rank-poster"></div><div><div class="rank-title">示例条目 C</div><div class="rank-score">评分 8.1</div></div></div>
+      </div>
+    </div>
+
+    <!-- ========== 我的 ========== -->
+    <div id="page-mine" style="display:none">
+      <div class="card">
+        <div style="font-size:15px;font-weight:600">本地模式</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:5px">历史与设置保存在本机，无需登录</div>
+      </div>
+      <div class="card block">
+        <div class="mine-row"><span>搜索历史</span><span class="mine-arrow">›</span></div>
+        <div class="mine-row"><span>搜索设置</span><span class="mine-arrow">›</span></div>
+        <div class="mine-row"><span>关于</span><span class="mine-arrow">›</span></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="tabbar">
+    <div class="tab active" id="tab-home" onclick="switchTab('home')"><div class="tab-dot"></div>首页</div>
+    <div class="tab" id="tab-tools" onclick="switchTab('tools')"><div class="tab-dot"></div>工具</div>
+    <div class="tab" id="tab-discover" onclick="switchTab('discover')"><div class="tab-dot"></div>发现</div>
+    <div class="tab" id="tab-mine" onclick="switchTab('mine')"><div class="tab-dot"></div>我的</div>
+  </div>
+</div>
+
+<div class="hint">
+  <h2>原型说明</h2>
+  <p>这是小程序页面的<strong>可点击原型</strong>，用来确认布局与交互，不是真实运行的小程序。真实运行请在 HBuilderX 里「运行到微信小程序」。</p>
+  <ul>
+    <li>点 <code>搜索</code> → 看结果态：首屏块自动折叠，结果紧贴搜索框</li>
+    <li>点<strong>整条结果</strong>或右侧蓝色按钮 → 复制，按钮变绿显示「已复制」</li>
+    <li>绿色 <code>自有</code> 徽章 → 标记来自你自己网盘索引的条目</li>
+    <li>点 <code>清空</code> → 回到推荐态；底部 Tab 可切换页面</li>
+  </ul>
+  <p style="margin-top:14px;color:#8b93a1;font-size:12px">对应代码：<code>uniapp/pages/index/index.vue</code><br>自有索引：<code>docs/own-index.md</code></p>
+</div>
+
+<script>
+const RESULTS = `
+  <div class="card block">
+    <div class="filter-row">
+      <div class="filter-inner"><div class="chip active">全部</div><div class="chip">夸克</div><div class="chip">百度</div></div>
+      <div class="sort-chip">默认排序</div>
+    </div>
+  </div>
+  <div class="card block">
+    <div class="group-head">
+      <div class="group-left"><div class="gicon">Q</div><div class="group-name">夸克</div><div class="group-count">3</div></div>
+      <div class="dot" style="background:#0ea5e9"></div>
+    </div>
+    <div class="item" onclick="doCopy(this)">
+      <div class="item-note"><span class="badge own">自有</span>线性代数 同济第六版 教材 PDF + 课后习题答案</div>
+      <div class="item-meta"><div class="item-url">pan.quark.cn/s/a1b2••••</div><div class="item-time">12-10 14:20</div></div>
+      <div class="item-foot"><div class="item-tags"><div class="item-src">我的资源库</div></div><div class="copy-btn"><div class="copy-btn-text">复制链接</div></div></div>
+    </div>
+    <div class="item" onclick="doCopy(this)">
+      <div class="item-note">线性代数 课堂讲义 + 期末复习提纲（含真题）</div>
+      <div class="item-meta"><div class="item-url">pan.quark.cn/s/c3d4••••</div><div class="item-time">12-09 21:05</div></div>
+      <div class="item-foot"><div class="item-tags"><div class="item-src">来源 公开索引</div></div><div class="copy-btn"><div class="copy-btn-text">复制链接</div></div></div>
+    </div>
+    <div class="item" onclick="doCopy(this)">
+      <div class="item-note"><span class="badge own">自有</span>线性代数 习题册 手写详解版</div>
+      <div class="item-meta"><div class="item-url">pan.quark.cn/s/e5f6••••</div><div class="item-time">12-08 10:42</div></div>
+      <div class="item-foot"><div class="item-tags"><div class="item-pwd">提取码 8k2d</div></div><div class="copy-btn"><div class="copy-btn-text">复制链接</div></div></div>
+    </div>
+  </div>
+`;
+
+function doSearch(){
+  document.getElementById('brand').style.display='none';
+  document.getElementById('home-blocks').style.display='none';
+  document.getElementById('hero-note').textContent='点任意一条即可复制链接';
+  document.getElementById('hero-right').innerHTML='<div class="hero-count">65 条</div><div class="hero-link" onclick="reset()">清空</div>';
+  const a=document.getElementById('result-area');
+  a.innerHTML=RESULTS; a.style.display='block';
+  document.getElementById('scroll').scrollTop=130;
+}
+function reset(){
+  document.getElementById('brand').style.display='flex';
+  document.getElementById('home-blocks').style.display='block';
+  document.getElementById('hero-note').textContent='仅索引公开页面，不存储、不转存文件';
+  document.getElementById('hero-right').innerHTML='';
+  const a=document.getElementById('result-area');
+  a.style.display='none'; a.innerHTML='';
+  document.getElementById('scroll').scrollTop=0;
+  switchTab('home');
+}
+function doCopy(el){
+  const b=el.querySelector('.copy-btn');
+  b.classList.add('done');
+  b.querySelector('.copy-btn-text').textContent='已复制';
+  setTimeout(()=>{b.classList.remove('done');b.querySelector('.copy-btn-text').textContent='复制链接';},1600);
+}
+if (new URLSearchParams(location.search).has('result')) { doSearch(); }
+
+function switchTab(name){
+  for(const p of ['home','tools','discover','mine']){
+    document.getElementById('page-'+p).style.display = p===name?'block':'none';
+    document.getElementById('tab-'+p).classList.toggle('active', p===name);
+  }
+  document.getElementById('scroll').scrollTop=0;
+}
+</script>
+</body>
+</html>

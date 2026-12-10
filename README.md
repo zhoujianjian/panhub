@@ -69,6 +69,7 @@ node scripts/check-share-links.mjs links.txt --out 台账.csv --concurrency 3
 - **归因正确**：用户转存 / 拉新的收益落在你的账号上，而不是原分享者
 - **可打包部署**：索引编译成 TS 模块，Node / Docker / Vercel / CF Workers 都能跑
 - **匹配有阈值**：标题 > 标签 > 多词 > 中文双字覆盖，低于 55 分不返回，不制造噪声
+- **结果有徽章**：自有条目在小程序里显示绿色「自有」标记，来源写作「我的资源库」
 
 ```bash
 # 清单用 CSV 或 JSON 维护，生成后重启 dev server 生效
