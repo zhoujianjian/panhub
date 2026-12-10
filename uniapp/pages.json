@@ -46,6 +46,15 @@
       }
     },
     {
+      "path": "pages/mine/resources/index",
+      "style": {
+        "navigationBarTitleText": "我的资源库",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#f3f4f9"
+      }
+    },
+    {
       "path": "pages/tool/image/index",
       "style": {
         "navigationBarTitleText": "图片压缩",
@@ -98,7 +107,7 @@
   },
   "tabBar": {
     "color": "#6b7280",
-    "selectedColor": "#2563eb",
+    "selectedColor": "#07c160",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
@@ -107,8 +116,8 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/tools/index",
-        "text": "工具"
+        "pagePath": "pages/tool/parse/index",
+        "text": "视频解析"
       },
       {
         "pagePath": "pages/discover/index",

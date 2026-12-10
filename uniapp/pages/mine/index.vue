@@ -27,6 +27,17 @@
     </view>
 
     <view class="card menu">
+      <view class="menu-item" @click="goResources">
+        <view class="menu-left">
+          <view class="menu-icon" style="background: rgba(245, 158, 11, 0.14); color: #b45309;">库</view>
+          <view class="menu-text">
+            <text class="menu-title">我的资源库</text>
+            <text class="menu-desc">更新自有资源 · 搜索优先展示</text>
+          </view>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+
       <view class="menu-item" @click="goSettings">
         <view class="menu-left">
           <view class="menu-icon" style="background: rgba(37, 99, 235, 0.10); color: #2563eb;">设</view>
@@ -108,6 +119,10 @@ function searchTerm(term: string) {
 
 function goSettings() {
   uni.navigateTo({ url: "/pages/settings/index" });
+}
+
+function goResources() {
+  uni.navigateTo({ url: "/pages/mine/resources/index" });
 }
 
 function goDiscover() {

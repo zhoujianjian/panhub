@@ -29,7 +29,9 @@
     "test:coverage": "vitest run --coverage",
     "check:links": "node scripts/check-share-links.mjs",
     "deploy:cf": "wrangler deploy",
-    "build:own-index": "node scripts/build-own-index.mjs"
+    "build:own-index": "node scripts/build-own-index.mjs",
+    "build:my-resources": "node scripts/build-my-resources.mjs",
+    "sync:my-resources": "node scripts/sync-my-resources.mjs"
   },
   "dependencies": {
     "TagCloud": "^2.5.0",

@@ -45,16 +45,16 @@
       </view>
     </view>
 
-    <view v-if="showHomeBlocks" class="card block">
-      <view class="block-head">
-        <text class="block-title">常用工具</text>
-        <text class="block-more" @click="goTools">全部 ›</text>
+    <view v-if="showHomeBlocks" class="card block my-card" @click="goResources">
+      <view class="my-card-top">
+        <text class="my-badge">我的资源</text>
+        <text class="my-count">{{ myTotal }} 条已收录</text>
       </view>
-      <view class="tool-row">
-        <view v-for="t in quickTools" :key="t.key" class="tool-cell" @click="openTool(t.url)">
-          <view class="tool-icon" :style="{ background: t.bg, color: t.fg }">{{ t.badge }}</view>
-          <text class="tool-label">{{ t.name }}</text>
-        </view>
+      <text class="my-title">自己网盘里的资料，搜索时优先出现</text>
+      <text class="my-desc">启蒙动画、课程教程、音乐影视…点这里随时更新清单</text>
+      <view class="my-card-foot">
+        <text class="my-link">管理我的资源 ›</text>
+        <text class="my-link secondary" @click.stop="goParseTab">视频解析 ›</text>
       </view>
     </view>
 
@@ -113,6 +113,11 @@
     </view>
 
     <view v-for="group in visibleGroups" :key="group.type" class="card block">
+      <view v-if="group.type === 'mine'" class="mine-banner">
+        <text class="mine-banner-icon">★</text>
+        <text class="mine-banner-text">来自我的资源库 · 优先展示</text>
+        <text class="mine-banner-count">{{ group.items.length }} 条</text>
+      </view>
       <view class="group-head">
         <view class="group-left">
           <image class="group-icon" :src="group.icon" mode="aspectFit" />
@@ -127,7 +132,9 @@
           v-for="(item, idx) in group.visibleItems"
           :key="item.url + ':' + idx"
           class="item"
+          :class="{ 'mine-item': group.type === 'mine' }"
           @click="copyItem(item)">
+          <text v-if="group.type === 'mine'" class="mine-tag">我的网盘 · 直取</text>
           <text class="item-note">{{ item.note || "未命名条目" }}</text>
           <view class="item-meta">
             <text class="item-url">{{ displayLinkText(item.url) }}</text>
@@ -186,6 +193,7 @@ import { useClientConfig } from "../../composables/useClientConfig";
 import { platformColor, platformIcon, platformName, normalizePlatform } from "../../utils/platform";
 import { getJson, getString, setJson, setString, STORAGE_KEYS } from "../../utils/storage";
 import { isDevMode } from "../../utils/env";
+import { getMyResourceStats, mergeMyResourcesFirst } from "../../utils/myResources";
 import {
   isMiniappBlockedSearchTerm,
   isMiniappDisplayableTerm,
@@ -232,13 +240,13 @@ const HOT_TOPICS = [
   "学术论文",
 ];
 
-/** 首屏常用工具，与工具页保持一致 */
-const quickTools = [
-  { key: "image", name: "图片压缩", badge: "图", bg: "rgba(219, 39, 119, 0.10)", fg: "#db2777", url: "/pages/tool/image/index" },
-  { key: "qrcode", name: "二维码", badge: "码", bg: "rgba(22, 163, 74, 0.10)", fg: "#16a34a", url: "/pages/tool/qrcode/index" },
-  { key: "text", name: "文本工具", badge: "文", bg: "rgba(2, 132, 199, 0.10)", fg: "#0284c7", url: "/pages/tool/text/index" },
-  { key: "codec", name: "编码转换", badge: "转", bg: "rgba(234, 88, 12, 0.10)", fg: "#ea580c", url: "/pages/tool/codec/index" },
-];
+/** 我的资源库条数：首屏卡片展示，随本地导入实时更新 */
+const myTotal = ref(0);
+function refreshMyResourceCount() {
+  try {
+    myTotal.value = getMyResourceStats().displayable;
+  } catch {}
+}
 
 /** 主题词一屏 8 个，点「换一批」往后轮换 */
 const TOPIC_PAGE = 6;
@@ -544,16 +552,18 @@ async function onSearch() {
       return;
     }
 
-    merged.value = mergedByType || {};
+    // 自有资源优先：把命中项作为独立分组插到最前，接口返回的分组一条不动
+    merged.value = mergeMyResourcesFirst(mergedByType || {}, term);
     // 默认展开所有平台，避免用户误以为“结果没显示全”
     expandedSet.value = new Set(
       Object.keys(merged.value || {}).map((k) => normalizePlatformType(k))
     );
     const totalFromResp = Number(resp?.data?.total ?? resp?.total ?? 0);
-    total.value = Number.isFinite(totalFromResp) ? totalFromResp : 0;
+    const mineCount = Array.isArray(merged.value.mine) ? merged.value.mine.length : 0;
+    total.value = (Number.isFinite(totalFromResp) ? totalFromResp : 0) + mineCount;
     let linkTotal = 0;
-    for (const k of Object.keys(mergedByType || {})) {
-      const arr = (mergedByType as Record<string, unknown>)[k];
+    for (const k of Object.keys(merged.value || {})) {
+      const arr = (merged.value as Record<string, unknown>)[k];
       if (Array.isArray(arr)) linkTotal += arr.length;
     }
     shareSnapshot.value = {
@@ -601,12 +611,12 @@ function quickSearch(term: string) {
   onSearch();
 }
 
-function goTools() {
-  uni.switchTab({ url: "/pages/tools/index" });
+function goResources() {
+  uni.navigateTo({ url: "/pages/mine/resources/index" });
 }
 
-function openTool(url: string) {
-  uni.navigateTo({ url });
+function goParseTab() {
+  uni.switchTab({ url: "/pages/tool/parse/index" });
 }
 
 function copy(text: string) {
@@ -691,7 +701,12 @@ const allGroups = computed<Group[]>(() => {
       visibleItems
     });
   }
-  list.sort((a, b) => b.items.length - a.items.length);
+  list.sort((a, b) => {
+    // 我的资源库固定置顶，其余仍按条数排序
+    if (a.type === "mine" && b.type !== "mine") return -1;
+    if (b.type === "mine" && a.type !== "mine") return 1;
+    return b.items.length - a.items.length;
+  });
   return list;
 });
 
@@ -723,6 +738,7 @@ onMounted(async () => {
   loadAll();
   loadConfig();
   loadHistory();
+  refreshMyResourceCount();
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
@@ -744,6 +760,7 @@ onShow(async () => {
   loadAll();
   loadConfig();
   loadHistory();
+  refreshMyResourceCount();
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
@@ -908,35 +925,110 @@ onShareTimeline(() => {
   font-size: 21rpx;
 }
 
-/* ---------- 工具入口 ---------- */
-.tool-row {
-  margin-top: 26rpx;
-  display: flex;
-  justify-content: space-between;
+/* ---------- 我的资源入口 ---------- */
+.my-card {
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 72%);
+  border: 1px solid rgba(245, 158, 11, 0.22);
 }
 
-.tool-cell {
-  width: 25%;
+.my-card-top {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.my-badge {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  box-shadow: 0 4rpx 10rpx rgba(234, 88, 12, 0.22);
+  color: #ffffff;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.my-count {
+  font-size: 22rpx;
+  color: #b45309;
+}
+
+.my-title {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.my-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #8b93a1;
+  line-height: 1.6;
+}
+
+.my-card-foot {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.my-link {
+  font-size: 23rpx;
+  color: #b45309;
+  font-weight: 600;
+}
+
+.my-link.secondary {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* ---------- 自有资源结果置顶 ---------- */
+.mine-banner {
+  margin: -4rpx 0 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(234, 88, 12, 0.06));
+  display: flex;
   align-items: center;
   gap: 12rpx;
 }
 
-.tool-icon {
-  width: 92rpx;
-  height: 92rpx;
-  border-radius: 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32rpx;
+.mine-banner-icon {
+  font-size: 26rpx;
+  color: #ea580c;
+}
+
+.mine-banner-text {
+  flex: 1;
+  font-size: 23rpx;
+  color: #b45309;
   font-weight: 600;
 }
 
-.tool-label {
-  font-size: 23rpx;
-  color: #374151;
+.mine-banner-count {
+  font-size: 21rpx;
+  color: #d97706;
+}
+
+.mine-item {
+  padding-left: 20rpx;
+  border-left: 6rpx solid #f59e0b;
+  background: rgba(245, 158, 11, 0.035);
+}
+
+.mine-tag {
+  display: inline-block;
+  margin-bottom: 10rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 10rpx;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 600;
 }
 
 /* ---------- 主题 ---------- */
