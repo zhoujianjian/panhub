@@ -11,6 +11,10 @@ export const PLATFORM_INFO: Record<
   tianyi: { name: "天翼云盘", color: "#ec4899", icon: "/static/icons/tianyi.png" },
   "123": { name: "123网盘", color: "#10b981", icon: "/static/icons/123.png" },
   mobile: { name: "移动云盘", color: "#0ea5e9", icon: "/static/icons/mobile.png" },
+  // 后端可能返回非网盘类型，单独命名，避免统统被归成「其他网盘」造成误解
+  magnet: { name: "磁力链接", color: "#0f766e", icon: "/static/icons/others.png" },
+  ed2k: { name: "电驴链接", color: "#0f766e", icon: "/static/icons/others.png" },
+  torrent: { name: "BT 种子", color: "#0f766e", icon: "/static/icons/others.png" },
   others: { name: "其他网盘", color: "#6b7280", icon: "/static/icons/others.png" }
 };
 

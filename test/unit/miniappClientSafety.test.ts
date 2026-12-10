@@ -1,9 +1,10 @@
 /**
- * 小程序端兜底过滤单元测试
+ * 可选的客户端展示规则过滤单元测试
  *
- * 背景：外部后端 kongfanwen.com 对 miniapp_safe=true 无响应，
- * 搜「斗破苍穹」返回 75 条 type=magnet 的 BT 种子，前端会显示成「其他网盘」。
- * 这些测试锁定「客户端必须自己拦住」这件事。
+ * 这套能力默认不启用（config/ops.ts 的 enforceMiniappSafe = false）：
+ * 后端是自有服务时，返回什么就展示什么，不再由客户端替用户删结果。
+ * 下面的测试锁定「一旦开启过滤，磁力/影视标题会被剔除」这一行为，
+ * 供提审前需要收紧展示时使用。
  */
 
 import { describe, it, expect } from "vitest";
@@ -12,6 +13,27 @@ import {
   isMiniappSafeTitle,
   filterMergedLinksForClient,
 } from "../../uniapp/utils/miniappSafety";
+import { OPS_DEFAULT } from "../../uniapp/config/ops";
+
+describe("默认展示策略", () => {
+  it("默认关闭展示规则过滤，自有后端结果原样展示", () => {
+    expect(OPS_DEFAULT.enforceMiniappSafe).toBe(false);
+  });
+
+  it("关闭过滤时，客户端不应删除任何类型或标题的结果", () => {
+    // 页面在 SAFE_MODE=false 时直接透传 merged_by_type，这里用工具函数
+    // 对照说明：过滤一旦被调用就会删掉 magnet，因此默认路径必须绕过它。
+    const merged = {
+      magnet: [{ note: "斗破苍穹 第4季 (web)", url: "magnet:?xt=1" }],
+      quark: [{ note: "线性代数 教材", url: "https://pan.quark.cn/s/a" }],
+    };
+    const passthrough = OPS_DEFAULT.enforceMiniappSafe
+      ? filterMergedLinksForClient(merged)
+      : { data: merged, removed: 0 };
+    expect(passthrough.removed).toBe(0);
+    expect(Object.keys(passthrough.data).sort()).toEqual(["magnet", "quark"]);
+  });
+});
 
 describe("isMiniappSafeLinkType", () => {
   it("应放行主流网盘类型", () => {

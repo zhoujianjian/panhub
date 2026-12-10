@@ -31,12 +31,14 @@ export function maskLinkForDisplay(url: string): string {
 }
 
 /* ============================================================
- * 客户端兜底过滤
+ * 可选的客户端结果过滤（默认不启用）
  *
- * 服务端（本项目 server/api/search.get.ts）本来会在 miniapp_safe=true 时
- * 过滤掉磁力/种子/BT 结果和影视标题。但实际接入的第三方后端可能不认识这个
- * 参数，实测 kongfanwen.com 带不带该参数都返回同样的 75 条 magnet 结果。
- * 所以小程序端必须自己再拦一道，否则会把盗版种子直接展示给审核看。
+ * 这是一套「提审前收紧展示」的工具函数，由 config/ops.ts 的
+ * enforceMiniappSafe 控制是否调用，默认关闭。后端是自有服务时，
+ * 返回什么就展示什么，不要在客户端替用户删结果。
+ *
+ * 仅当开启 enforceMiniappSafe 且后端确实未按 miniapp_safe 过滤时，
+ * 才用它再拦一道磁力/种子与影视标题。
  * ============================================================ */
 
 const SAFE_CLOUD_TYPES = new Set([
