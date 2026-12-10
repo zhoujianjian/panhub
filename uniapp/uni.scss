@@ -1,0 +1,56 @@
+$panhub-primary: #2563eb;
+$panhub-text: #111827;
+$panhub-muted: #6b7280;
+$panhub-bg: #f7f7fb;
+$panhub-card: #ffffff;
+$panhub-border: rgba(17, 24, 39, 0.08);
+
+page {
+  background: $panhub-bg;
+  color: $panhub-text;
+  font-size: 28rpx;
+}
+
+.container {
+  padding: 28rpx;
+}
+
+.card {
+  background: $panhub-card;
+  border: 1px solid $panhub-border;
+  border-radius: 18rpx;
+  padding: 22rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.muted {
+  color: $panhub-muted;
+}
+
+.btn {
+  background: $panhub-primary;
+  color: #ffffff;
+  border-radius: 14rpx;
+  padding: 16rpx 20rpx;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: $panhub-primary;
+  border: 1px solid rgba(37, 99, 235, 0.35);
+}
+
+.tag {
+  padding: 10rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(37, 99, 235, 0.08);
+  color: $panhub-primary;
+  font-size: 24rpx;
+}
+

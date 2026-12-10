@@ -1,0 +1,12 @@
+{
+  "name": "PanHub-uniapp",
+  "appid": "__UNI__PANHUB__",
+  "description": "公开分享链接信息整理与检索（学习办公向），UniApp 小程序 / H5",
+  "vueVersion": "3",
+  "versionName": "0.1.0",
+  "versionCode": 100,
+  "transformPx": false,
+  "networkTimeout": {
+    "request": 20000
+  }
+}
