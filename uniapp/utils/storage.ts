@@ -8,6 +8,8 @@ export const STORAGE_KEYS = {
   clientConfig: "panhub_uni.clientConfig",
   /** 用户关闭后不再展示「添加到我的小程序」引导 */
   dismissAddMiniTip: "panhub_uni.dismissAddMiniTip",
+  /** 跨 tab 传参：发现页点榜单后，首页 onShow 取这个词发起搜索 */
+  pendingSearchTerm: "panhub_uni.pendingSearchTerm",
 } as const;
 
 export function getString(key: string, fallback = ""): string {

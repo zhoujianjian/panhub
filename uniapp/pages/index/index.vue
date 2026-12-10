@@ -63,6 +63,31 @@
       </view>
     </view>
 
+    <view class="card" style="margin-top: 18rpx;">
+      <view class="row" style="justify-content: space-between;">
+        <text class="section-title">快捷入口</text>
+        <text class="muted quick-more" @click="goTools">全部工具 ›</text>
+      </view>
+      <view class="quick-grid">
+        <view class="quick-item" @click="goDiscover">
+          <view class="quick-icon" style="background: rgba(16, 185, 129, 0.12); color: #0f9d76;">榜</view>
+          <text class="quick-name">影视榜单</text>
+        </view>
+        <view class="quick-item" @click="goTools">
+          <view class="quick-icon" style="background: rgba(139, 92, 246, 0.12); color: #7c3aed;">具</view>
+          <text class="quick-name">工具箱</text>
+        </view>
+        <view class="quick-item" @click="goMine">
+          <view class="quick-icon" style="background: rgba(245, 158, 11, 0.14); color: #b45309;">史</view>
+          <text class="quick-name">搜索历史</text>
+        </view>
+        <view class="quick-item" @click="goSettings">
+          <view class="quick-icon" style="background: rgba(107, 114, 128, 0.12); color: #4b5563;">设</view>
+          <text class="quick-name">搜索设置</text>
+        </view>
+      </view>
+    </view>
+
     <view v-if="showDiscover" class="card" style="margin-top: 18rpx;">
       <view class="section-title">试试这样搜</view>
       <view class="tips">
@@ -675,6 +700,22 @@ function quickSearch(term: string) {
   onSearch();
 }
 
+function goTools() {
+  uni.switchTab({ url: "/pages/tools/index" });
+}
+
+function goDiscover() {
+  uni.switchTab({ url: "/pages/discover/index" });
+}
+
+function goMine() {
+  uni.switchTab({ url: "/pages/mine/index" });
+}
+
+function goSettings() {
+  uni.navigateTo({ url: "/pages/settings/index" });
+}
+
 function copy(text: string) {
   const v = String(text || "");
   if (!v) return;
@@ -815,6 +856,13 @@ onShow(async () => {
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
+
+  // 从发现页/我的页跨 tab 跳转过来时，自动执行一次搜索
+  const pending = getString(STORAGE_KEYS.pendingSearchTerm, "").trim();
+  if (pending) {
+    setString(STORAGE_KEYS.pendingSearchTerm, "");
+    quickSearch(pending);
+  }
 });
 
 onShareAppMessage(() => {
@@ -1125,5 +1173,39 @@ onShareTimeline(() => {
 
 .item-src {
   font-size: 22rpx;
+}
+
+.quick-more {
+  font-size: 22rpx;
+}
+
+.quick-grid {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+
+.quick-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.quick-icon {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.quick-name {
+  font-size: 22rpx;
+  color: $panhub-muted;
 }
 </style>

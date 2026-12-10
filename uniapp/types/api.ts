@@ -21,3 +21,21 @@ export interface SearchResponse {
   merged_by_type?: MergedLinks;
   results?: any[];
 }
+
+export interface DoubanHotItem {
+  id?: number;
+  /** 带评分前缀的标题，如「【8.7】沙丘」 */
+  title: string;
+  url?: string;
+  cover?: string;
+  desc?: string;
+  hot?: number;
+}
+
+export interface DoubanHotData {
+  category: string;
+  items: DoubanHotItem[];
+  hasMore: boolean;
+  page: number;
+  limit: number;
+}
