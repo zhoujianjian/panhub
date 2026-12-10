@@ -1,228 +1,154 @@
 <template>
   <view class="container">
-    <!-- #ifdef MP-WEIXIN -->
-    <view v-if="showAddMiniTip" class="add-mini-tip card">
-      <view class="add-mini-main">
-        <text class="add-mini-title">添加到「我的小程序」</text>
-        <text class="add-mini-desc">
-          很多微信版本右上角 ··· 里没有「添加到我的小程序」。可在微信首页向下拉打开小程序栏，长按本小程序图标选择添加；或用 ··· 里的「收藏」方便回访。
-        </text>
-      </view>
-      <text class="add-mini-dismiss" @click="dismissAddMiniTip">不再提示</text>
-    </view>
-    <!-- #endif -->
-
-    <view class="card">
-      <view class="hero">
-        <text class="hero-title">盘搜</text>
-        <text class="hero-sub">
-          用于整理、检索互联网上已公开的分享链接信息，适合学习办公场景。请勿检索、传播未获授权的作品；请遵守法律法规与平台规则，后果自负。
-        </text>
+    <view class="card hero">
+      <view class="brand-row">
+        <text class="brand-name">找资料，一个框就够</text>
+        <text class="brand-tag">课程、模板、论文与办公素材</text>
       </view>
 
-      <view class="row" style="gap: 16rpx;">
+      <view class="search-bar">
         <input
           class="search-input"
           type="text"
           v-model="kw"
           confirm-type="search"
-          placeholder="输入关键词（如课程、资料主题）"
+          placeholder="输入关键词，如 线性代数"
+          placeholder-style="color:#9ca3af"
           @confirm="onSearch" />
-        <button class="btn" :disabled="loading" @click="onSearch">
-          {{ loading ? "搜索中..." : "搜索" }}
-        </button>
-        <!-- #ifdef MP-WEIXIN -->
-        <button class="btn btn-ghost" open-type="share">分享</button>
-        <!-- #endif -->
-        <button v-if="loading" class="btn btn-ghost" @click="cancelSearch">取消</button>
+        <view class="search-btn" :class="{ busy: loading }" @click="onSearch">
+          {{ loading ? "检索中" : "搜索" }}
+        </view>
       </view>
 
-      <view v-if="loading" class="loading-hint muted">正在检索公开信息，请稍候…</view>
+      <view class="hero-foot">
+        <text class="hero-note">仅索引公开页面，不存储、不转存文件</text>
+        <text v-if="loading" class="hero-link" @click="cancelSearch">取消</text>
+        <text v-else-if="searched && total > 0" class="hero-count">{{ total }} 条</text>
+      </view>
 
-      <view v-if="showDevInfo" class="row info-row">
+      <view v-if="locked" class="notice">搜索已上锁，需要先解锁</view>
+      <view v-if="error" class="error-text">{{ error }}</view>
+      <view v-if="clientConfig.announcement" class="notice">{{ clientConfig.announcement }}</view>
+      <view v-if="showDevInfo" class="dev-row">
         <text class="muted">
-          <text v-if="clientConfig.featureFlags.allowUserPickSources">
-            来源：{{ sourceLabel }} ·
-          </text>
-          并发：{{ settings.concurrency }} · 超时：{{ settings.pluginTimeoutMs }}ms
+          <text v-if="clientConfig.featureFlags.allowUserPickSources">来源 {{ sourceLabel }} · </text>
+          并发 {{ settings.concurrency }} · 超时 {{ settings.pluginTimeoutMs }}ms
           <text v-if="settings.refresh"> · 强刷</text>
         </text>
       </view>
-
-      <view v-if="clientConfig.announcement" class="announce">
-        <text class="announce-text">{{ clientConfig.announcement }}</text>
-      </view>
-
-      <view v-if="locked" class="lock-row">
-        <text class="muted">搜索已上锁，需要先解锁</text>
-      </view>
-
-      <view v-if="error" class="error-text">{{ error }}</view>
-      <view v-if="elapsedMs > 0" class="muted" style="margin-top: 10rpx;">
-        用时 {{ elapsedMs }}ms · 共 {{ total }} 条
-      </view>
     </view>
 
-    <view class="card" style="margin-top: 18rpx;">
-      <view class="row" style="justify-content: space-between;">
-        <text class="section-title">快捷入口</text>
-        <text class="muted quick-more" @click="goTools">全部工具 ›</text>
+    <view class="card block">
+      <view class="block-head">
+        <text class="block-title">常用工具</text>
+        <text class="block-more" @click="goTools">全部 ›</text>
       </view>
-      <view class="quick-grid">
-        <view class="quick-item" @click="goDiscover">
-          <view class="quick-icon" style="background: rgba(16, 185, 129, 0.12); color: #0f9d76;">榜</view>
-          <text class="quick-name">影视榜单</text>
-        </view>
-        <view class="quick-item" @click="goTools">
-          <view class="quick-icon" style="background: rgba(139, 92, 246, 0.12); color: #7c3aed;">具</view>
-          <text class="quick-name">工具箱</text>
-        </view>
-        <view class="quick-item" @click="goMine">
-          <view class="quick-icon" style="background: rgba(245, 158, 11, 0.14); color: #b45309;">史</view>
-          <text class="quick-name">搜索历史</text>
-        </view>
-        <view class="quick-item" @click="goSettings">
-          <view class="quick-icon" style="background: rgba(107, 114, 128, 0.12); color: #4b5563;">设</view>
-          <text class="quick-name">搜索设置</text>
+      <view class="tool-row">
+        <view v-for="t in quickTools" :key="t.key" class="tool-cell" @click="openTool(t.url)">
+          <view class="tool-icon" :style="{ background: t.bg, color: t.fg }">{{ t.badge }}</view>
+          <text class="tool-label">{{ t.name }}</text>
         </view>
       </view>
     </view>
 
-    <view v-if="showDiscover" class="card" style="margin-top: 18rpx;">
-      <view class="section-title">试试这样搜</view>
-      <view class="tips">
-        <text class="tip-line">· 用课程名、资料主题、技能关键词等，比单字更容易命中</text>
-        <text class="tip-line">· 可换英文或简称；结果过多时可加上年份、版本等缩小范围</text>
-        <text class="tip-line">· 点击下方推荐词可一键发起检索</text>
+    <view class="card block">
+      <view class="block-head">
+        <text class="block-title">热门主题</text>
+        <text class="block-more" @click="rotateTopics">换一批 ›</text>
       </view>
-      <view class="row" style="flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx;">
+      <view class="topic-wrap">
+        <view v-for="t in visibleTopics" :key="t" class="topic" @click="quickSearch(t)">{{ t }}</view>
+      </view>
+    </view>
+
+    <view v-if="history.length > 0" class="card block">
+      <view class="block-head">
+        <text class="block-title">最近搜索</text>
+        <text class="block-more" @click="clearHistory">清空</text>
+      </view>
+      <scroll-view class="history-scroll" scroll-x :show-scrollbar="false">
+        <view class="history-row">
+          <view
+            v-for="term in history"
+            :key="term"
+            class="history-chip"
+            @click="quickSearch(term)">
+            {{ term }}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view v-if="platformFilters.length > 0" class="card block">
+      <view class="filter-row">
+        <scroll-view class="filter-scroll" scroll-x :show-scrollbar="false">
+          <view class="filter-inner">
+            <view
+              class="chip"
+              :class="{ active: filterPlatform === 'all' }"
+              @click="filterPlatform = 'all'">
+              全部
+            </view>
+            <view
+              v-for="p in platformFilters"
+              :key="p"
+              class="chip"
+              :class="{ active: filterPlatform === p }"
+              @click="filterPlatform = p">
+              {{ platformName(p) }}
+            </view>
+          </view>
+        </scroll-view>
+        <picker :range="sortLabels" :value="sortIndex" @change="onSortChange">
+          <view class="sort-chip">{{ sortLabels[sortIndex] }}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view v-for="group in visibleGroups" :key="group.type" class="card block">
+      <view class="group-head">
+        <view class="group-left">
+          <image class="group-icon" :src="group.icon" mode="aspectFit" />
+          <text class="group-name">{{ group.name }}</text>
+          <text class="group-count">{{ group.items.length }}</text>
+        </view>
+        <view class="dot" :style="{ background: group.color }" />
+      </view>
+
+      <view class="items">
         <view
-          v-for="t in trySearchSamples"
-          :key="t"
-          class="tag tag-outline"
-          :class="{ 'tag-ops': opsFeaturedTodaySet.has(t) }"
-          @click="quickSearch(t)">
-          {{ t }}
-        </view>
-      </view>
-    </view>
-
-    <view v-if="hotSearches.length > 0" class="card" style="margin-top: 18rpx;">
-      <view class="section-title">推荐词</view>
-      <view class="tags">
-        <view
-          v-for="item in hotSearches"
-          :key="item.term"
-          class="tag"
-          :class="{ 'tag-ops': item.highlight === 'ops' }"
-          @click="quickSearch(item.term)">
-          {{ item.term }}
-        </view>
-      </view>
-    </view>
-
-    <view v-if="history.length > 0" class="card" style="margin-top: 18rpx;">
-      <view class="row" style="justify-content: space-between;">
-        <text class="section-title">历史</text>
-        <text class="muted clear" @click="clearHistory">清空</text>
-      </view>
-      <view class="tags">
-        <view v-for="term in history" :key="term" class="tag" @click="quickSearch(term)">
-          {{ term }}
-        </view>
-      </view>
-    </view>
-
-    <view v-if="platformFilters.length > 0" class="card" style="margin-top: 18rpx;">
-      <view class="row" style="justify-content: space-between; gap: 16rpx;">
-        <view class="row" style="gap: 12rpx; flex: 1; flex-wrap: wrap;">
-          <view
-            class="pill"
-            :class="{ active: filterPlatform === 'all' }"
-            @click="filterPlatform = 'all'">
-            全部
+          v-for="(item, idx) in group.visibleItems"
+          :key="item.url + ':' + idx"
+          class="item">
+          <text class="item-note">{{ item.note || "未命名条目" }}</text>
+          <view class="item-meta">
+            <text class="item-url">{{ displayLinkText(item.url) }}</text>
+            <text v-if="item.datetime" class="item-time">{{ formatTime(item.datetime) }}</text>
           </view>
-          <view
-            v-for="p in platformFilters"
-            :key="p"
-            class="pill"
-            :class="{ active: filterPlatform === p }"
-            @click="filterPlatform = p">
-            {{ platformName(p) }}
-          </view>
-        </view>
-
-        <view class="row" style="gap: 10rpx;">
-          <picker :range="sortLabels" :value="sortIndex" @change="onSortChange">
-            <view class="pill pill-select">{{ sortLabels[sortIndex] }}</view>
-          </picker>
-        </view>
-      </view>
-    </view>
-
-    <view v-if="visibleGroups.length > 0" style="margin-top: 18rpx;">
-      <view
-        v-for="group in visibleGroups"
-        :key="group.type"
-        class="card"
-        style="margin-bottom: 18rpx;">
-        <view class="group-header">
-          <view class="row" style="gap: 14rpx;">
-            <image class="group-icon" :src="group.icon" mode="aspectFit" />
-            <text class="group-title">{{ group.name }}</text>
-            <text class="muted">({{ group.items.length }})</text>
-          </view>
-          <view class="row" style="gap: 10rpx;">
-            <view class="dot" :style="{ background: group.color }" />
-          </view>
-        </view>
-
-        <view class="items">
-          <view
-            v-for="(item, idx) in group.visibleItems"
-            :key="item.url + ':' + idx"
-            class="item">
-            <view class="item-main">
-              <text class="item-note">{{ item.note || "未命名条目" }}</text>
-              <text v-if="item.datetime" class="item-time">{{ formatTime(item.datetime) }}</text>
-            </view>
-            <view class="item-sub">
-              <text class="item-url">{{ displayLinkText(item.url) }}</text>
-              <text v-if="item.password" class="item-pwd">提取码: {{ item.password }}</text>
-              <text v-if="item.source" class="item-src muted">来源: {{ item.source }}</text>
-            </view>
-            <view class="row" style="gap: 12rpx; margin-top: 12rpx;">
-              <button class="btn btn-ghost" @click="copy(item.url)">复制链接</button>
-              <button v-if="item.password" class="btn btn-ghost" @click="copy(item.password)">
-                复制提取码
-              </button>
+          <view class="item-foot">
+            <text v-if="item.password" class="item-pwd">提取码 {{ item.password }}</text>
+            <text v-else-if="item.source" class="item-src">来源 {{ item.source }}</text>
+            <view class="item-actions">
+              <view v-if="item.password" class="mini-btn" @click="copy(item.password)">提取码</view>
+              <view class="mini-btn primary" @click="copy(item.url)">复制链接</view>
             </view>
           </view>
         </view>
+      </view>
 
-        <view v-if="group.items.length > initialVisible" class="row" style="margin-top: 10rpx; justify-content: center;">
-          <button class="btn btn-ghost" @click="toggleGroup(group.type)">
-            {{ expandedSet.has(group.type) ? "收起" : "展开更多" }}
-          </button>
+      <view v-if="group.items.length > initialVisible" class="more-row">
+        <view class="more-btn" @click="toggleGroup(group.type)">
+          {{ expandedSet.has(group.type) ? "收起" : `展开另外 ${group.items.length - initialVisible} 条` }}
         </view>
       </view>
     </view>
 
-    <view v-if="searched && visibleGroups.length === 0 && !loading" class="card" style="margin-top: 18rpx;">
-      <text class="empty-title">暂时没有匹配结果</text>
-      <text class="muted empty-desc">可以换更具体的主题词、试试英文或简称，或点上方推荐词再试。</text>
+    <view v-if="searched && visibleGroups.length === 0 && !loading" class="card block empty">
+      <text class="empty-title">没有找到匹配结果</text>
+      <text class="empty-desc">换个更具体的说法，或试试英文、简称；也可以点上面的主题词再试一次。</text>
     </view>
 
-    <view class="card promo-card">
-      <view class="promo-row">
-        <text class="promo-hint">把介绍文案发到群或朋友圈，方便好友打开小程序</text>
-        <button class="btn btn-ghost promo-btn" @click="copyPromo">复制推广语</button>
-      </view>
-    </view>
-
-    <view class="footer-note muted">
-      展示内容为第三方公开页面链接的索引信息，不代表本站提供或存储任何文件。请自行核实安全性与权利归属，勿传播侵权内容。
-    </view>
+    <view class="footer-note">索引自第三方公开页面，请自行核实内容与权利归属。</view>
 
     <!-- 微信小程序：Banner 广告位（可选） -->
     <!-- #ifdef MP-WEIXIN -->
@@ -240,14 +166,13 @@
 import { computed, onMounted, ref } from "vue";
 import { onLoad, onShow, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { fetchAuthStatus } from "../../api/auth";
-import { fetchHotSearches, recordHotSearch } from "../../api/hot";
+import { recordHotSearch } from "../../api/hot";
 import { searchMergedByTypeWithHandle } from "../../api/search";
 import type { MergedLinkItem, MergedLinks } from "../../types/api";
 import type { SearchSource } from "../../types/settings";
 import { usePanhubSettings } from "../../composables/usePanhubSettings";
 import { useClientConfig } from "../../composables/useClientConfig";
 import { platformColor, platformIcon, platformName, normalizePlatform } from "../../utils/platform";
-import { OPS_DEFAULT } from "../../config/ops";
 import { getJson, getString, setJson, setString, STORAGE_KEYS } from "../../utils/storage";
 import { isDevMode } from "../../utils/env";
 import {
@@ -269,30 +194,56 @@ const elapsedMs = ref(0);
 const total = ref(0);
 const merged = ref<MergedLinks>({});
 
-const hotSearches = ref<Array<{ term: string; count?: number; highlight?: "ops" }>>([]);
 const history = ref<string[]>([]);
 
 const apiBase = ref("");
-const FIXED_HOT_TERMS = [
+
+/**
+ * 首屏展示的主题词：固定白名单，不拉服务端热词。
+ * 服务端热词来自全网搜索，容易混入影视、小说类关键词，是审核最容易判成「资源站」的地方。
+ */
+const HOT_TOPICS = [
   "高等数学",
   "线性代数",
+  "概率论",
   "英语四级",
+  "英语六级",
   "计算机二级",
   "教资笔试",
   "公考申论",
-  "Excel教程",
-  "PPT模板",
-  "面试技巧",
   "考研政治",
   "数据结构",
-  "Python基础",
+  "Python 基础",
+  "Excel 教程",
+  "PPT 模板",
+  "简历模板",
+  "面试技巧",
   "学术论文",
-  "办公软件",
-  "职业技能",
 ];
 
-/** 首屏「试试这样搜」示例（教育/办公向，避免影视类示例词） */
-const TRY_SEARCH_SAMPLES = ["Python", "高等数学", "英语作文", "教资综合素质", "Excel", "数据结构"];
+/** 首屏常用工具，与工具页保持一致 */
+const quickTools = [
+  { key: "image", name: "图片压缩", badge: "图", bg: "rgba(219, 39, 119, 0.10)", fg: "#db2777", url: "/pages/tool/image/index" },
+  { key: "qrcode", name: "二维码", badge: "码", bg: "rgba(22, 163, 74, 0.10)", fg: "#16a34a", url: "/pages/tool/qrcode/index" },
+  { key: "text", name: "文本工具", badge: "文", bg: "rgba(2, 132, 199, 0.10)", fg: "#0284c7", url: "/pages/tool/text/index" },
+  { key: "codec", name: "编码转换", badge: "转", bg: "rgba(234, 88, 12, 0.10)", fg: "#ea580c", url: "/pages/tool/codec/index" },
+];
+
+/** 主题词一屏 8 个，点「换一批」往后轮换 */
+const TOPIC_PAGE = 6;
+const topicOffset = ref(0);
+const visibleTopics = computed(() => {
+  const n = HOT_TOPICS.length;
+  const out: string[] = [];
+  for (let i = 0; i < Math.min(TOPIC_PAGE, n); i++) {
+    out.push(HOT_TOPICS[(topicOffset.value + i) % n]!);
+  }
+  return out;
+});
+
+function rotateTopics() {
+  topicOffset.value = (topicOffset.value + TOPIC_PAGE) % HOT_TOPICS.length;
+}
 
 type ShareOutcome = "none" | "results" | "empty" | "error";
 
@@ -302,44 +253,7 @@ const shareSnapshot = ref<{ term: string; outcome: ShareOutcome; total: number }
   total: 0,
 });
 
-const showAddMiniTip = ref(true);
-
-function pickOpsFeaturedToday(max: number): string[] {
-  const pool = OPS_DEFAULT.opsFeaturedTerms;
-  if (!Array.isArray(pool) || pool.length === 0 || max <= 0) return [];
-  const day = Math.floor(Date.now() / 86400000);
-  const n = pool.length;
-  const out: string[] = [];
-  for (let i = 0; i < Math.min(max, n); i++) {
-    out.push(pool[(day + i) % n]!);
-  }
-  return out;
-}
-
-const opsFeaturedTodayList = computed(() => pickOpsFeaturedToday(2));
-const opsFeaturedTodaySet = computed(() => new Set(opsFeaturedTodayList.value));
-
-const trySearchSamples = computed(() => {
-  const out: string[] = [];
-  const seen = new Set<string>();
-  for (const t of opsFeaturedTodayList.value) {
-    const s = String(t || "").trim();
-    if (s && !seen.has(s)) {
-      seen.add(s);
-      out.push(s);
-    }
-  }
-  for (const t of TRY_SEARCH_SAMPLES) {
-    if (!seen.has(t)) {
-      seen.add(t);
-      out.push(t);
-    }
-  }
-  return out;
-});
-
 const showDevInfo = computed(() => isDevMode());
-const showDiscover = computed(() => !searched.value && !loading.value);
 
 const { settings, loadAll, saveSettings } = usePanhubSettings();
 const {
@@ -384,15 +298,6 @@ function getShareTitle(): string {
     return `盘搜｜「${term}」检索未成功，请稍后再试`;
   }
   return `盘搜｜检索「${term}」相关公开信息`;
-}
-
-function dismissAddMiniTip() {
-  setString(STORAGE_KEYS.dismissAddMiniTip, "1");
-  showAddMiniTip.value = false;
-}
-
-function copyPromo() {
-  copy(OPS_DEFAULT.promoCopyText);
 }
 
 const sortType = computed(() => {
@@ -470,68 +375,6 @@ async function refreshAuthStatus() {
   } catch {
     // ignore
   }
-}
-
-/** 合规：接口返回的热词中过滤易被误判为引导侵权检索的词 */
-function isDisplayableHotTerm(term: string): boolean {
-  const t = String(term || "").trim();
-  if (!t || t.length > 32) return false;
-  if (
-    /电视剧|美剧|韩剧|日剧|泰剧|动漫|综艺|纪录片|在线观看|在线看|全集|未删减|无删减|枪版|抢先版|迅雷|磁力|种子|bt下载|百度云盘资源|网盘资源|高清在线|狂飙|三体|^阿甘|numberblocks/i.test(
-      t
-    )
-  ) {
-    return false;
-  }
-  if ((/^电影$/.test(t) || /电影$/.test(t)) && t.length <= 4) return false;
-  return true;
-}
-
-async function initHotSearches() {
-  const base = (apiBase.value || "").trim();
-  const featured = pickOpsFeaturedToday(2);
-  const featuredSet = new Set(featured);
-  const merged: Array<{ term: string; count?: number; highlight?: "ops" }> = [];
-  const seen = new Set<string>();
-
-  for (const t of featured) {
-    const term = String(t || "").trim();
-    if (term && !seen.has(term) && isDisplayableHotTerm(term)) {
-      seen.add(term);
-      merged.push({ term, highlight: "ops" });
-    }
-  }
-
-  if (base) {
-    try {
-      const resp = await fetchHotSearches(base, 16);
-      const arr = resp?.hotSearches || [];
-      for (const x of arr) {
-        const t = String(x?.term || "").trim();
-        if (t && !seen.has(t) && isDisplayableHotTerm(t)) {
-          seen.add(t);
-          merged.push({
-            term: t,
-            count: x?.count,
-            highlight: featuredSet.has(t) ? "ops" : undefined,
-          });
-        }
-      }
-    } catch {
-      // 接口不可用时仅用本地推荐词
-    }
-  }
-  for (const term of FIXED_HOT_TERMS) {
-    if (!seen.has(term) && isDisplayableHotTerm(term)) {
-      seen.add(term);
-      merged.push({
-        term,
-        highlight: featuredSet.has(term) ? "ops" : undefined,
-      });
-    }
-    if (merged.length >= 24) break;
-  }
-  hotSearches.value = merged.slice(0, 20);
 }
 
 function normalizeSearchSettings() {
@@ -704,16 +547,8 @@ function goTools() {
   uni.switchTab({ url: "/pages/tools/index" });
 }
 
-function goDiscover() {
-  uni.switchTab({ url: "/pages/discover/index" });
-}
-
-function goMine() {
-  uni.switchTab({ url: "/pages/mine/index" });
-}
-
-function goSettings() {
-  uni.navigateTo({ url: "/pages/settings/index" });
+function openTool(url: string) {
+  uni.navigateTo({ url });
 }
 
 function copy(text: string) {
@@ -826,7 +661,6 @@ function onSortChange(e: any) {
 }
 
 onMounted(async () => {
-  showAddMiniTip.value = getString(STORAGE_KEYS.dismissAddMiniTip, "") !== "1";
   loadClientConfig();
   loadAll();
   loadConfig();
@@ -834,7 +668,6 @@ onMounted(async () => {
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
-  await initHotSearches();
 });
 
 onLoad((query) => {
@@ -882,330 +715,405 @@ onShareTimeline(() => {
 </script>
 
 <style scoped lang="scss">
-.hero {
-  margin-bottom: 20rpx;
+.block {
+  margin-top: 20rpx;
 }
 
-.hero-title {
-  display: block;
-  font-size: 40rpx;
-  font-weight: 700;
-  color: rgba(17, 24, 39, 0.92);
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.block-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #111827;
   letter-spacing: 0.02em;
 }
 
-.hero-sub {
-  display: block;
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  line-height: 1.55;
-  color: rgba(17, 24, 39, 0.58);
-}
-
-.loading-hint {
-  margin-top: 12rpx;
-  font-size: 24rpx;
-}
-
-.tips {
-  display: flex;
-  flex-direction: column;
-  gap: 10rpx;
-}
-
-.tip-line {
-  font-size: 24rpx;
-  line-height: 1.5;
-  color: rgba(17, 24, 39, 0.62);
-}
-
-.tag-outline {
-  border: 1px dashed rgba(37, 99, 235, 0.35);
-  background: rgba(37, 99, 235, 0.04);
-  color: #2563eb;
-}
-
-.empty-title {
-  display: block;
-  font-size: 28rpx;
-  font-weight: 600;
-  color: rgba(17, 24, 39, 0.85);
-  margin-bottom: 10rpx;
-}
-
-.empty-desc {
-  display: block;
-  font-size: 24rpx;
-  line-height: 1.55;
-}
-
-.footer-note {
-  margin: 24rpx 8rpx 32rpx;
+.block-more {
   font-size: 22rpx;
-  line-height: 1.45;
-  text-align: center;
+  color: #9ca3af;
 }
 
-.add-mini-tip {
-  margin-bottom: 18rpx;
-  padding: 18rpx 20rpx;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16rpx;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(99, 102, 241, 0.06));
-  border: 1px solid rgba(37, 99, 235, 0.18);
+/* ---------- 头部与搜索 ---------- */
+.hero {
+  padding-top: 28rpx;
+  background: linear-gradient(180deg, #eff4ff 0%, #ffffff 62%);
 }
 
-.add-mini-main {
-  flex: 1;
-  min-width: 0;
+.brand-row {
   display: flex;
   flex-direction: column;
   gap: 8rpx;
 }
 
-.add-mini-title {
+.brand-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #111827;
+}
+
+.brand-tag {
+  font-size: 22rpx;
+  color: #8b93a1;
+}
+
+.search-bar {
+  margin-top: 24rpx;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 8rpx 0 26rpx;
+  background: #f4f5f8;
+  border-radius: 24rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 100%;
+  font-size: 28rpx;
+  color: #111827;
+}
+
+.search-btn {
+  flex-shrink: 0;
+  height: 78rpx;
+  min-width: 128rpx;
+  padding: 0 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 4rpx 10rpx rgba(37, 99, 235, 0.22);
+  color: #ffffff;
   font-size: 28rpx;
   font-weight: 600;
-  color: rgba(17, 24, 39, 0.88);
 }
 
-.add-mini-desc {
-  font-size: 24rpx;
-  line-height: 1.45;
-  color: rgba(17, 24, 39, 0.58);
+.search-btn.busy {
+  opacity: 0.65;
 }
 
-.add-mini-dismiss {
-  flex-shrink: 0;
-  font-size: 24rpx;
-  color: #2563eb;
-  padding: 4rpx 0 4rpx 12rpx;
-}
-
-.tag-ops {
-  border-color: rgba(234, 88, 12, 0.45);
-  background: rgba(234, 88, 12, 0.08);
-  color: #c2410c;
-  font-weight: 600;
-}
-
-.promo-card {
+.hero-foot {
   margin-top: 18rpx;
-}
-
-.promo-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16rpx;
 }
 
-.promo-hint {
-  flex: 1;
-  min-width: 200rpx;
-  font-size: 24rpx;
-  line-height: 1.5;
-  color: rgba(17, 24, 39, 0.65);
+.hero-note {
+  font-size: 21rpx;
+  color: #b0b5bd;
 }
 
-.promo-btn {
-  flex-shrink: 0;
-  font-size: 24rpx;
-  padding: 12rpx 22rpx;
-}
-
-.search-input {
-  flex: 1;
-  height: 72rpx;
-  background: rgba(17, 24, 39, 0.04);
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  border-radius: 14rpx;
-  padding: 0 18rpx;
-  font-size: 28rpx;
-}
-
-.info-row {
-  margin-top: 12rpx;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.announce {
-  margin-top: 12rpx;
-  padding: 12rpx 14rpx;
-  border-radius: 14rpx;
-  background: rgba(37, 99, 235, 0.06);
-  border: 1px solid rgba(37, 99, 235, 0.12);
-}
-
-.announce-text {
-  color: rgba(17, 24, 39, 0.80);
-  font-size: 24rpx;
-  line-height: 1.5;
-}
-
-.lock-row {
-  margin-top: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-}
-
-.error-text {
-  margin-top: 14rpx;
-  color: #dc2626;
-  font-size: 26rpx;
-}
-
-.section-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  margin-bottom: 14rpx;
-}
-
-.clear {
-  font-size: 26rpx;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-}
-
-.pill {
-  padding: 10rpx 14rpx;
-  border-radius: 999rpx;
-  border: 1px solid rgba(17, 24, 39, 0.12);
-  background: rgba(17, 24, 39, 0.02);
-  color: rgba(17, 24, 39, 0.75);
-  font-size: 24rpx;
-}
-
-.pill.active {
-  border-color: rgba(37, 99, 235, 0.35);
-  background: rgba(37, 99, 235, 0.08);
+.hero-link {
+  font-size: 22rpx;
   color: #2563eb;
 }
 
-.pill-select {
-  border-color: rgba(17, 24, 39, 0.14);
-  background: rgba(255, 255, 255, 0.7);
+.hero-count {
+  font-size: 22rpx;
+  color: #9ca3af;
 }
 
-.group-header {
+.notice {
+  margin-top: 16rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 16rpx;
+  background: rgba(37, 99, 235, 0.06);
+  font-size: 23rpx;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.error-text {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #dc2626;
+  line-height: 1.5;
+}
+
+.dev-row {
+  margin-top: 12rpx;
+  font-size: 21rpx;
+}
+
+/* ---------- 工具入口 ---------- */
+.tool-row {
+  margin-top: 26rpx;
   display: flex;
   justify-content: space-between;
+}
+
+.tool-cell {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  margin-bottom: 12rpx;
+  gap: 12rpx;
 }
 
-.group-icon {
-  width: 38rpx;
-  height: 38rpx;
-}
-
-.group-title {
-  font-size: 30rpx;
+.tool-icon {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
   font-weight: 600;
 }
 
+.tool-label {
+  font-size: 23rpx;
+  color: #374151;
+}
+
+/* ---------- 主题 ---------- */
+.topic-wrap {
+  margin-top: 22rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+/* 三列定宽：八条主题词不会出现参差的半行 */
+.topic {
+  flex: 0 0 calc((100% - 28rpx) / 3);
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 16rpx;
+  background: rgba(37, 99, 235, 0.06);
+  color: #1d4ed8;
+  font-size: 23rpx;
+}
+
+/* ---------- 最近搜索 ---------- */
+.history-scroll {
+  margin-top: 22rpx;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.history-row {
+  display: flex;
+  gap: 14rpx;
+}
+
+.history-chip {
+  flex-shrink: 0;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  background: #fafafa;
+  color: #4b5563;
+  font-size: 24rpx;
+}
+
+/* ---------- 筛选 ---------- */
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.filter-scroll {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.filter-inner {
+  display: flex;
+  gap: 12rpx;
+  padding-right: 6rpx;
+}
+
+.chip {
+  flex-shrink: 0;
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+  background: #f4f5f8;
+  color: #4b5563;
+  font-size: 24rpx;
+}
+
+.chip.active {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.sort-chip {
+  flex-shrink: 0;
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  border: 1px solid rgba(17, 24, 39, 0.1);
+  color: #6b7280;
+  font-size: 22rpx;
+}
+
+/* ---------- 结果 ---------- */
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18rpx;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.06);
+}
+
+.group-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.group-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.group-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.group-count {
+  font-size: 21rpx;
+  color: #9ca3af;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(17, 24, 39, 0.05);
+}
+
 .dot {
-  width: 14rpx;
-  height: 14rpx;
+  width: 12rpx;
+  height: 12rpx;
   border-radius: 999rpx;
 }
 
 .items {
   display: flex;
   flex-direction: column;
-  gap: 18rpx;
 }
 
 .item {
-  padding-top: 14rpx;
-  border-top: 1px dashed rgba(17, 24, 39, 0.10);
+  padding: 22rpx 0;
+  border-bottom: 1px dashed rgba(17, 24, 39, 0.08);
 }
 
-.item:first-child {
-  padding-top: 0;
-  border-top: none;
-}
-
-.item-main {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14rpx;
+.item:last-child {
+  border-bottom: none;
+  padding-bottom: 6rpx;
 }
 
 .item-note {
-  font-size: 28rpx;
-  font-weight: 600;
+  display: block;
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #111827;
+  line-height: 1.5;
 }
 
-.item-time {
-  font-size: 24rpx;
-  color: rgba(17, 24, 39, 0.55);
-}
-
-.item-sub {
+.item-meta {
   margin-top: 8rpx;
   display: flex;
-  flex-direction: column;
-  gap: 8rpx;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
 }
 
 .item-url {
-  font-size: 24rpx;
-  color: rgba(17, 24, 39, 0.70);
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+.item-time {
+  flex-shrink: 0;
+  font-size: 21rpx;
+  color: #b0b5bd;
+}
+
+.item-foot {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
 }
 
 .item-pwd {
-  font-size: 24rpx;
-  color: rgba(17, 24, 39, 0.60);
+  font-size: 22rpx;
+  color: #b45309;
 }
 
 .item-src {
-  font-size: 22rpx;
+  font-size: 21rpx;
+  color: #b0b5bd;
 }
 
-.quick-more {
-  font-size: 22rpx;
-}
-
-.quick-grid {
+.item-actions {
   display: flex;
-  justify-content: space-between;
-  margin-top: 20rpx;
+  gap: 12rpx;
 }
 
-.quick-item {
-  flex: 1;
+.mini-btn {
+  padding: 10rpx 22rpx;
+  border-radius: 12rpx;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #2563eb;
+  font-size: 22rpx;
+}
+
+.mini-btn.primary {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: transparent;
+  font-weight: 500;
+}
+
+.more-row {
+  margin-top: 18rpx;
+}
+
+.more-btn {
+  padding: 18rpx 0;
+  border-radius: 16rpx;
+  background: rgba(37, 99, 235, 0.05);
+  color: #2563eb;
+  font-size: 23rpx;
+  text-align: center;
+}
+
+/* ---------- 空态与页脚 ---------- */
+.empty {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 10rpx;
 }
 
-.quick-icon {
-  width: 76rpx;
-  height: 76rpx;
-  border-radius: 22rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28rpx;
+.empty-title {
+  font-size: 27rpx;
   font-weight: 600;
+  color: #111827;
 }
 
-.quick-name {
-  font-size: 22rpx;
-  color: $panhub-muted;
+.empty-desc {
+  font-size: 23rpx;
+  color: #9ca3af;
+  line-height: 1.6;
+}
+
+.footer-note {
+  margin: 28rpx 8rpx 40rpx;
+  font-size: 21rpx;
+  color: #b0b5bd;
+  text-align: center;
+  line-height: 1.5;
 }
 </style>

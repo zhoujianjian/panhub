@@ -11,8 +11,8 @@
 
     <!-- 豆瓣榜单 -->
     <view class="section-head">
-      <text class="section-title">影视榜单</text>
-      <text class="muted section-hint">点片名直接搜资源</text>
+      <text class="section-title">热门榜单</text>
+      <text class="muted section-hint">点片名继续检索</text>
     </view>
 
     <scroll-view class="tabs" scroll-x :show-scrollbar="false">
@@ -82,7 +82,7 @@
     <view class="card tip-card">
       <text class="tip-title">关于榜单</text>
       <text class="tip-text">
-        榜单数据来自公开的豆瓣页面，仅用于发现影视条目；点击片名会用关键词检索公开分享信息。
+        榜单数据来自公开的评分页面，仅作内容索引参考；点击片名会用该关键词继续检索公开信息。
       </text>
     </view>
   </view>
@@ -166,12 +166,12 @@ onMounted(() => {
 });
 
 onShareAppMessage(() => ({
-  title: "盘搜 · 豆瓣影视榜单",
+  title: "盘搜 · 热门榜单",
   path: "/pages/discover/index",
 }));
 
 onShareTimeline(() => ({
-  title: "盘搜 · 豆瓣影视榜单",
+  title: "盘搜 · 热门榜单",
 }));
 </script>
 

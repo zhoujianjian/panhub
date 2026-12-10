@@ -42,7 +42,7 @@
         <view class="menu-left">
           <view class="menu-icon" style="background: rgba(16, 185, 129, 0.12); color: #0f9d76;">榜</view>
           <view class="menu-text">
-            <text class="menu-title">影视榜单</text>
+            <text class="menu-title">热门榜单</text>
             <text class="menu-desc">豆瓣 Top250 / 口碑榜</text>
           </view>
         </view>
@@ -123,12 +123,12 @@ onShow(() => {
 });
 
 onShareAppMessage(() => ({
-  title: "盘搜 · 一个搜索框搜遍网盘资源",
+  title: "盘搜 · 资料检索与常用工具",
   path: "/pages/index/index",
 }));
 
 onShareTimeline(() => ({
-  title: "盘搜 · 一个搜索框搜遍网盘资源",
+  title: "盘搜 · 资料检索与常用工具",
 }));
 </script>
 

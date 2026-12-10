@@ -1,7 +1,7 @@
 $panhub-primary: #2563eb;
 $panhub-text: #111827;
 $panhub-muted: #6b7280;
-$panhub-bg: #f7f7fb;
+$panhub-bg: #f3f4f9;
 $panhub-card: #ffffff;
 $panhub-border: rgba(17, 24, 39, 0.08);
 
@@ -17,9 +17,9 @@ page {
 
 .card {
   background: $panhub-card;
-  border: 1px solid $panhub-border;
-  border-radius: 18rpx;
-  padding: 22rpx;
+  border-radius: 26rpx;
+  padding: 28rpx;
+  box-shadow: 0 6rpx 20rpx rgba(17, 24, 39, 0.06);
 }
 
 .row {

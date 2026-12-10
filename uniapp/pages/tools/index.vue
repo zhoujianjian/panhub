@@ -2,43 +2,41 @@
   <view class="container">
     <view class="card hero">
       <text class="hero-title">工具箱</text>
-      <text class="hero-sub">搜索与常用小工具集中在这里，新工具会陆续上线</text>
+      <text class="hero-sub">图片、二维码、文字、编码，手机上随手处理完。全部本地完成，不联网也不上传。</text>
     </view>
 
-    <view class="section-title">已上线</view>
+    <view class="section-title">效率工具</view>
     <view class="grid">
-      <view
-        v-for="tool in onlineTools"
-        :key="tool.key"
-        class="tool card"
-        @click="onToolTap(tool)">
+      <view v-for="tool in utilTools" :key="tool.key" class="tool card" @click="open(tool)">
         <view class="tool-icon" :style="{ background: tool.bg, color: tool.fg }">
           {{ tool.badge }}
         </view>
-        <text class="tool-name">{{ tool.name }}</text>
-        <text class="tool-desc">{{ tool.desc }}</text>
+        <view class="tool-text">
+          <text class="tool-name">{{ tool.name }}</text>
+          <text class="tool-desc">{{ tool.desc }}</text>
+        </view>
       </view>
     </view>
 
-    <view class="section-title">即将上线</view>
+    <view class="section-title">搜索与内容</view>
     <view class="grid">
-      <view
-        v-for="tool in comingTools"
-        :key="tool.key"
-        class="tool card tool-disabled"
-        @click="onComingTap(tool)">
+      <view v-for="tool in contentTools" :key="tool.key" class="tool card" @click="open(tool)">
         <view class="tool-icon" :style="{ background: tool.bg, color: tool.fg }">
           {{ tool.badge }}
         </view>
-        <text class="tool-name">{{ tool.name }}</text>
-        <text class="tool-desc">{{ tool.desc }}</text>
+        <view class="tool-text">
+          <text class="tool-name">{{ tool.name }}</text>
+          <text class="tool-desc">{{ tool.desc }}</text>
+        </view>
       </view>
     </view>
 
     <view class="card tip-card">
-      <text class="tip-title">想先要哪个工具？</text>
-      <text class="tip-text">在「我的 - 意见反馈」告诉我们，需求多的优先排期。</text>
+      <text class="tip-title">还想要什么工具？</text>
+      <text class="tip-text">在「我的 - 意见反馈」说一声，需求多的先做。新工具都会做成免登录、离线可用的形态。</text>
     </view>
+
+    <view class="footer-note">所有工具都在本机完成处理，不采集、不上传你的图片与文字。</view>
   </view>
 </template>
 
@@ -52,88 +50,109 @@ interface ToolItem {
   badge: string;
   bg: string;
   fg: string;
-  /** 已上线工具的跳转方式 */
-  action?: "search" | "discover" | "mine" | "settings";
+  action: "tab" | "navigate";
+  url: string;
 }
 
-const onlineTools: ToolItem[] = [
+const utilTools: ToolItem[] = [
+  {
+    key: "image",
+    name: "图片压缩",
+    desc: "本地压到更小",
+    badge: "图",
+    bg: "rgba(219, 39, 119, 0.10)",
+    fg: "#db2777",
+    action: "navigate",
+    url: "/pages/tool/image/index",
+  },
+  {
+    key: "qrcode",
+    name: "二维码",
+    desc: "生成与识别",
+    badge: "码",
+    bg: "rgba(22, 163, 74, 0.10)",
+    fg: "#16a34a",
+    action: "navigate",
+    url: "/pages/tool/qrcode/index",
+  },
+  {
+    key: "text",
+    name: "文本工具",
+    desc: "字数与批量整理",
+    badge: "文",
+    bg: "rgba(2, 132, 199, 0.10)",
+    fg: "#0284c7",
+    action: "navigate",
+    url: "/pages/tool/text/index",
+  },
+  {
+    key: "codec",
+    name: "编码转换",
+    desc: "Base64 / 时间戳",
+    badge: "转",
+    bg: "rgba(234, 88, 12, 0.10)",
+    fg: "#ea580c",
+    action: "navigate",
+    url: "/pages/tool/codec/index",
+  },
+];
+
+const contentTools: ToolItem[] = [
   {
     key: "search",
-    name: "网盘搜索",
-    desc: "多源聚合检索",
+    name: "资料检索",
+    desc: "多源聚合搜索",
     badge: "搜",
     bg: "rgba(37, 99, 235, 0.10)",
     fg: "#2563eb",
-    action: "search",
+    action: "tab",
+    url: "/pages/index/index",
   },
   {
-    key: "douban",
-    name: "豆瓣榜单",
-    desc: "按榜单找片",
+    key: "boards",
+    name: "热门榜单",
+    desc: "口碑与热度排行",
     badge: "榜",
-    bg: "rgba(16, 185, 129, 0.12)",
+    bg: "rgba(16, 185, 129, 0.10)",
     fg: "#0f9d76",
-    action: "discover",
+    action: "tab",
+    url: "/pages/discover/index",
   },
   {
     key: "history",
     name: "搜索历史",
     desc: "最近搜过的词",
     badge: "史",
-    bg: "rgba(245, 158, 11, 0.14)",
+    bg: "rgba(245, 158, 11, 0.12)",
     fg: "#b45309",
-    action: "mine",
+    action: "tab",
+    url: "/pages/mine/index",
   },
   {
     key: "settings",
-    name: "搜索设置",
-    desc: "来源与并发",
+    name: "设置",
+    desc: "来源与检索参数",
     badge: "设",
-    bg: "rgba(107, 114, 128, 0.12)",
+    bg: "rgba(107, 114, 128, 0.10)",
     fg: "#4b5563",
-    action: "settings",
+    action: "navigate",
+    url: "/pages/settings/index",
   },
 ];
 
-const comingTools: ToolItem[] = [
-  { key: "video", name: "视频解析", desc: "短视频去水印", badge: "视", bg: "rgba(139, 92, 246, 0.12)", fg: "#7c3aed" },
-  { key: "image", name: "图片压缩", desc: "本地处理", badge: "图", bg: "rgba(236, 72, 153, 0.12)", fg: "#db2777" },
-  { key: "text", name: "文案提取", desc: "图片转文字", badge: "文", bg: "rgba(14, 165, 233, 0.12)", fg: "#0284c7" },
-  { key: "qrcode", name: "二维码", desc: "生成与识别", badge: "码", bg: "rgba(34, 197, 94, 0.12)", fg: "#16a34a" },
-  { key: "convert", name: "格式转换", desc: "文档互转", badge: "转", bg: "rgba(249, 115, 22, 0.12)", fg: "#ea580c" },
-  { key: "ai", name: "AI 摘要", desc: "长文速读", badge: "AI", bg: "rgba(99, 102, 241, 0.12)", fg: "#4f46e5" },
-];
-
-function onToolTap(tool: ToolItem) {
-  if (tool.action === "search") {
-    uni.switchTab({ url: "/pages/index/index" });
+function open(tool: ToolItem) {
+  if (tool.action === "tab") {
+    uni.switchTab({ url: tool.url });
     return;
   }
-  if (tool.action === "discover") {
-    uni.switchTab({ url: "/pages/discover/index" });
-    return;
-  }
-  if (tool.action === "mine") {
-    uni.switchTab({ url: "/pages/mine/index" });
-    return;
-  }
-  if (tool.action === "settings") {
-    uni.navigateTo({ url: "/pages/settings/index" });
-  }
-}
-
-function onComingTap(tool: ToolItem) {
-  uni.showToast({ title: `${tool.name}正在开发中`, icon: "none" });
+  uni.navigateTo({ url: tool.url });
 }
 
 onShareAppMessage(() => ({
-  title: "盘搜 · 工具箱",
+  title: "工具箱 · 图片压缩 / 二维码 / 文本 / 编码",
   path: "/pages/tools/index",
 }));
-
-onShareTimeline(() => ({
-  title: "盘搜 · 工具箱",
-}));
+onShareTimeline(() => ({ title: "工具箱 · 图片压缩 / 二维码 / 文本 / 编码" }));
 </script>
 
 <style scoped lang="scss">
@@ -141,68 +160,72 @@ onShareTimeline(() => ({
   display: flex;
   flex-direction: column;
   gap: 10rpx;
+  background: linear-gradient(180deg, #eff4ff 0%, #ffffff 70%);
 }
 
 .hero-title {
-  font-size: 38rpx;
-  font-weight: 600;
-  color: $panhub-text;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #111827;
 }
 
 .hero-sub {
-  font-size: 24rpx;
-  color: $panhub-muted;
+  font-size: 22rpx;
+  color: #8b93a1;
   line-height: 1.6;
 }
 
 .section-title {
-  margin: 30rpx 4rpx 16rpx;
+  margin: 32rpx 6rpx 16rpx;
   font-size: 26rpx;
   font-weight: 600;
-  color: $panhub-text;
+  color: #111827;
 }
 
 .grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 18rpx;
+  gap: 16rpx;
 }
 
 .tool {
-  width: calc((100% - 36rpx) / 3);
+  width: calc((100% - 16rpx) / 2);
   box-sizing: border-box;
-  padding: 22rpx 14rpx;
+  padding: 24rpx 22rpx;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10rpx;
-}
-
-.tool-disabled {
-  opacity: 0.62;
+  gap: 18rpx;
 }
 
 .tool-icon {
-  width: 84rpx;
-  height: 84rpx;
-  border-radius: 26rpx;
+  flex-shrink: 0;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 600;
+}
+
+.tool-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
 }
 
 .tool-name {
   font-size: 26rpx;
-  font-weight: 500;
-  color: $panhub-text;
+  font-weight: 600;
+  color: #111827;
 }
 
 .tool-desc {
-  font-size: 20rpx;
-  color: $panhub-muted;
-  text-align: center;
+  font-size: 21rpx;
+  color: #9ca3af;
 }
 
 .tip-card {
@@ -215,12 +238,20 @@ onShareTimeline(() => ({
 .tip-title {
   font-size: 26rpx;
   font-weight: 600;
-  color: $panhub-text;
+  color: #111827;
 }
 
 .tip-text {
-  font-size: 24rpx;
-  color: $panhub-muted;
+  font-size: 23rpx;
+  color: #9ca3af;
   line-height: 1.6;
+}
+
+.footer-note {
+  margin: 28rpx 8rpx 40rpx;
+  font-size: 21rpx;
+  color: #b0b5bd;
+  text-align: center;
+  line-height: 1.5;
 }
 </style>
