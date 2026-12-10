@@ -12,6 +12,12 @@ export const OPS_DEFAULT = {
   allowUserPickSources: false,
   // 合规考虑：运营版默认关闭 TG 来源
   enableTg: false,
+  /**
+   * 视频解析服务接口基址（对应服务器上 kongfanwen.com/parse/ 反代）。
+   * 拼接后为 <base>/parse?url=... 与 <base>/config。
+   * 部署地址变化时只改这一行即可，不用动页面。
+   */
+  defaultParseApiBase: "https://kongfanwen.com/parse/api",
   ads: {
     // 微信流量主 banner unit-id（在微信小程序后台申请）
     weixinBannerUnitId: "",

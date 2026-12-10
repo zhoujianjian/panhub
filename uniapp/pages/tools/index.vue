@@ -2,7 +2,7 @@
   <view class="container">
     <view class="card hero">
       <text class="hero-title">工具箱</text>
-      <text class="hero-sub">图片、二维码、文字、编码，手机上随手处理完。全部本地完成，不联网也不上传。</text>
+      <text class="hero-sub">图片、二维码、文字、编码在本机完成；视频解析需联网调用服务端。</text>
     </view>
 
     <view class="section-title">效率工具</view>
@@ -36,12 +36,15 @@
       <text class="tip-text">在「我的 - 意见反馈」说一声，需求多的先做。新工具都会做成免登录、离线可用的形态。</text>
     </view>
 
-    <view class="footer-note">所有工具都在本机完成处理，不采集、不上传你的图片与文字。</view>
+    <view class="footer-note">图片、二维码、文字、编码均在本机完成，不采集不上传；视频解析需联网请求服务端。</view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { computed, ref } from "vue";
+import { onShow, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { OPS_DEFAULT } from "../../config/ops";
+import { fetchParseConfig } from "../../api/parse";
 
 interface ToolItem {
   key: string;
@@ -97,7 +100,25 @@ const utilTools: ToolItem[] = [
   },
 ];
 
-const contentTools: ToolItem[] = [
+const parseTool: ToolItem = {
+  key: "parse",
+  name: "视频解析",
+  desc: "粘贴分享链接取直链",
+  badge: "析",
+  bg: "rgba(124, 58, 237, 0.10)",
+  fg: "#7c3aed",
+  action: "navigate",
+  url: "/pages/tool/parse/index",
+};
+
+/**
+ * 视频解析入口由服务端 /config 的 videoParseEnabled 控制：
+ * 提审期间关掉 VIDEO_PARSE_ENABLED 即可隐藏入口，无需发版。
+ * 请求失败时保持显示，避免服务瞬时抖动导致入口消失。
+ */
+const showParseTool = ref(true);
+const contentTools = computed<ToolItem[]>(() => [
+  ...(showParseTool.value ? [parseTool] : []),
   {
     key: "search",
     name: "资料检索",
@@ -138,7 +159,15 @@ const contentTools: ToolItem[] = [
     action: "navigate",
     url: "/pages/settings/index",
   },
-];
+]);
+
+onShow(() => {
+  fetchParseConfig(OPS_DEFAULT.defaultParseApiBase)
+    .then((cfg) => {
+      showParseTool.value = cfg.videoParseEnabled;
+    })
+    .catch(() => {});
+});
 
 function open(tool: ToolItem) {
   if (tool.action === "tab") {
