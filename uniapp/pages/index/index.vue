@@ -179,11 +179,7 @@ import { platformColor, platformIcon, platformName, normalizePlatform } from "..
 import { getJson, getString, setJson, setString, STORAGE_KEYS } from "../../utils/storage";
 import { isDevMode } from "../../utils/env";
 import { mergeMyResourcesFirst } from "../../utils/myResources";
-import {
-  isMiniappBlockedSearchTerm,
-  isMiniappDisplayableTerm,
-  maskLinkForDisplay,
-} from "../../utils/miniappSafety";
+import { isMiniappDisplayableTerm, maskLinkForDisplay } from "../../utils/miniappSafety";
 import { normalizeRecentTerms, RECENT_LIMIT } from "../../utils/recentTerms";
 
 function normalizePlatformType(type: string): string {
@@ -463,15 +459,6 @@ async function onSearch() {
     return;
   }
 
-  if (isMiniappBlockedSearchTerm(term)) {
-    searched.value = true;
-    error.value = "该关键词不支持在小程序中展示，请改搜学习、办公或公开资料主题";
-    merged.value = {};
-    total.value = 0;
-    shareSnapshot.value = { term, outcome: "empty", total: 0 };
-    return;
-  }
-
   loading.value = true;
   searched.value = true;
   error.value = "";
@@ -499,7 +486,6 @@ async function onSearch() {
       conc: settings.value.concurrency,
       pluginTimeoutMs: settings.value.pluginTimeoutMs,
       refresh: !!settings.value.refresh,
-      miniappSafe: true,
       // 运营模式（allowUserPickSources=false）下不传 plugins/channels，让服务端使用默认配置
       plugins:
         allowPick && src !== "tg" ? settings.value.enabledPlugins : undefined,
