@@ -12,17 +12,6 @@ export const OPS_DEFAULT = {
   allowUserPickSources: false,
   // 合规考虑：运营版默认关闭 TG 来源
   enableTg: false,
-  /**
-   * 小程序「展示规则过滤」总开关，默认关闭。
-   *
-   * 后端是你自己的服务（kongfanwen.com），返回的索引就是你要展示的内容。
-   * 关闭时：不向后端发送 miniapp_safe、不拦截搜索词、不隐藏任何类型的结果，
-   * 服务端返回什么就原样展示什么，避免误把自有结果全部过滤成 0 条。
-   *
-   * 只有在提交微信审核前需要按平台规则收紧展示时，才改成 true：
-   * 开启后会恢复关键词拦截、miniapp_safe 请求参数与客户端结果过滤。
-   */
-  enforceMiniappSafe: false,
   ads: {
     // 微信流量主 banner unit-id（在微信小程序后台申请）
     weixinBannerUnitId: "",

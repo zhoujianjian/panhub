@@ -34,9 +34,6 @@
       </view>
 
       <view v-if="locked" class="notice">搜索已上锁，需要先解锁</view>
-      <view v-if="filteredOutCount > 0" class="notice notice-warn">
-        已按展示规则隐藏 {{ filteredOutCount }} 条内容
-      </view>
       <view v-if="error" class="error-text">{{ error }}</view>
       <view v-if="clientConfig.announcement" class="notice">{{ clientConfig.announcement }}</view>
       <view v-if="showDevInfo" class="dev-row">
@@ -131,7 +128,7 @@
           :key="item.url + ':' + idx"
           class="item"
           @click="copyItem(item)">
-          <text class="item-note"><text v-if="isOwnItem(item)" class="own-badge">自有</text>{{ item.note || "未命名条目" }}</text>
+          <text class="item-note">{{ item.note || "未命名条目" }}</text>
           <view class="item-meta">
             <text class="item-url">{{ displayLinkText(item.url) }}</text>
             <text v-if="item.datetime" class="item-time">{{ formatTime(item.datetime) }}</text>
@@ -141,7 +138,6 @@
               <text v-if="item.password" class="item-pwd" @click.stop="copy(item.password)">
                 提取码 {{ item.password }}
               </text>
-              <text v-else-if="isOwnItem(item)" class="item-src own-src">我的资源库</text>
               <text v-else-if="item.source" class="item-src">来源 {{ item.source }}</text>
             </view>
             <view class="copy-btn" :class="{ done: copiedKey === item.url }">
@@ -160,11 +156,7 @@
 
     <view v-if="searched && visibleGroups.length === 0 && !loading" class="card block empty">
       <text class="empty-title">没有找到匹配结果</text>
-      <text class="empty-desc">
-        {{ filteredOutCount > 0
-          ? "有 " + filteredOutCount + " 条结果被展示规则隐藏，可关闭展示规则过滤后重试。"
-          : "换个更具体的说法，或试试英文、简称；也可以点上面的主题词再试一次。" }}
-      </text>
+      <text class="empty-desc">换个更具体的说法，或试试英文、简称；也可以点上面的主题词再试一次。</text>
     </view>
 
     <view class="footer-note">索引自第三方公开页面，请自行核实内容与权利归属。</view>
@@ -192,13 +184,11 @@ import type { SearchSource } from "../../types/settings";
 import { usePanhubSettings } from "../../composables/usePanhubSettings";
 import { useClientConfig } from "../../composables/useClientConfig";
 import { platformColor, platformIcon, platformName, normalizePlatform } from "../../utils/platform";
-import { OPS_DEFAULT } from "../../config/ops";
 import { getJson, getString, setJson, setString, STORAGE_KEYS } from "../../utils/storage";
 import { isDevMode } from "../../utils/env";
 import {
   isMiniappBlockedSearchTerm,
   isMiniappDisplayableTerm,
-  filterMergedLinksForClient,
   maskLinkForDisplay,
 } from "../../utils/miniappSafety";
 
@@ -276,23 +266,8 @@ const shareSnapshot = ref<{ term: string; outcome: ShareOutcome; total: number }
 
 const showDevInfo = computed(() => isDevMode());
 
-/**
- * 展示规则过滤总开关（默认关闭）。
- * 后端是自有服务，返回什么就展示什么；只有提审前需要收紧时才在
- * config/ops.ts 把 enforceMiniappSafe 改成 true。
- */
-const SAFE_MODE = !!OPS_DEFAULT.enforceMiniappSafe;
-
 /** 搜索后折叠首屏的工具/主题/历史，让结果紧贴搜索框 */
 const showHomeBlocks = computed(() => !searched.value);
-
-/** 被展示规则过滤掉的条数；默认关闭过滤时恒为 0 */
-const filteredOutCount = ref(0);
-
-/** 是否是自有索引（自己的网盘）里的条目 */
-function isOwnItem(item: { source?: string }): boolean {
-  return String(item?.source || "").toLowerCase().includes("ownindex");
-}
 
 /** 记录刚复制成功的条目，按钮短暂变「已复制」作为反馈 */
 const copiedKey = ref("");
@@ -420,18 +395,13 @@ function loadConfig() {
 
 function loadHistory() {
   const list = getJson<string[]>(STORAGE_KEYS.history, []);
-  history.value = Array.isArray(list)
-    ? list
-        .filter((x) => typeof x === "string" && x.trim())
-        .filter((x) => (SAFE_MODE ? isMiniappDisplayableTerm(x) : true))
-        .slice(0, 20)
-    : [];
+  history.value = Array.isArray(list) ? list.filter(isMiniappDisplayableTerm).slice(0, 20) : [];
 }
 
 function pushHistory(term: string) {
   const t = (term || "").trim();
   if (!t) return;
-  if (SAFE_MODE && !isMiniappDisplayableTerm(t)) return;
+  if (!isMiniappDisplayableTerm(t)) return;
   const next = [t, ...history.value.filter((x) => x !== t)].slice(0, 20);
   history.value = next;
   setJson(STORAGE_KEYS.history, next);
@@ -489,7 +459,7 @@ async function onSearch() {
     return;
   }
 
-  if (SAFE_MODE && isMiniappBlockedSearchTerm(term)) {
+  if (isMiniappBlockedSearchTerm(term)) {
     searched.value = true;
     error.value = "该关键词不支持在小程序中展示，请改搜学习、办公或公开资料主题";
     merged.value = {};
@@ -525,7 +495,7 @@ async function onSearch() {
       conc: settings.value.concurrency,
       pluginTimeoutMs: settings.value.pluginTimeoutMs,
       refresh: !!settings.value.refresh,
-      miniappSafe: SAFE_MODE,
+      miniappSafe: true,
       // 运营模式（allowUserPickSources=false）下不传 plugins/channels，让服务端使用默认配置
       plugins:
         allowPick && src !== "tg" ? settings.value.enabledPlugins : undefined,
@@ -574,24 +544,18 @@ async function onSearch() {
       return;
     }
 
-    // 自有后端返回什么就展示什么；仅当开启展示规则过滤时才做客户端拦截。
-    // 白名单式过滤会把 magnet 等类型整组丢掉（实测 75 条结果会全部消失），
-    // 因此默认关闭，避免误删自有索引内容。
-    const { data: displayMerged, removed } = SAFE_MODE
-      ? filterMergedLinksForClient(mergedByType as Record<string, any>)
-      : { data: mergedByType as Record<string, any>, removed: 0 };
-    filteredOutCount.value = removed;
-    merged.value = displayMerged as MergedLinks;
+    merged.value = mergedByType || {};
     // 默认展开所有平台，避免用户误以为“结果没显示全”
     expandedSet.value = new Set(
       Object.keys(merged.value || {}).map((k) => normalizePlatformType(k))
     );
+    const totalFromResp = Number(resp?.data?.total ?? resp?.total ?? 0);
+    total.value = Number.isFinite(totalFromResp) ? totalFromResp : 0;
     let linkTotal = 0;
-    for (const k of Object.keys(displayMerged || {})) {
-      const arr = (displayMerged as Record<string, unknown>)[k];
+    for (const k of Object.keys(mergedByType || {})) {
+      const arr = (mergedByType as Record<string, unknown>)[k];
       if (Array.isArray(arr)) linkTotal += arr.length;
     }
-    total.value = linkTotal;
     shareSnapshot.value = {
       term,
       outcome: linkTotal > 0 ? "results" : "empty",
@@ -663,8 +627,7 @@ function shortUrl(url: string): string {
 }
 
 function displayLinkText(url: string): string {
-  // 展示规则关闭时显示真实短链，方便确认是不是自己的资源
-  return shortUrl(SAFE_MODE ? maskLinkForDisplay(url) : url);
+  return shortUrl(maskLinkForDisplay(url));
 }
 
 function formatTime(s: string): string {
@@ -931,27 +894,6 @@ onShareTimeline(() => {
   font-size: 23rpx;
   color: #374151;
   line-height: 1.5;
-}
-
-.notice-warn {
-  background: rgba(180, 83, 9, 0.07);
-  color: #92400e;
-}
-
-.own-badge {
-  display: inline-block;
-  margin-right: 10rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
-  font-size: 20rpx;
-  font-weight: 500;
-  vertical-align: middle;
-}
-
-.own-src {
-  color: #059669;
 }
 
 .error-text {

@@ -3,7 +3,7 @@ import type { SearchResult, MergedLinks } from "../types/models";
 const BLOCKED_LINK_TYPES = new Set(["magnet", "ed2k", "torrent"]);
 
 const BLOCKED_TITLE_PATTERN =
-  /\b(tv|web-?dl|bluray|baha|aac|mp4|mkv|flac|scan|raws?|1080p|720p|2160p|4k|hevc|x264|x265|10bit|batch|bdrip|webrip|hdr)\b|电影|剧场版|电视剧|综艺|动漫|动画|番剧|国漫|里番|新番|OVA|字幕组|压制|美剧|韩剧|日剧|泰剧|纪录片|未删减|全集|连载|熟肉|生肉|中字|双字|磁力|种子|迅雷|bt下载/i;
+  /\b(tv|web-?dl|bluray|baha|aac|mp4|mkv|flac|scan|raws?)\b|电影|剧场版|电视剧|综艺|动漫|动画|番剧|美剧|韩剧|日剧|泰剧|纪录片|未删减|全集|连载|熟肉|生肉|中字|双字|磁力|种子|迅雷|bt下载/i;
 
 const BLOCKED_TERM_PATTERN =
   /电影|电视剧|综艺|动漫|动画|番剧|美剧|韩剧|日剧|泰剧|纪录片|未删减|全集|磁力|种子|torrent|bt下载|在线看片|网盘资源|阿甘|三体|狂飙/i;
