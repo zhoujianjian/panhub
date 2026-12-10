@@ -55,22 +55,19 @@
       </view>
     </view>
 
-    <view v-if="showHomeBlocks && history.length > 0" class="card block">
+    <view v-if="showHomeBlocks && recentList.length > 0" class="card block">
       <view class="block-head">
         <text class="block-title">最近搜索</text>
-        <text class="block-more" @click="clearHistory">清空</text>
       </view>
-      <scroll-view class="history-scroll" scroll-x :show-scrollbar="false">
-        <view class="history-row">
-          <view
-            v-for="term in history"
-            :key="term"
-            class="history-chip"
-            @click="quickSearch(term)">
-            {{ term }}
-          </view>
+      <view class="history-wrap">
+        <view
+          v-for="term in recentList"
+          :key="term"
+          class="history-chip"
+          @click="quickSearch(term)">
+          {{ term }}
         </view>
-      </scroll-view>
+      </view>
     </view>
 
     <view v-if="platformFilters.length > 0" id="result-anchor" class="card block">
@@ -172,6 +169,7 @@ import { computed, nextTick, onMounted, ref } from "vue";
 import { onLoad, onShow, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { fetchAuthStatus } from "../../api/auth";
 import { recordHotSearch } from "../../api/hot";
+import { fetchRecentSearches, recordRecentSearch } from "../../api/recent";
 import { searchMergedByTypeWithHandle } from "../../api/search";
 import type { MergedLinkItem, MergedLinks } from "../../types/api";
 import type { SearchSource } from "../../types/settings";
@@ -186,6 +184,7 @@ import {
   isMiniappDisplayableTerm,
   maskLinkForDisplay,
 } from "../../utils/miniappSafety";
+import { normalizeRecentTerms, RECENT_LIMIT } from "../../utils/recentTerms";
 
 function normalizePlatformType(type: string): string {
   return normalizePlatform(type || "");
@@ -201,6 +200,8 @@ const total = ref(0);
 const merged = ref<MergedLinks>({});
 
 const history = ref<string[]>([]);
+/** 全站最近搜索（服务端汇总所有人的搜索词） */
+const recentTerms = ref<string[]>([]);
 
 const apiBase = ref("");
 
@@ -399,6 +400,22 @@ function clearHistory() {
   setJson(STORAGE_KEYS.history, []);
 }
 
+/** 首页展示用：优先全站最近搜索，接口不可用时退回本机历史 */
+const recentList = computed(() =>
+  recentTerms.value.length > 0 ? recentTerms.value : history.value
+);
+
+async function loadRecentTerms() {
+  const base = (apiBase.value || "").trim();
+  if (!base) return;
+  try {
+    const items = await fetchRecentSearches(base, RECENT_LIMIT);
+    recentTerms.value = normalizeRecentTerms(items, RECENT_LIMIT);
+  } catch {
+    // 接口不可用时保留本机历史兜底，不提示错误
+  }
+}
+
 function ensureApiBase(): string | null {
   const base = (apiBase.value || "").trim();
   if (!base) {
@@ -552,6 +569,11 @@ async function onSearch() {
     };
     pushHistory(term);
     recordHotSearch(base, term);
+    recordRecentSearch(base, term);
+    recentTerms.value = normalizeRecentTerms(
+      [{ term }, ...recentTerms.value.map((t) => ({ term: t }))],
+      RECENT_LIMIT
+    );
   } catch (e: any) {
     if (e?.name === "AbortError") {
       uni.showToast({ title: "已取消", icon: "none", duration: 800 });
@@ -709,6 +731,7 @@ onMounted(async () => {
   loadAll();
   loadConfig();
   loadHistory();
+  loadRecentTerms();
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
@@ -730,6 +753,7 @@ onShow(async () => {
   loadAll();
   loadConfig();
   loadHistory();
+  loadRecentTerms();
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
@@ -1020,19 +1044,14 @@ onShareTimeline(() => {
 }
 
 /* ---------- 最近搜索 ---------- */
-.history-scroll {
+.history-wrap {
   margin-top: 22rpx;
-  width: 100%;
-  white-space: nowrap;
-}
-
-.history-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 14rpx;
 }
 
 .history-chip {
-  flex-shrink: 0;
   padding: 12rpx 24rpx;
   border-radius: 999rpx;
   border: 1px solid rgba(17, 24, 39, 0.08);
