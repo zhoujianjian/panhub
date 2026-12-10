@@ -6,7 +6,7 @@
         "navigationBarTitleText": "盘搜",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
-        "backgroundColor": "#f7f7fb"
+        "backgroundColor": "#f3f4f9"
       }
     },
     {
@@ -15,7 +15,7 @@
         "navigationBarTitleText": "工具箱",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
-        "backgroundColor": "#f7f7fb"
+        "backgroundColor": "#f3f4f9"
       }
     },
     {
@@ -24,7 +24,7 @@
         "navigationBarTitleText": "发现",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
-        "backgroundColor": "#f7f7fb"
+        "backgroundColor": "#f3f4f9"
       }
     },
     {
@@ -33,7 +33,7 @@
         "navigationBarTitleText": "我的",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
-        "backgroundColor": "#f7f7fb"
+        "backgroundColor": "#f3f4f9"
       }
     },
     {
@@ -42,14 +42,50 @@
         "navigationBarTitleText": "设置",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
-        "backgroundColor": "#f7f7fb"
+        "backgroundColor": "#f3f4f9"
+      }
+    },
+    {
+      "path": "pages/tool/image/index",
+      "style": {
+        "navigationBarTitleText": "图片压缩",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#f3f4f9"
+      }
+    },
+    {
+      "path": "pages/tool/qrcode/index",
+      "style": {
+        "navigationBarTitleText": "二维码",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#f3f4f9"
+      }
+    },
+    {
+      "path": "pages/tool/text/index",
+      "style": {
+        "navigationBarTitleText": "文本工具",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#f3f4f9"
+      }
+    },
+    {
+      "path": "pages/tool/codec/index",
+      "style": {
+        "navigationBarTitleText": "编码转换",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#f3f4f9"
       }
     }
   ],
   "globalStyle": {
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f7f7fb"
+    "backgroundColor": "#f3f4f9"
   },
   "tabBar": {
     "color": "#6b7280",
