@@ -1,9 +1,9 @@
 <template>
   <view class="container">
     <view class="card hero">
-      <text class="hero-title">我的资源库</text>
+      <text class="hero-title">资源清单</text>
       <text class="hero-sub">
-        内置 {{ stats.builtin }} 条，本机导入 {{ stats.custom }} 条。搜索时优先展示，并带「我的网盘」标签。
+        内置 {{ stats.builtin }} 条，本机导入 {{ stats.custom }} 条；检索时优先展示。
       </text>
     </view>
 
@@ -30,7 +30,7 @@
         </view>
         <switch :checked="safeMode" color="#10b981" @change="onSafeChange" />
       </view>
-      <text class="hint">注：此开关只作用于「我的资源」，接口返回的搜索结果一条都不会被删。</text>
+      <text class="hint">注：此开关只作用于精选清单，接口返回的搜索结果一条都不会被删。</text>
     </view>
 
     <view class="card">
@@ -57,7 +57,7 @@
     <view class="card">
       <text class="section-title">当前生效（前 8 条）</text>
       <view v-for="it in preview" :key="it.url" class="res-row" @click="copy(it.url)">
-        <text class="res-tag">{{ (it.tags && it.tags[0]) || "我的" }}</text>
+        <text class="res-tag">{{ (it.tags && it.tags[0]) || "精选" }}</text>
         <text class="res-title">{{ it.title }}</text>
       </view>
       <text v-if="preview.length === 0" class="empty">暂无资源，先在上面粘贴清单导入吧</text>

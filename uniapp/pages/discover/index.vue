@@ -1,89 +1,16 @@
 <template>
   <view class="container">
-    <!-- AI 情报：占位，先把位置留住 -->
     <view class="card intro">
-      <view class="row intro-head">
-        <text class="intro-title">AI 情报</text>
-        <text class="badge">即将上线</text>
-      </view>
-      <text class="intro-sub">每日 AI 工具与行业动态精选，上线后可一键搜相关资源。</text>
+      <text class="intro-title">搜索小贴士</text>
+      <text class="intro-sub">输入课程、教材或资料名称，一次检索多个公开来源。</text>
     </view>
-
-    <!-- 豆瓣榜单 -->
-    <view class="section-head">
-      <text class="section-title">热门榜单</text>
-      <text class="muted section-hint">点片名继续检索</text>
-    </view>
-
-    <scroll-view class="tabs" scroll-x :show-scrollbar="false">
-      <view class="tabs-inner">
-        <view
-          v-for="cat in DOUBAN_CATEGORIES"
-          :key="cat.key"
-          class="tab"
-          :class="{ 'tab-active': cat.key === activeCategory }"
-          @click="switchCategory(cat.key)">
-          {{ cat.label }}
-        </view>
-      </view>
-    </scroll-view>
-
-    <view v-if="loading && items.length === 0" class="card state-card">
-      <text class="muted">榜单加载中…</text>
-    </view>
-
-    <view v-else-if="error" class="card state-card">
-      <text class="error-text">{{ error }}</text>
-      <view class="btn retry-btn" @click="load(true)">重试</view>
-    </view>
-
-    <view v-else-if="items.length === 0" class="card state-card">
-      <text class="muted">这个榜单暂时没有数据</text>
-    </view>
-
-    <view v-else class="list">
-      <view
-        v-for="(item, idx) in items"
-        :key="`${item.title}-${idx}`"
-        class="item card"
-        @click="searchItem(item)">
-        <view class="cover-wrap">
-          <image
-            v-if="coverUrl(item)"
-            class="cover"
-            :src="coverUrl(item)"
-            mode="aspectFill"
-            lazy-load />
-          <view v-else class="cover cover-fallback">
-            <text class="cover-fallback-text">{{ shortTitle(item.title).slice(0, 2) }}</text>
-          </view>
-          <view v-if="rating(item.title)" class="rating">
-            {{ rating(item.title) }}
-          </view>
-        </view>
-
-        <view class="item-main">
-          <text class="item-title">{{ shortTitle(item.title) }}</text>
-          <text class="item-desc">{{ item.desc || "暂无简介" }}</text>
-          <view class="row item-foot">
-            <text class="search-hint">搜资源</text>
-            <text class="arrow">›</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <view v-if="items.length > 0" class="load-more">
-      <text v-if="loading" class="muted">加载中…</text>
-      <text v-else-if="hasMore" class="load-more-btn" @click="load(false)">加载更多</text>
-      <text v-else class="muted">没有更多了</text>
-    </view>
-
     <view class="card tip-card">
-      <text class="tip-title">关于榜单</text>
-      <text class="tip-text">
-        榜单数据来自公开的评分页面，仅作内容索引参考；点击片名会用该关键词继续检索公开信息。
-      </text>
+      <text class="tip-title">怎么搜更准</text>
+      <text class="tip-text">关键词尽量具体，例如「线性代数 课后习题」；也可以试试英文名称或教材简称。</text>
+    </view>
+    <view class="card tip-card">
+      <text class="tip-title">关于内容</text>
+      <text class="tip-text">本工具仅索引互联网上已公开的分享信息，不存储、不传播任何受版权保护的内容。</text>
     </view>
   </view>
 </template>
@@ -162,16 +89,15 @@ function searchItem(item: DoubanHotItem) {
 
 onMounted(() => {
   apiBase.value = getEffectiveApiBase();
-  load(true);
 });
 
 onShareAppMessage(() => ({
-  title: "盘搜 · 热门榜单",
+  title: "盘搜 · 资料检索",
   path: "/pages/discover/index",
 }));
 
 onShareTimeline(() => ({
-  title: "盘搜 · 热门榜单",
+  title: "盘搜 · 资料检索",
 }));
 </script>
 

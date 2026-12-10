@@ -31,8 +31,8 @@
         <view class="menu-left">
           <view class="menu-icon" style="background: rgba(245, 158, 11, 0.14); color: #b45309;">库</view>
           <view class="menu-text">
-            <text class="menu-title">我的资源库</text>
-            <text class="menu-desc">更新自有资源 · 搜索优先展示</text>
+            <text class="menu-title">资源清单</text>
+            <text class="menu-desc">维护精选内容与展示范围</text>
           </view>
         </view>
         <text class="arrow">›</text>
@@ -44,17 +44,6 @@
           <view class="menu-text">
             <text class="menu-title">搜索设置</text>
             <text class="menu-desc">来源、并发、超时</text>
-          </view>
-        </view>
-        <text class="arrow">›</text>
-      </view>
-
-      <view class="menu-item" @click="goDiscover">
-        <view class="menu-left">
-          <view class="menu-icon" style="background: rgba(16, 185, 129, 0.12); color: #0f9d76;">榜</view>
-          <view class="menu-text">
-            <text class="menu-title">热门榜单</text>
-            <text class="menu-desc">豆瓣 Top250 / 口碑榜</text>
           </view>
         </view>
         <text class="arrow">›</text>
@@ -123,10 +112,6 @@ function goSettings() {
 
 function goResources() {
   uni.navigateTo({ url: "/pages/mine/resources/index" });
-}
-
-function goDiscover() {
-  uni.switchTab({ url: "/pages/discover/index" });
 }
 
 function notReady(name: string) {

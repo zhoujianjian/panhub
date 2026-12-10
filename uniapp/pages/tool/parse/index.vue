@@ -20,7 +20,7 @@
         placeholder-style="color:#9ca3af" />
       <view
         class="parse-btn"
-        :class="{ busy: loading, off: !enabled }"
+        :class="{ busy: loading }"
         @click="pasteAndParse">
         {{ loading ? "解析中..." : "粘贴并解析" }}
       </view>
@@ -90,26 +90,6 @@
       </view>
     </view>
 
-    <!-- 我的资源精选：醒目标签 + 一键复制 -->
-    <view class="card block feature">
-      <view class="feature-head">
-        <view class="feature-head-main">
-          <text class="feature-title">我的资源精选</text>
-          <text class="feature-sub">自己网盘里的资料，点一下就复制</text>
-        </view>
-        <text class="feature-more" @click="goResources">查看全部 ›</text>
-      </view>
-      <view
-        v-for="it in featured"
-        :key="it.url"
-        class="feature-item"
-        @click="copy(it.url)">
-        <text class="feature-tag">我的网盘</text>
-        <text class="feature-name">{{ it.note }}</text>
-        <text class="feature-copy">复制</text>
-      </view>
-    </view>
-
     <!-- 微信小程序 Banner 广告位（后台配置 unit-id 后自动显示） -->
     <!-- #ifdef MP-WEIXIN -->
     <view v-if="adUnitId" class="card ad-wrap">
@@ -123,16 +103,13 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { onShow } from "@dcloudio/uni-app";
 import { OPS_DEFAULT } from "../../../config/ops";
 import {
   parseShareLink,
-  fetchParseConfig,
   getWxAuthToken,
   setWxAuthToken,
   type ParseResponse,
 } from "../../../api/parse";
-import { featuredMyResources } from "../../../utils/myResources";
 
 const apiBase = OPS_DEFAULT.defaultParseApiBase;
 const adUnitId = OPS_DEFAULT.ads.weixinBannerUnitId;
@@ -143,8 +120,6 @@ const error = ref("");
 const result = ref<ParseResponse | null>(null);
 const needAuth = ref(false);
 const tokenInput = ref(getWxAuthToken());
-const enabled = ref(true);
-const featured = ref(featuredMyResources(3));
 
 const imageList = computed(() => {
   const list = result.value?.data?.images;
@@ -160,22 +135,8 @@ const videoList = computed(() => {
   return Array.isArray(list) ? list : [];
 });
 
-onShow(() => {
-  featured.value = featuredMyResources(3);
-  // 远程开关：提审期可关掉解析能力；请求失败时保持可用，避免抖动误伤
-  fetchParseConfig(apiBase)
-    .then((cfg) => {
-      enabled.value = cfg.videoParseEnabled;
-    })
-    .catch(() => {});
-});
-
 /** 「粘贴并解析」：优先读剪贴板，剪贴板无链接时沿用输入框内容 */
 function pasteAndParse() {
-  if (!enabled.value) {
-    uni.showToast({ title: "解析功能维护中", icon: "none" });
-    return;
-  }
   uni.getClipboardData({
     success: (res) => {
       const v = String(res?.data || "").trim();
@@ -204,10 +165,6 @@ function copy(text: string) {
 
 function previewImage(index: number) {
   uni.previewImage({ urls: imageList.value, current: index });
-}
-
-function goResources() {
-  uni.navigateTo({ url: "/pages/mine/resources/index" });
 }
 
 async function runParse() {
@@ -511,7 +468,7 @@ async function runParse() {
   margin-top: 22rpx;
 }
 
-/* ---------- 我的资源精选 ---------- */
+/* ---------- 精选位（保留备用样式） ---------- */
 .feature {
   background: linear-gradient(180deg, #fffbeb 0%, #ffffff 60%);
   border: 1px solid rgba(245, 158, 11, 0.18);

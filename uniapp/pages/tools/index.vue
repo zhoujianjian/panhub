@@ -130,16 +130,6 @@ const contentTools = computed<ToolItem[]>(() => [
     url: "/pages/index/index",
   },
   {
-    key: "boards",
-    name: "热门榜单",
-    desc: "口碑与热度排行",
-    badge: "榜",
-    bg: "rgba(16, 185, 129, 0.10)",
-    fg: "#0f9d76",
-    action: "tab",
-    url: "/pages/discover/index",
-  },
-  {
     key: "history",
     name: "搜索历史",
     desc: "最近搜过的词",
@@ -160,14 +150,6 @@ const contentTools = computed<ToolItem[]>(() => [
     url: "/pages/settings/index",
   },
 ]);
-
-onShow(() => {
-  fetchParseConfig(OPS_DEFAULT.defaultParseApiBase)
-    .then((cfg) => {
-      showParseTool.value = cfg.videoParseEnabled;
-    })
-    .catch(() => {});
-});
 
 function open(tool: ToolItem) {
   if (tool.action === "tab") {

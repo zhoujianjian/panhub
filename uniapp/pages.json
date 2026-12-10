@@ -48,7 +48,7 @@
     {
       "path": "pages/mine/resources/index",
       "style": {
-        "navigationBarTitleText": "我的资源库",
+        "navigationBarTitleText": "资源清单",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
         "backgroundColor": "#f3f4f9"

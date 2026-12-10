@@ -49,7 +49,7 @@ describe("searchMyResources", () => {
     const hits = searchMyResources("numberblocks");
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.some((h) => String(h.note).toLowerCase().includes("numberblocks"))).toBe(true);
-    expect(hits[0].source).toBe("我的资源库");
+    expect(hits[0].source).toBe("精选资源");
   });
 
   it("空关键词返回空数组", () => {

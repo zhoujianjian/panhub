@@ -206,7 +206,7 @@ export function searchMyResources(keyword: string, limit = 30): MergedLinkItem[]
   return rows.map(({ item }) => ({
     url: item.url,
     note: item.title,
-    source: "我的资源库",
+    source: "精选资源",
     datetime: "",
   }));
 }
@@ -234,5 +234,5 @@ export function featuredMyResources(limit = 3): MergedLinkItem[] {
   return getDisplayableMyResources()
     .filter((i) => !/^video_|^__UNI__|^\d+$/.test(i.title))
     .slice(0, limit)
-    .map((i) => ({ url: i.url, note: i.title, source: "我的资源库", datetime: "" }));
+    .map((i) => ({ url: i.url, note: i.title, source: "精选资源", datetime: "" }));
 }

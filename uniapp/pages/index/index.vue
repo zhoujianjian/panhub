@@ -45,19 +45,6 @@
       </view>
     </view>
 
-    <view v-if="showHomeBlocks" class="card block my-card" @click="goResources">
-      <view class="my-card-top">
-        <text class="my-badge">我的资源</text>
-        <text class="my-count">{{ myTotal }} 条已收录</text>
-      </view>
-      <text class="my-title">自己网盘里的资料，搜索时优先出现</text>
-      <text class="my-desc">启蒙动画、课程教程、音乐影视…点这里随时更新清单</text>
-      <view class="my-card-foot">
-        <text class="my-link">管理我的资源 ›</text>
-        <text class="my-link secondary" @click.stop="goParseTab">视频解析 ›</text>
-      </view>
-    </view>
-
     <view v-if="showHomeBlocks" class="card block">
       <view class="block-head">
         <text class="block-title">热门主题</text>
@@ -115,7 +102,7 @@
     <view v-for="group in visibleGroups" :key="group.type" class="card block">
       <view v-if="group.type === 'mine'" class="mine-banner">
         <text class="mine-banner-icon">★</text>
-        <text class="mine-banner-text">来自我的资源库 · 优先展示</text>
+        <text class="mine-banner-text">精选内容 · 优先展示</text>
         <text class="mine-banner-count">{{ group.items.length }} 条</text>
       </view>
       <view class="group-head">
@@ -134,7 +121,7 @@
           class="item"
           :class="{ 'mine-item': group.type === 'mine' }"
           @click="copyItem(item)">
-          <text v-if="group.type === 'mine'" class="mine-tag">我的网盘 · 直取</text>
+          <text v-if="group.type === 'mine'" class="mine-tag">精选推荐</text>
           <text class="item-note">{{ item.note || "未命名条目" }}</text>
           <view class="item-meta">
             <text class="item-url">{{ displayLinkText(item.url) }}</text>
@@ -193,7 +180,7 @@ import { useClientConfig } from "../../composables/useClientConfig";
 import { platformColor, platformIcon, platformName, normalizePlatform } from "../../utils/platform";
 import { getJson, getString, setJson, setString, STORAGE_KEYS } from "../../utils/storage";
 import { isDevMode } from "../../utils/env";
-import { getMyResourceStats, mergeMyResourcesFirst } from "../../utils/myResources";
+import { mergeMyResourcesFirst } from "../../utils/myResources";
 import {
   isMiniappBlockedSearchTerm,
   isMiniappDisplayableTerm,
@@ -239,14 +226,6 @@ const HOT_TOPICS = [
   "面试技巧",
   "学术论文",
 ];
-
-/** 我的资源库条数：首屏卡片展示，随本地导入实时更新 */
-const myTotal = ref(0);
-function refreshMyResourceCount() {
-  try {
-    myTotal.value = getMyResourceStats().displayable;
-  } catch {}
-}
 
 /** 主题词一屏 8 个，点「换一批」往后轮换 */
 const TOPIC_PAGE = 6;
@@ -611,14 +590,6 @@ function quickSearch(term: string) {
   onSearch();
 }
 
-function goResources() {
-  uni.navigateTo({ url: "/pages/mine/resources/index" });
-}
-
-function goParseTab() {
-  uni.switchTab({ url: "/pages/tool/parse/index" });
-}
-
 function copy(text: string) {
   const v = String(text || "");
   if (!v) return;
@@ -702,7 +673,7 @@ const allGroups = computed<Group[]>(() => {
     });
   }
   list.sort((a, b) => {
-    // 我的资源库固定置顶，其余仍按条数排序
+    // 精选内容固定置顶，其余仍按条数排序
     if (a.type === "mine" && b.type !== "mine") return -1;
     if (b.type === "mine" && a.type !== "mine") return 1;
     return b.items.length - a.items.length;
@@ -738,7 +709,6 @@ onMounted(async () => {
   loadAll();
   loadConfig();
   loadHistory();
-  refreshMyResourceCount();
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
@@ -760,7 +730,6 @@ onShow(async () => {
   loadAll();
   loadConfig();
   loadHistory();
-  refreshMyResourceCount();
   normalizeSourceByFlags();
   refreshClientConfig().catch(() => {});
   await refreshAuthStatus();
@@ -925,7 +894,7 @@ onShareTimeline(() => {
   font-size: 21rpx;
 }
 
-/* ---------- 我的资源入口 ---------- */
+/* ---------- 首屏卡片（保留备用样式） ---------- */
 .my-card {
   background: linear-gradient(135deg, #fffbeb 0%, #ffffff 72%);
   border: 1px solid rgba(245, 158, 11, 0.22);

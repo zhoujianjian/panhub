@@ -12,7 +12,7 @@ export const PLATFORM_INFO: Record<
   "123": { name: "123网盘", color: "#10b981", icon: "/static/icons/123.png" },
   mobile: { name: "移动云盘", color: "#0ea5e9", icon: "/static/icons/mobile.png" },
   /** 自有资源分组：搜索结果里置顶展示 */
-  mine: { name: "我的资源库", color: "#f59e0b", icon: "/static/icons/quark.png" },
+  mine: { name: "精选资源", color: "#f59e0b", icon: "/static/icons/quark.png" },
   others: { name: "其他网盘", color: "#6b7280", icon: "/static/icons/others.png" }
 };
 

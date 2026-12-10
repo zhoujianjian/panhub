@@ -207,7 +207,7 @@ body{width:390px;margin:0;padding:0;background:var(--bg);font-family:-apple-syst
   <ul>
     <li>点 <code>搜索</code> → 看结果态：首屏块自动折叠，结果紧贴搜索框</li>
     <li>点<strong>整条结果</strong>或右侧蓝色按钮 → 复制，按钮变绿显示「已复制」</li>
-    <li>绿色 <code>自有</code> 徽章 → 标记来自你自己网盘索引的条目</li>
+    <li>绿色 <code>自有</code> 徽章 → 标记来自精选索引的条目</li>
     <li>点 <code>清空</code> → 回到推荐态；底部 Tab 可切换页面</li>
   </ul>
   <p style="margin-top:14px;color:#8b93a1;font-size:12px">对应代码：<code>uniapp/pages/index/index.vue</code><br>自有索引：<code>docs/own-index.md</code></p>
@@ -229,7 +229,7 @@ const RESULTS = `
     <div class="item" onclick="doCopy(this)">
       <div class="item-note"><span class="badge own">自有</span>线性代数 同济第六版 教材 PDF + 课后习题答案</div>
       <div class="item-meta"><div class="item-url">pan.quark.cn/s/a1b2••••</div><div class="item-time">12-10 14:20</div></div>
-      <div class="item-foot"><div class="item-tags"><div class="item-src">我的资源库</div></div><div class="copy-btn"><div class="copy-btn-text">复制链接</div></div></div>
+      <div class="item-foot"><div class="item-tags"><div class="item-src">精选资源</div></div><div class="copy-btn"><div class="copy-btn-text">复制链接</div></div></div>
     </div>
     <div class="item" onclick="doCopy(this)">
       <div class="item-note">线性代数 课堂讲义 + 期末复习提纲（含真题）</div>
