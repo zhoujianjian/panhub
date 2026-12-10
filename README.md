@@ -61,6 +61,23 @@ node scripts/check-share-links.mjs links.txt --out 台账.csv --concurrency 3
 
 详细说明见 [网盘资源出链 → 转存 → 分发实操手册](docs/netdisk-share-playbook.md)。
 
+### 📁 自有索引源（新增）
+
+把自己网盘里的资源清单作为一路搜索源，结果排在最前，链接全部是**你自己创建的分享链接**。
+
+- **零风控**：不调用任何网盘接口，只对打包进来的静态索引做匹配，不会限流、不会封号
+- **归因正确**：用户转存 / 拉新的收益落在你的账号上，而不是原分享者
+- **可打包部署**：索引编译成 TS 模块，Node / Docker / Vercel / CF Workers 都能跑
+- **匹配有阈值**：标题 > 标签 > 多词 > 中文双字覆盖，低于 55 分不返回，不制造噪声
+
+```bash
+# 清单用 CSV 或 JSON 维护，生成后重启 dev server 生效
+pnpm build:own-index
+node scripts/build-own-index.mjs --input data/own-index.csv --check
+```
+
+关闭：环境变量 `PANHUB_OWN_INDEX=off`。格式说明与「清单从哪来」见 [自有网盘作为搜索源](docs/own-index.md)，示例见 `data/own-index.example.json`。
+
 ---
 
 ## 🚀 快速开始

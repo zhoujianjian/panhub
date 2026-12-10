@@ -1,5 +1,6 @@
 // 插件名称常量
 export const ALL_PLUGIN_NAMES = [
+  "ownindex",
   "pansearch",
   "qupansou",
   "panta",

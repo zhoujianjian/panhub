@@ -28,7 +28,8 @@
     "test:api": "node ./test/api.test.mjs",
     "test:coverage": "vitest run --coverage",
     "check:links": "node scripts/check-share-links.mjs",
-    "deploy:cf": "wrangler deploy"
+    "deploy:cf": "wrangler deploy",
+    "build:own-index": "node scripts/build-own-index.mjs"
   },
   "dependencies": {
     "TagCloud": "^2.5.0",

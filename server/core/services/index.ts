@@ -19,6 +19,7 @@ import { XuexizhinanPlugin } from "../plugins/xuexizhinan";
 // import { HubanPlugin } from "../plugins/huban";
 // import { PanyqPlugin } from "../plugins/panyq";
 import { PansearchPlugin } from "../plugins/pansearch";
+import { OwnIndexPlugin } from "../plugins/ownindex";
 // import { ShandianPlugin } from "../plugins/shandian";
 import { NyaaPlugin } from "../plugins/nyaa";
 // import { SolidTorrentsPlugin } from "../plugins/solidtorrents";
@@ -44,6 +45,8 @@ function createPluginManager(): PluginManager {
   registerGlobalPlugin(new DuoduoPlugin());
   registerGlobalPlugin(new XuexizhinanPlugin());
   registerGlobalPlugin(new PansearchPlugin());
+  // 自有索引：把自己网盘的文件清单作为一路搜索源，结果排在最前
+  registerGlobalPlugin(new OwnIndexPlugin());
   registerGlobalPlugin(new NyaaPlugin());
   // 下线未通过单测的插件，待后续适配稳定后再恢复：
   // Zhizhen, Ouge, Wanou, Susu, Fox4k, Hdr4k, Muou, Pan666, Huban, Panyq, Shandian, SolidTorrents, 1337x, TorrentGalaxy
