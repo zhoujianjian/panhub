@@ -1,7 +1,7 @@
 <template>
   <view class="container">
     <view class="card hero">
-      <view class="brand-row">
+      <view v-if="!searched" class="brand-row">
         <text class="brand-name">找资料，一个框就够</text>
         <text class="brand-tag">课程、模板、论文与办公素材</text>
       </view>
@@ -21,9 +21,16 @@
       </view>
 
       <view class="hero-foot">
-        <text class="hero-note">仅索引公开页面，不存储、不转存文件</text>
-        <text v-if="loading" class="hero-link" @click="cancelSearch">取消</text>
-        <text v-else-if="searched && total > 0" class="hero-count">{{ total }} 条</text>
+        <text class="hero-note">
+          {{ searched ? "点任意一条即可复制链接" : "仅索引公开页面，不存储、不转存文件" }}
+        </text>
+        <view class="hero-foot-right">
+          <text v-if="loading" class="hero-link" @click="cancelSearch">取消</text>
+          <template v-else-if="searched">
+            <text class="hero-count">{{ total }} 条</text>
+            <text class="hero-link" @click="resetSearch">清空</text>
+          </template>
+        </view>
       </view>
 
       <view v-if="locked" class="notice">搜索已上锁，需要先解锁</view>
@@ -38,7 +45,7 @@
       </view>
     </view>
 
-    <view class="card block">
+    <view v-if="showHomeBlocks" class="card block">
       <view class="block-head">
         <text class="block-title">常用工具</text>
         <text class="block-more" @click="goTools">全部 ›</text>
@@ -51,7 +58,7 @@
       </view>
     </view>
 
-    <view class="card block">
+    <view v-if="showHomeBlocks" class="card block">
       <view class="block-head">
         <text class="block-title">热门主题</text>
         <text class="block-more" @click="rotateTopics">换一批 ›</text>
@@ -61,7 +68,7 @@
       </view>
     </view>
 
-    <view v-if="history.length > 0" class="card block">
+    <view v-if="showHomeBlocks && history.length > 0" class="card block">
       <view class="block-head">
         <text class="block-title">最近搜索</text>
         <text class="block-more" @click="clearHistory">清空</text>
@@ -79,7 +86,7 @@
       </scroll-view>
     </view>
 
-    <view v-if="platformFilters.length > 0" class="card block">
+    <view v-if="platformFilters.length > 0" id="result-anchor" class="card block">
       <view class="filter-row">
         <scroll-view class="filter-scroll" scroll-x :show-scrollbar="false">
           <view class="filter-inner">
@@ -119,18 +126,22 @@
         <view
           v-for="(item, idx) in group.visibleItems"
           :key="item.url + ':' + idx"
-          class="item">
+          class="item"
+          @click="copyItem(item)">
           <text class="item-note">{{ item.note || "未命名条目" }}</text>
           <view class="item-meta">
             <text class="item-url">{{ displayLinkText(item.url) }}</text>
             <text v-if="item.datetime" class="item-time">{{ formatTime(item.datetime) }}</text>
           </view>
           <view class="item-foot">
-            <text v-if="item.password" class="item-pwd">提取码 {{ item.password }}</text>
-            <text v-else-if="item.source" class="item-src">来源 {{ item.source }}</text>
-            <view class="item-actions">
-              <view v-if="item.password" class="mini-btn" @click="copy(item.password)">提取码</view>
-              <view class="mini-btn primary" @click="copy(item.url)">复制链接</view>
+            <view class="item-tags">
+              <text v-if="item.password" class="item-pwd" @click.stop="copy(item.password)">
+                提取码 {{ item.password }}
+              </text>
+              <text v-else-if="item.source" class="item-src">来源 {{ item.source }}</text>
+            </view>
+            <view class="copy-btn" :class="{ done: copiedKey === item.url }">
+              <text class="copy-btn-text">{{ copiedKey === item.url ? "已复制" : "复制链接" }}</text>
             </view>
           </view>
         </view>
@@ -163,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { onLoad, onShow, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { fetchAuthStatus } from "../../api/auth";
 import { recordHotSearch } from "../../api/hot";
@@ -254,6 +265,50 @@ const shareSnapshot = ref<{ term: string; outcome: ShareOutcome; total: number }
 });
 
 const showDevInfo = computed(() => isDevMode());
+
+/** 搜索后折叠首屏的工具/主题/历史，让结果紧贴搜索框 */
+const showHomeBlocks = computed(() => !searched.value);
+
+/** 记录刚复制成功的条目，按钮短暂变「已复制」作为反馈 */
+const copiedKey = ref("");
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+function copyItem(item: { url?: string }) {
+  const url = String(item?.url || "");
+  if (!url) return;
+  copy(url);
+  copiedKey.value = url;
+  if (copiedTimer) clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => {
+    copiedKey.value = "";
+    copiedTimer = null;
+  }, 1600);
+}
+
+/** 结果出现后把页面滚到筛选条，避免用户以为没搜到 */
+async function scrollToResults() {
+  await nextTick();
+  setTimeout(() => {
+    uni.pageScrollTo({
+      selector: "#result-anchor",
+      duration: 240,
+      fail: () => {
+        uni.pageScrollTo({ scrollTop: 260, duration: 240, fail: () => {} });
+      },
+    } as any);
+  }, 60);
+}
+
+function resetSearch() {
+  searched.value = false;
+  merged.value = {};
+  total.value = 0;
+  error.value = "";
+  filterPlatform.value = "all";
+  expandedSet.value = new Set();
+  kw.value = "";
+  uni.pageScrollTo({ scrollTop: 0, duration: 220, fail: () => {} });
+}
 
 const { settings, loadAll, saveSettings } = usePanhubSettings();
 const {
@@ -529,6 +584,9 @@ async function onSearch() {
     activeAbort.value = null;
     elapsedMs.value = Date.now() - start;
     loading.value = false;
+    if (shareSnapshot.value.outcome === "results") {
+      scrollToResults();
+    }
   }
 }
 
@@ -816,6 +874,13 @@ onShareTimeline(() => {
   color: #2563eb;
 }
 
+.hero-foot-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
 .hero-count {
   font-size: 22rpx;
   color: #9ca3af;
@@ -1004,8 +1069,13 @@ onShareTimeline(() => {
 }
 
 .item {
-  padding: 22rpx 0;
+  padding: 24rpx 0;
   border-bottom: 1px dashed rgba(17, 24, 39, 0.08);
+}
+
+/* 整条可点：给出按压反馈，避免用户以为只有小按钮能点 */
+.item:active {
+  background: rgba(37, 99, 235, 0.04);
 }
 
 .item:last-child {
@@ -1041,14 +1111,23 @@ onShareTimeline(() => {
 }
 
 .item-foot {
-  margin-top: 14rpx;
+  margin-top: 18rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 20rpx;
+}
+
+.item-tags {
+  flex: 1;
+  min-width: 0;
 }
 
 .item-pwd {
+  display: inline-block;
+  padding: 8rpx 18rpx;
+  border-radius: 10rpx;
+  background: rgba(180, 83, 9, 0.08);
   font-size: 22rpx;
   color: #b45309;
 }
@@ -1058,23 +1137,35 @@ onShareTimeline(() => {
   color: #b0b5bd;
 }
 
-.item-actions {
+/* 复制区：整块可点，不再是角落里的小胶囊 */
+.copy-btn {
+  flex-shrink: 0;
+  min-width: 220rpx;
+  height: 68rpx;
+  padding: 0 32rpx;
   display: flex;
-  gap: 12rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 4rpx 10rpx rgba(37, 99, 235, 0.2);
+  transition: opacity 0.15s ease;
 }
 
-.mini-btn {
-  padding: 10rpx 22rpx;
-  border-radius: 12rpx;
-  border: 1px solid rgba(37, 99, 235, 0.28);
-  color: #2563eb;
-  font-size: 22rpx;
+.copy-btn:active {
+  opacity: 0.78;
 }
 
-.mini-btn.primary {
-  background: rgba(37, 99, 235, 0.08);
-  border-color: transparent;
+.copy-btn.done {
+  background: #10b981;
+  box-shadow: 0 4rpx 10rpx rgba(16, 185, 129, 0.22);
+}
+
+.copy-btn-text {
+  font-size: 26rpx;
   font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 0.02em;
 }
 
 .more-row {
@@ -1110,7 +1201,9 @@ onShareTimeline(() => {
 }
 
 .footer-note {
-  margin: 28rpx 8rpx 40rpx;
+  margin: 28rpx 8rpx 0;
+  padding-bottom: calc(48rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
   font-size: 21rpx;
   color: #b0b5bd;
   text-align: center;
