@@ -172,6 +172,62 @@ pnpm build
 
 ---
 
+## 📂 目录结构
+
+项目由三部分组成：**Nuxt Web 端**（根目录）、**Nitro 后端**（`server/`）、**微信小程序**（`uniapp/`）。各主要目录/文件职责如下：
+
+| 目录 / 文件 | 作用 |
+|------|------|
+| `pages/` | Web 端页面路由：搜索首页（`index/`）、API 说明页（`api/`）、iOS 测试页 |
+| `components/` | Web 端可复用组件：搜索框、结果分组、热搜、设置抽屉、密码门、豆瓣榜单 |
+| `composables/` | Web 端组合式逻辑：`useSearch`、`useSettings`、`useAuth` |
+| `utils/` | Web 端通用工具：结果合并、聚合结果提取 |
+| `public/` | Web 静态资源：站点图标、各家网盘 icon、favicon、`robots.txt`、`webmanifest` |
+| `app.vue` | Nuxt 应用根组件（全局布局与入口） |
+| `nuxt.config.ts` | Nuxt / Nitro 全局配置（运行时环境变量、部署预设、CORS） |
+| `config/` | 后端数据源配置：TG 频道 `channels.json`、默认插件 `plugins.ts`、豆瓣榜单 `doubanHot.ts` |
+| `server/` | Nitro 后端服务（结构见下方） |
+| `uniapp/` | 微信小程序 / H5 客户端，独立子项目（结构见下方） |
+| `data/` | 数据文件：自有资源清单、热搜持久化、自有索引示例 |
+| `scripts/` | 运维脚本：生成自有索引、网盘链接体检、资源清单同步 |
+| `deploy/` | 独立部署组件：全站最近搜索服务（Python）+ nginx 片段 + systemd 单元 |
+| `docs/` | 文档与管理后台：自有索引说明、网盘实操手册、小程序规划、管理员资源维护页 |
+| `test/` | 测试：Vitest 单元测试（`unit/`）、API 测试、TG 抓取测试 |
+| `.github/workflows/` | CI：Docker 镜像构建、上游同步 |
+| `Dockerfile` / `docker-compose.yml` | 容器化部署配置 |
+
+### `server/` 后端
+
+```
+server/
+├── api/                  # HTTP 接口：search / hot-search / client-config / health / img / douban-hot / auth
+├── core/
+│   ├── services/         # 核心编排：searchService（渐进式搜索）、tg（频道抓取）、doubanHotService
+│   ├── plugins/          # 各搜索源插件：susu / muou / dapanso / kkkba / ownindex / pansearch …
+│   ├── cache/            # LRU 内存缓存
+│   ├── types/            # 结果与插件类型定义
+│   └── utils/            # 后端工具函数（fetch、error 分类等）
+├── routes/               # 非 /api 路由，如 sitemap.xml
+└── utils/                # 鉴权等通用工具
+```
+
+### `uniapp/` 小程序
+
+```
+uniapp/
+├── pages/                # 页面：index 搜索首页、tool 视频解析、settings 设置、discover、mine、tools
+├── api/                  # 请求封装：search / hot / recent / parse / douban / myResources / auth
+├── config/               # 配置：默认来源、运营开关、私有 token（secret.local.ts 不入库）
+├── composables/          # 客户端配置与设置状态
+├── utils/                # 链接解析、最近搜索、资源清单等工具
+├── types/                # API 类型定义
+├── static/               # 小程序静态资源（图标）
+├── App.vue / main.ts / pages.json / manifest.json   # 小程序入口与全局配置
+└── unpackage/            # 编译产物（不入库；微信开发者工具打开此目录）
+```
+
+---
+
 ## 🏗️ 技术架构
 
 ### 前端技术栈
@@ -190,22 +246,7 @@ pnpm build
 
 ### 核心模块
 
-```
-server/core/
-├── services/
-│   ├── searchService.ts    # 搜索编排器
-│   ├── tg.ts               # TG 频道抓取
-│   ├── doubanHotService.ts # 豆瓣榜单抓取
-│   └── plugins/
-│       ├── manager.ts      # 插件管理器
-│       ├── pansearch.ts    # 盘搜
-│       ├── qupansou.ts     # 去盘搜
-│       └── ...
-├── cache/
-│   └── memoryCache.ts      # LRU 缓存
-└── utils/
-    └── fetch.ts            # 网络请求封装
-```
+后端 `server/` 与各目录职责见上方 [📂 目录结构](#-目录结构)，核心搜索编排在 `server/core/services/searchService.ts`，搜索源插件集中在 `server/core/plugins/`。
 
 ---
 
