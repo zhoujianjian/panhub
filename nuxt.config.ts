@@ -46,6 +46,8 @@ export default defineNuxtConfig({
         { name: "author", content: "5i分享" },
         // 百度收录要求：页面发布时间信号（构建时生成，用于搜索排序与展现）
         { name: "dateUpdate", content: new Date().toISOString().slice(0, 10) },
+        // 百度搜索资源平台站点归属验证（HTML 标签方式，不可删除，否则验证失效）
+        { name: "baidu-site-verification", content: "codeva-9zUpJ0vBWj" },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "5i分享" },
         { property: "og:locale", content: "zh_CN" },
