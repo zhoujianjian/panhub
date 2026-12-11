@@ -73,8 +73,13 @@ async function readHotTerms(limit = 30): Promise<string[]> {
     const arr = Array.isArray(parsed) ? parsed : parsed?.items;
     if (!Array.isArray(arr)) return [];
     return arr
+      // 只收被搜过 3 次以上的词：单次搜索（含爬虫/误输入）不足以成为一个公开关键词
+      .filter((x: any) => Number(x?.score || 0) >= 3)
       .map((x: any) => String(x?.term || "").trim())
-      .filter((t: string) => t.length >= 2 && t.length <= 20)
+      .filter(
+        (t: string) =>
+          t.length >= 2 && t.length <= 12 && !/^\d+$/.test(t)
+      )
       .slice(0, limit);
   } catch {
     return [];
@@ -109,8 +114,14 @@ export async function getSeoKeywords(): Promise<SeoKeyword[]> {
     list.push({ kw, count: countInPool(pool as any, kw), hot: hot.includes(kw) });
   }
 
-  // 有自有资源的排前面，其次保持原有顺序（热搜 > 主题词）
-  const ranked = list.sort((a, b) => b.count - a.count);
+  // 有自有资源的排前面（这些词的落地页内容最实），其余保持原顺序
+  const ranked = list
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => {
+      if (b.item.count !== a.item.count) return b.item.count - a.item.count;
+      return a.i - b.i;
+    })
+    .map((x) => x.item);
 
   cache = { at: Date.now(), data: ranked };
   return ranked;
