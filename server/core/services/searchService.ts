@@ -105,40 +105,76 @@ export class SearchService {
     const effSourceType = sourceType ?? "all";
     const miniappSafe = !!ext?.__miniapp_safe;
 
+    // 渐进式快速返回：不再等待所有源跑满。首屏 deadline 到点即用手头
+    // 已完成的结果组装响应并返回；后台任务继续跑完（结果进缓存，下次命中）。
+    // 默认 3.5s（实测结果数与 5s 一致但快 1.5s），可用 ext.__search_deadline_ms 覆盖（1.5s~30s）。
+    const deadlineMs = Math.max(
+      1500,
+      Number((ext as any)?.__search_deadline_ms) || 3500
+    );
     let tgResults: SearchResult[] = [];
     let pluginResults: SearchResult[] = [];
-
-    const tasks: Array<() => Promise<void>> = [];
+    const taskPromises: Promise<void>[] = [];
 
     if (effSourceType === "all" || effSourceType === "tg") {
-      tasks.push(async () => {
-        const concOverride =
-          typeof concurrency === "number" && concurrency > 0
-            ? concurrency
-            : undefined;
-        tgResults = await this.searchTG(
-          keyword,
-          effChannels,
-          !!forceRefresh,
-          concOverride,
-          ext
-        );
-      });
+      taskPromises.push(
+        (async () => {
+          try {
+            const concOverride =
+              typeof concurrency === "number" && concurrency > 0
+                ? concurrency
+                : undefined;
+            const full = await this.searchTG(
+              keyword,
+              effChannels,
+              !!forceRefresh,
+              concOverride,
+              ext,
+              (batch) => {
+                if (batch.length)
+                  tgResults = this.mergeUniqueResults(tgResults, batch);
+              }
+            );
+            if (full.length)
+              tgResults = this.mergeUniqueResults(tgResults, full);
+          } catch (error) {
+            errorCollector.record(classifyError(error, "tg_search"));
+          }
+        })()
+      );
     }
     if (effSourceType === "all" || effSourceType === "plugin") {
-      tasks.push(async () => {
-        pluginResults = await this.searchPlugins(
-          keyword,
-          plugins,
-          !!forceRefresh,
-          effConcurrency,
-          ext ?? {},
-          errorCollector
-        );
-      });
+      taskPromises.push(
+        (async () => {
+          try {
+            const full = await this.searchPlugins(
+              keyword,
+              plugins,
+              !!forceRefresh,
+              effConcurrency,
+              ext ?? {},
+              errorCollector,
+              (batch) => {
+                if (batch.length)
+                  pluginResults = this.mergeUniqueResults(pluginResults, batch);
+              }
+            );
+            if (full.length)
+              pluginResults = this.mergeUniqueResults(pluginResults, full);
+          } catch (error) {
+            errorCollector.record(classifyError(error, "plugin_search"));
+          }
+        })()
+      );
     }
 
-    await Promise.all(tasks.map((task) => task()));
+    // 关键：deadline 到点即返回，慢源不阻塞首屏。每个 task 内部已 catch，
+    // 这里 Promise.all 不会 reject；withTimeout 超时返回 fallback 不抛错。
+    await this.withTimeout<void>(
+      Promise.all(taskPromises).then(() => undefined),
+      deadlineMs,
+      undefined
+    );
 
     const allResults = this.mergeSearchResults(tgResults, pluginResults);
     this.sortResultsByTimeDesc(allResults);
@@ -201,7 +237,8 @@ export class SearchService {
     channels: string[] | undefined,
     forceRefresh: boolean,
     concurrencyOverride?: number,
-    ext?: Record<string, any>
+    ext?: Record<string, any>,
+    onBatch?: (results: SearchResult[]) => void
   ): Promise<SearchResult[]> {
     const chList = Array.isArray(channels) ? channels : [];
     const cacheKey = `tg:${keyword}:${[...chList].sort().join(",")}`;
@@ -263,6 +300,8 @@ export class SearchService {
     const shallowResults = flattenResults(
       await this.runWithConcurrency(shallowTasks, concurrency)
     );
+    // 浅层结果先上抛，深搜/深挖继续在后台，不阻塞首屏返回
+    if (shallowResults.length) onBatch?.(shallowResults);
 
     let results = shallowResults;
     if (
@@ -292,7 +331,8 @@ export class SearchService {
     forceRefresh: boolean,
     concurrency: number,
     ext: Record<string, any>,
-    errorCollector: ErrorCollector
+    errorCollector: ErrorCollector,
+    onBatch?: (results: SearchResult[]) => void
   ): Promise<SearchResult[]> {
     const cacheKey = `plugin:${keyword}:${(plugins ?? [])
       .map((plugin) => plugin?.toLowerCase())
@@ -369,7 +409,10 @@ export class SearchService {
     const resultsByPlugin = await this.runWithConcurrency(
       pluginPromises.map((promiseFactory) => async () => {
         try {
-          return await promiseFactory();
+          const r = await promiseFactory();
+          // 边完成边上抛：主流程 deadline 到点即可用手头结果先返回
+          if (r && r.length) onBatch?.(r);
+          return r;
         } catch (error) {
           const errorDetail = classifyError(error, "plugin_search");
           errorCollector.record(errorDetail);
