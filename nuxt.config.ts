@@ -44,6 +44,8 @@ export default defineNuxtConfig({
         // 百度移动适配声明：响应式站点
         { name: "applicable-device", content: "pc,mobile" },
         { name: "author", content: "5i分享" },
+        // 百度收录要求：页面发布时间信号（构建时生成，用于搜索排序与展现）
+        { name: "dateUpdate", content: new Date().toISOString().slice(0, 10) },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "5i分享" },
         { property: "og:locale", content: "zh_CN" },
