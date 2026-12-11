@@ -13,8 +13,42 @@ import { getJson, setJson } from "./storage";
 
 const CUSTOM_KEY = "panhub_uni.myResourcesCustom";
 const SAFE_KEY = "panhub_uni.myResourcesSafeMode";
+const REMOTE_KEY = "panhub_uni.myResourcesRemote";
 
 export type ImportMode = "append" | "replace";
+
+export interface RemoteResourceState {
+  items: MyResourceItem[];
+  version: number;
+  updatedAt: number;
+}
+
+/** 网页端管理员更新后缓存到本地；接口失败时保留上一份，不把清单清空 */
+export function applyRemoteMyResources(
+  remote: { items: MyResourceItem[]; version?: number; updatedAt?: number } | null
+): boolean {
+  if (!remote || !Array.isArray(remote.items) || remote.items.length === 0) return false;
+  const items = remote.items.filter(
+    (i) => i && typeof i.url === "string" && /^https?:\/\//i.test(i.url)
+  );
+  if (!items.length) return false;
+  setJson<RemoteResourceState>(REMOTE_KEY, {
+    items,
+    version: Number(remote.version || 0),
+    updatedAt: Number(remote.updatedAt || 0),
+  });
+  return true;
+}
+
+export function getRemoteMyResources(): MyResourceItem[] {
+  const st = getJson<RemoteResourceState | null>(REMOTE_KEY, null);
+  return st && Array.isArray(st.items) && st.items.length ? st.items : [];
+}
+
+export function getRemoteMeta(): { version: number; updatedAt: number } {
+  const st = getJson<RemoteResourceState | null>(REMOTE_KEY, null);
+  return { version: Number(st?.version || 0), updatedAt: Number(st?.updatedAt || 0) };
+}
 
 export interface CustomResourceState {
   items: MyResourceItem[];
@@ -41,11 +75,13 @@ export function isUnsafeMyResource(item: MyResourceItem): boolean {
   return UNSAFE_TITLE_RE.test(String(item?.title || ""));
 }
 
-/** 当前生效的资源清单：内置基线 + 本地导入（去重，本地优先覆盖同链接） */
+/** 当前生效的资源清单：远程清单（或内置基线）+ 历史本机导入（去重，旧数据不删） */
 export function getEffectiveMyResources(): MyResourceItem[] {
+  const remote = getRemoteMyResources();
+  const base = remote.length ? [...remote] : [...MY_RESOURCES];
   const st = getJson<CustomResourceState | null>(CUSTOM_KEY, null);
-  if (!st || !Array.isArray(st.items) || st.items.length === 0) return MY_RESOURCES;
-  const base = st.mode === "replace" ? [] : [...MY_RESOURCES];
+  if (!st || !Array.isArray(st.items) || st.items.length === 0) return base;
+  if (st.mode === "replace") return st.items;
   const seen = new Set(base.map((i) => i.url));
   const extra = st.items.filter(
     (i) => i && typeof i.url === "string" && i.url && !seen.has(i.url)
@@ -75,8 +111,9 @@ export function getMyResourceStats(): {
   const custom = st?.items?.length || 0;
   const total = getEffectiveMyResources().length;
   const displayable = getDisplayableMyResources().length;
+  const remote = getRemoteMyResources();
   return {
-    builtin: MY_RESOURCES.length,
+    builtin: remote.length ? remote.length : MY_RESOURCES.length,
     custom,
     total,
     displayable,

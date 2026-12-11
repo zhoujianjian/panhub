@@ -88,6 +88,11 @@
         <view v-if="result.data?.url" class="btn primary" @click="copy(result.data?.url || '')">复制直链</view>
         <view v-if="result.data?.audioUrl" class="btn ghost" @click="copy(result.data?.audioUrl || '')">复制音频</view>
       </view>
+
+      <view class="row result-actions">
+        <view class="btn primary" @click="copyShareText">复制文字</view>
+        <view v-if="downloadUrl" class="btn ghost" @click="downloadVideo">下载视频</view>
+      </view>
     </view>
 
     <!-- 微信小程序 Banner 广告位（后台配置 unit-id 后自动显示） -->
@@ -105,6 +110,7 @@
 import { computed, ref } from "vue";
 import { extractShareUrl } from "../../../utils/parseLink";
 import { OPS_DEFAULT } from "../../../config/ops";
+import { SEARCH_API_TOKEN } from "../../../config/secret.local";
 import {
   parseShareLink,
   getWxAuthToken,
@@ -134,6 +140,26 @@ const isPlayable = computed(() => {
 const videoList = computed(() => {
   const list = result.value?.data?.videos;
   return Array.isArray(list) ? list : [];
+});
+
+/** 下载入口：优先 mp4 直链，其次任意视频直链；没有就隐藏按钮 */
+const downloadUrl = computed(() => {
+  const d: any = result.value?.data || {};
+  const candidates: unknown[] = [d.videoUrl, d.video, d.downloadUrl];
+  if (Array.isArray(d.videos)) {
+    for (const v of d.videos) {
+      if (v && typeof v === "object") {
+        candidates.push((v as any).url, (v as any).videoUrl, (v as any).playUrl);
+      } else if (typeof v === "string") {
+        candidates.push(v);
+      }
+    }
+  }
+  if (d.type === "video" || d.type === "live") candidates.push(d.url);
+  const urls = candidates.filter(
+    (u): u is string => typeof u === "string" && /^https?:\/\//i.test(u)
+  );
+  return urls.find((u) => /\.(mp4|m4v|mov|webm)(\?|$)/i.test(u)) || urls[0] || "";
 });
 
 /** 「粘贴并解析」：输入框已有内容就直接解析，空输入框才读剪贴板 */
@@ -166,6 +192,53 @@ function copy(text: string) {
   uni.setClipboardData({
     data: v,
     success: () => uni.showToast({ title: "已复制", icon: "success", duration: 1000 }),
+  });
+}
+
+/** 复制标题 + 作者 + 正文，方便二次发布 */
+function copyShareText() {
+  const d: any = result.value?.data || {};
+  const text = [
+    d.title || d.name,
+    d.author ? `作者：${d.author}` : "",
+    d.desc || d.content || d.text || d.noteDesc,
+  ]
+    .filter((x) => typeof x === "string" && String(x).trim())
+    .join("\n");
+  copy(String(text || d.url || ""));
+}
+
+/** 下载视频：先存相册，失败（域名未配置/防盗链）时复制直链兜底 */
+function downloadVideo() {
+  const url = downloadUrl.value;
+  if (!url) return;
+  uni.showLoading({ title: "下载中" });
+  // 平台 CDN 域名不固定，统一经自有域名中转；只需要在微信后台配一次 downloadFile 合法域名
+  const base = OPS_DEFAULT.defaultApiBase.replace(/\/+$/, "");
+  const proxyUrl = `${base}/video-proxy?url=${encodeURIComponent(url)}`;
+  uni.downloadFile({
+    url: proxyUrl,
+    header: { "X-Panhub-Token": SEARCH_API_TOKEN },
+    success: (res) => {
+      if (res.statusCode !== 200) {
+        copy(url);
+        uni.showToast({ title: "下载失败，已复制视频链接", icon: "none" });
+        return;
+      }
+      uni.saveVideoToPhotosAlbum({
+        filePath: res.tempFilePath,
+        success: () => uni.showToast({ title: "已保存到相册", icon: "success" }),
+        fail: () => {
+          copy(url);
+          uni.showToast({ title: "无法保存，已复制视频链接", icon: "none" });
+        },
+      });
+    },
+    fail: () => {
+      copy(url);
+      uni.showToast({ title: "下载失败，已复制视频链接", icon: "none" });
+    },
+    complete: () => uni.hideLoading(),
   });
 }
 

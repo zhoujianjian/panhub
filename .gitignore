@@ -46,3 +46,6 @@ uniapp/config/secret.local.ts
 
 # 从会话记录提取的原始粘贴文本（含对话元数据，不入库；规范清单为 data/my-resources.txt）
 data/my-resources.raw.txt
+
+__pycache__/
+*.pyc

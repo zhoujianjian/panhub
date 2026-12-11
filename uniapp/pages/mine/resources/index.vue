@@ -3,7 +3,7 @@
     <view class="card hero">
       <text class="hero-title">资源清单</text>
       <text class="hero-sub">
-        内置 {{ stats.builtin }} 条，本机导入 {{ stats.custom }} 条；检索时优先展示。
+        共 {{ stats.total }} 条；检索时优先展示。清单由管理员统一维护，无需在此更新。
       </text>
     </view>
 
@@ -22,6 +22,10 @@
       </view>
     </view>
 
+    <view class="card meta-card">
+      <text class="meta-line">清单来源：管理员维护 · 当前版本 v{{ remoteMeta.version || 0 }}</text>
+    </view>
+
     <view class="card">
       <view class="row-between">
         <view class="flex-main">
@@ -34,27 +38,6 @@
     </view>
 
     <view class="card">
-      <text class="section-title">更新资源清单</text>
-      <text class="section-desc">每行一条「标题 + 分享链接」，可直接粘贴网盘导出的清单。导入内容只保存在本机，不上传。</text>
-      <textarea
-        class="input"
-        v-model="text"
-        :maxlength="-1"
-        auto-height
-        placeholder="全科启蒙英语数学逻辑  https://pan.quark.cn/s/7f9a892fe45d"
-        placeholder-style="color:#9ca3af" />
-      <view class="btn-row">
-        <view class="btn ghost" @click="paste">粘贴</view>
-        <view class="btn primary" @click="doImport('append')">追加导入</view>
-      </view>
-      <view class="btn-row">
-        <view class="btn ghost warn" @click="doImport('replace')">覆盖内置</view>
-        <view class="btn ghost" @click="clearCustom">清空自定义</view>
-      </view>
-      <text v-if="msg" class="msg">{{ msg }}</text>
-    </view>
-
-    <view class="card">
       <text class="section-title">当前生效（前 8 条）</text>
       <view v-for="it in preview" :key="it.url" class="res-row" @click="copy(it.url)">
         <text class="res-tag">{{ (it.tags && it.tags[0]) || "精选" }}</text>
@@ -64,7 +47,7 @@
     </view>
 
     <view class="footer-note">
-      资源清单是静态索引，网盘里新增文件后需要重新导入一次；小程序无法自动读取网盘账号内的文件。
+      资源清单由管理员统一维护，更新后小程序下次启动自动生效。小程序无法自动读取网盘账号内的文件。
     </view>
   </view>
 </template>
@@ -73,77 +56,28 @@
 import { ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import {
-  clearCustomMyResources,
   getDisplayableMyResources,
   getMyResourceStats,
+  getRemoteMeta,
   getSafeMode,
-  importMyResourcesText,
   setSafeMode,
-  type ImportMode,
 } from "../../../utils/myResources";
 
 type ResourceRow = ReturnType<typeof getDisplayableMyResources>[number];
 
 const stats = ref(getMyResourceStats());
 const safeMode = ref(getSafeMode());
-const text = ref("");
-const msg = ref("");
 const preview = ref<ResourceRow[]>([]);
+const remoteMeta = ref(getRemoteMeta());
 
 function refresh() {
   stats.value = getMyResourceStats();
   safeMode.value = getSafeMode();
+  remoteMeta.value = getRemoteMeta();
   preview.value = getDisplayableMyResources().slice(0, 8);
 }
 
 onShow(refresh);
-
-function paste() {
-  uni.getClipboardData({
-    success: (res) => {
-      const v = String(res?.data || "").trim();
-      if (v) {
-        text.value = v;
-        msg.value = `已粘贴 ${v.split(/\r?\n/).length} 行，点「追加导入」生效`;
-      } else {
-        msg.value = "剪贴板为空";
-      }
-    },
-    fail: () => {
-      msg.value = "读取剪贴板失败，请手动粘贴";
-    },
-  });
-}
-
-function doImport(mode: ImportMode) {
-  const raw = String(text.value || "").trim();
-  if (!raw) {
-    msg.value = "请先粘贴清单内容";
-    return;
-  }
-  const r = importMyResourcesText(raw, mode);
-  if (r.added === 0) {
-    msg.value = "没有识别到有效链接，请检查格式（每行含 https:// 分享链接）";
-    return;
-  }
-  msg.value = `${mode === "replace" ? "已覆盖" : "已追加"} ${r.added} 条，当前共 ${r.total} 条`;
-  text.value = "";
-  refresh();
-  uni.showToast({ title: "导入成功", icon: "success", duration: 1200 });
-}
-
-function clearCustom() {
-  uni.showModal({
-    title: "清空自定义资源",
-    content: "将删除本机导入的清单，恢复为内置的 136 条基线。",
-    success: (res) => {
-      if (!res.confirm) return;
-      clearCustomMyResources();
-      msg.value = "已恢复内置清单";
-      refresh();
-    },
-  });
-}
 
 function onSafeChange(e: any) {
   setSafeMode(!!e?.detail?.value);
@@ -185,6 +119,15 @@ function copy(url: string) {
 
 .stat-card {
   display: flex;
+}
+
+.meta-card {
+  padding: 18rpx 22rpx;
+}
+
+.meta-line {
+  font-size: 21rpx;
+  color: #9ca3af;
 }
 
 .stat-cell {

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>盘搜 · 资源清单管理</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f6f8; color: #111827; font: 15px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    .sub { color: #6b7280; margin-bottom: 24px; font-size: 14px; }
+    .card { background: #fff; border: 1px solid #e8eaee; border-radius: 16px; padding: 22px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(17,24,39,.04); }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+    input[type=password], textarea { width: 100%; border: 1px solid #dfe3e8; border-radius: 10px; padding: 12px 14px; font: inherit; background: #fafbfc; outline: none; }
+    input[type=password]:focus, textarea:focus { border-color: #10b981; background: #fff; }
+    textarea { min-height: 300px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.7; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button { border: 0; border-radius: 10px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    .primary { background: #059669; color: #fff; }
+    .ghost { background: #eef2f7; color: #374151; }
+    .danger { background: #fee2e2; color: #b91c1c; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .status { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; white-space: pre-wrap; }
+    .ok { background: #ecfdf5; color: #047857; }
+    .err { background: #fef2f2; color: #b91c1c; }
+    .meta { color: #6b7280; font-size: 13px; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>盘搜 · 资源清单管理</h1>
+  <div class="sub">管理员在这里更新清单，保存后小程序下次启动自动生效，无需重新发版。</div>
+
+  <div class="card">
+    <label for="token">接口令牌（只保存在你当前浏览器，不会写入代码）</label>
+    <input id="token" type="password" autocomplete="off" placeholder="X-Panhub-Token" />
+    <div class="row">
+      <button class="ghost" id="btn-load">读取当前清单</button>
+    </div>
+    <div id="meta" class="meta" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <label for="text">清单内容（每行一条：标题 + 分享链接）</label>
+    <textarea id="text" placeholder="全科启蒙英语数学逻辑  https://pan.quark.cn/s/7f9a892fe45d"></textarea>
+    <div class="row">
+      <button class="primary" id="btn-save">保存并发布</button>
+      <button class="ghost" id="btn-paste">从剪贴板粘贴</button>
+      <button class="danger" id="btn-clear">清空输入</button>
+    </div>
+    <div id="status" class="status" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const API = "https://kongfanwen.com/panhub/api/my-resources";
+  const TOKEN_KEY = "panhub.admin.token";
+  const $ = (id) => document.getElementById(id);
+  const tokenEl = $("token"), textEl = $("text"), statusEl = $("status"), metaEl = $("meta");
+  tokenEl.value = localStorage.getItem(TOKEN_KEY) || "";
+
+  function show(msg, isErr) {
+    statusEl.style.display = "block";
+    statusEl.className = "status " + (isErr ? "err" : "ok");
+    statusEl.textContent = msg;
+  }
+  function headers() {
+    const t = tokenEl.value.trim();
+    if (!t) throw new Error("请先填写接口令牌");
+    localStorage.setItem(TOKEN_KEY, t);
+    return { "Content-Type": "application/json", "X-Panhub-Token": t };
+  }
+  function fmtTime(ms) {
+    if (!ms) return "未知";
+    const d = new Date(Number(ms));
+    return Number.isNaN(d.getTime()) ? String(ms) : d.toLocaleString("zh-CN");
+  }
+
+  async function load() {
+    try {
+      const res = await fetch(API, { headers: headers(), cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status + "，检查令牌是否正确");
+      const json = await res.json();
+      if (json.code !== 0) throw new Error(json.message || "读取失败");
+      const d = json.data || {};
+      metaEl.textContent = "当前 " + d.total + " 条 · 版本 v" + d.version + " · 更新于 " +
+        fmtTime(d.updatedAt);
+      const lines = (d.items || []).map(function (it) {
+        return (it.title || "") + " " + it.url;
+      });
+      textarea.value = lines.join("\n");
+      show("已读取 " + (d.total || 0) + " 条。修改后点「保存并发布」。", false);
+    } catch (e) {
+      show("读取失败：" + e.message, true);
+    }
+  }
+
+  async function save() {
+    const text = textEl.value.trim();
+    if (!text) { show("清单内容为空", true); return; }
+    if (!confirm("确认用当前文本覆盖线上资源清单？保存后小程序下次启动生效。")) return;
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ text })
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || out.code !== 0) throw new Error(out.message || "保存失败 HTTP " + res.status);
+      const d = out.data || {};
+      metaEl.textContent = "已发布：共 " + d.total + " 条，版本 v" + d.version + "，时间 " +
+        new Date(d.updatedAt || Date.now()).toLocaleString("zh-CN");
+      show("已发布 " + d.total + " 条，小程序下次启动生效。" +
+        "\n小程序里如果没变，把它完全退出（从后台划掉）再打开一次。", false);
+    } catch (e) {
+      show("保存失败：" + e.message, true);
+    }
+  }
+
+  const textarea = textEl;
+  $("btn-load").onclick = load;
+  $("btn-save").onclick = save;
+  $("btn-clear").onclick = function () { textarea.value = ""; show("输入框已清空（线上清单未改动）", false); };
+  $("btn-paste").onclick = async () => {
+    try {
+      textarea.value = await navigator.clipboard.readText();
+      show("已粘贴剪贴板内容，确认后点「保存并发布」", false);
+    } catch (e) {
+      show("浏览器不允许读取剪贴板，请手动 Ctrl+V 粘贴", true);
+    }
+  };
+  document.getElementById("token").value = localStorage.getItem(TOKEN_KEY) || "";
+})();
+</script>
+</body>
+</html>
