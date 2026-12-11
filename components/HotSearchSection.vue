@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!loading && searches.length === 0" class="hidden"></div>
+  <div v-if="!loading && searches.length < MIN_TAGS" class="hidden"></div>
 
   <div v-else class="hot-search-section">
     <div class="cloud-container">
@@ -39,6 +39,9 @@ interface HotSearchItem {
 
 const props = defineProps<Props>();
 
+// 词云少于这个数量就不渲染：两三个词撑不起球形词云，只会留下大片空白
+const MIN_TAGS = 8;
+
 const loading = ref(false);
 const searches = ref<HotSearchItem[]>([]);
 const hasInitialized = ref(false);
@@ -53,7 +56,14 @@ async function fetchHotSearches() {
     const response = await fetch("/api/hot-searches?limit=25");
     const data = await response.json();
     if (data.code === 0 && data.data?.hotSearches) {
-      searches.value = data.data.hotSearches
+      searches.value = (data.data.hotSearches as HotSearchItem[])
+        // 过滤爬虫/手滑产生的噪音词：太短、太长、纯符号都进不了词云
+        .filter((item) => {
+          const term = String(item.term || "").trim();
+          if (term.length < 2 || term.length > 16) return false;
+          if (/^[\d\s._-]+$/.test(term)) return false;
+          return true;
+        })
         .sort((a: HotSearchItem, b: HotSearchItem) => b.score - a.score)
         .slice(0, 25);
     } else {

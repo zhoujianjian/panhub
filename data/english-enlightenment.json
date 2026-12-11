@@ -1,0 +1,651 @@
+{
+ "updated": "2026-12-11",
+ "source": "https://aijiwa.com/yingyuqimeng",
+ "total": 92,
+ "items": [
+  {
+   "id": 1,
+   "name": "Super Simple Songs",
+   "desc": "英文儿歌 · 夸克网盘",
+   "cover": "/aijiwa/e001.webp",
+   "kw": "Super Simple Songs"
+  },
+  {
+   "id": 2,
+   "name": "English Singsing",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e002.webp",
+   "kw": "English Singsing"
+  },
+  {
+   "id": 3,
+   "name": "The Kiboomers",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e003.webp",
+   "kw": "The Kiboomers"
+  },
+  {
+   "id": 4,
+   "name": "我的朋友小鼠波波",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e004.webp",
+   "kw": "我的朋友小鼠波波"
+  },
+  {
+   "id": 5,
+   "name": "神奇树屋Magic Tree House",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e005.webp",
+   "kw": "神奇树屋Magic Tree House"
+  },
+  {
+   "id": 6,
+   "name": "本和霍莉的小王国",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e006.webp",
+   "kw": "本和霍莉的小王国"
+  },
+  {
+   "id": 7,
+   "name": "Dream English Kids",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e007.webp",
+   "kw": "Dream English Kids"
+  },
+  {
+   "id": 8,
+   "name": "Ms Apple",
+   "desc": "课程节目 · 百度网盘",
+   "cover": "/aijiwa/e008.webp",
+   "kw": "Ms Apple"
+  },
+  {
+   "id": 9,
+   "name": "安迪的旅行冒险",
+   "desc": "课程节目 · 百度网盘",
+   "cover": "/aijiwa/e009.webp",
+   "kw": "安迪的旅行冒险"
+  },
+  {
+   "id": 10,
+   "name": "Hey Duggee狗狗老师",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e010.webp",
+   "kw": "Hey Duggee狗狗老师"
+  },
+  {
+   "id": 11,
+   "name": "Hey Duggee 嗨!道奇",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e011.webp",
+   "kw": "Hey Duggee 嗨!道奇"
+  },
+  {
+   "id": 12,
+   "name": "红火箭分级阅读",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e012.webp",
+   "kw": "红火箭分级阅读"
+  },
+  {
+   "id": 13,
+   "name": "奇幻积木Wonderblocks",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e013.webp",
+   "kw": "奇幻积木Wonderblocks"
+  },
+  {
+   "id": 14,
+   "name": "发现生活中的小奥秘",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e014.webp",
+   "kw": "发现生活中的小奥秘"
+  },
+  {
+   "id": 15,
+   "name": "English Reading Lessons",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e015.webp",
+   "kw": "English Reading Lessons"
+  },
+  {
+   "id": 16,
+   "name": "4 Step Phonics",
+   "desc": "自然拼读 · 百度网盘",
+   "cover": "/aijiwa/e016.webp",
+   "kw": "4 Step Phonics"
+  },
+  {
+   "id": 17,
+   "name": "NuNu Tv",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e017.webp",
+   "kw": "NuNu Tv"
+  },
+  {
+   "id": 18,
+   "name": "小猪佩奇 Peppa Pig",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e018.webp",
+   "kw": "小猪佩奇 Peppa Pig"
+  },
+  {
+   "id": 19,
+   "name": "Yakka Dee亚克迪",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e019.webp",
+   "kw": "Yakka Dee亚克迪"
+  },
+  {
+   "id": 20,
+   "name": "Little Fox 小狐狸",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e020.webp",
+   "kw": "Little Fox 小狐狸"
+  },
+  {
+   "id": 21,
+   "name": "Dr. Binocs Show",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e021.webp",
+   "kw": "Dr. Binocs Show"
+  },
+  {
+   "id": 22,
+   "name": "Step Into Reading 1-5",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e022.webp",
+   "kw": "Step Into Reading 1-5"
+  },
+  {
+   "id": 23,
+   "name": "佩格和小猫Peg + Cat",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e023.webp",
+   "kw": "佩格和小猫Peg + Cat"
+  },
+  {
+   "id": 24,
+   "name": "Colourblocks",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e024.webp",
+   "kw": "Colourblocks"
+  },
+  {
+   "id": 25,
+   "name": "Blippi",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e025.webp",
+   "kw": "Blippi"
+  },
+  {
+   "id": 26,
+   "name": "扎克与夸克",
+   "desc": "启蒙动画 · 夸克网盘",
+   "cover": "/aijiwa/e026.webp",
+   "kw": "扎克与夸克"
+  },
+  {
+   "id": 27,
+   "name": "海绵宝宝 SpongeBob",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e027.webp",
+   "kw": "海绵宝宝 SpongeBob"
+  },
+  {
+   "id": 28,
+   "name": "CBeebies House",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e028.webp",
+   "kw": "CBeebies House"
+  },
+  {
+   "id": 29,
+   "name": "狗狗爱看书Dog Loves Books",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e029.webp",
+   "kw": "狗狗爱看书Dog Loves Books"
+  },
+  {
+   "id": 30,
+   "name": "Numberblocks 数字积木",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e030.webp",
+   "kw": "Numberblocks 数字积木"
+  },
+  {
+   "id": 31,
+   "name": "The Scribbles Crew",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e031.webp",
+   "kw": "The Scribbles Crew"
+  },
+  {
+   "id": 32,
+   "name": "e-future Classic",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e032.webp",
+   "kw": "e-future Classic"
+  },
+  {
+   "id": 33,
+   "name": "米奇妙妙屋",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e033.webp",
+   "kw": "米奇妙妙屋"
+  },
+  {
+   "id": 34,
+   "name": "Froglets",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e034.webp",
+   "kw": "Froglets"
+  },
+  {
+   "id": 35,
+   "name": "Vooks",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e035.webp",
+   "kw": "Vooks"
+  },
+  {
+   "id": 36,
+   "name": "Little Angel",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e036.webp",
+   "kw": "Little Angel"
+  },
+  {
+   "id": 37,
+   "name": "Easy English",
+   "desc": "自然拼读 · 百度网盘",
+   "cover": "/aijiwa/e037.webp",
+   "kw": "Easy English"
+  },
+  {
+   "id": 38,
+   "name": "Kids vs Phonics",
+   "desc": "自然拼读 · 百度网盘",
+   "cover": "/aijiwa/e038.webp",
+   "kw": "Kids vs Phonics"
+  },
+  {
+   "id": 39,
+   "name": "泡泡孔雀鱼",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e039.webp",
+   "kw": "泡泡孔雀鱼"
+  },
+  {
+   "id": 40,
+   "name": "RAZ 分级唱读",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e040.webp",
+   "kw": "RAZ 分级唱读"
+  },
+  {
+   "id": 41,
+   "name": "Maisy Mouse 小鼠波波动画及绘本",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e041.webp",
+   "kw": "Maisy Mouse 小鼠波波动画及绘本"
+  },
+  {
+   "id": 42,
+   "name": "挖掘机麦克斯",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e042.webp",
+   "kw": "挖掘机麦克斯"
+  },
+  {
+   "id": 43,
+   "name": "牛津树",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e043.webp",
+   "kw": "牛津树"
+  },
+  {
+   "id": 44,
+   "name": "Sago Mini Friends",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e044.webp",
+   "kw": "Sago Mini Friends"
+  },
+  {
+   "id": 45,
+   "name": "Booba",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e045.webp",
+   "kw": "Booba"
+  },
+  {
+   "id": 46,
+   "name": "Go Dog Go! 奔跑吧!小狗",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e046.webp",
+   "kw": "Go Dog Go! 奔跑吧!小狗"
+  },
+  {
+   "id": 47,
+   "name": "Fun Kids English",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e047.webp",
+   "kw": "Fun Kids English"
+  },
+  {
+   "id": 48,
+   "name": "The Singing Walrus",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e048.webp",
+   "kw": "The Singing Walrus"
+  },
+  {
+   "id": 49,
+   "name": "Socratica Kids",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e049.webp",
+   "kw": "Socratica Kids"
+  },
+  {
+   "id": 50,
+   "name": "路易小兔子",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e050.webp",
+   "kw": "路易小兔子"
+  },
+  {
+   "id": 51,
+   "name": "Hopscotch 跳房子",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e051.webp",
+   "kw": "Hopscotch 跳房子"
+  },
+  {
+   "id": 52,
+   "name": "Bread Barbershop面包理发店",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e052.webp",
+   "kw": "Bread Barbershop面包理发店"
+  },
+  {
+   "id": 53,
+   "name": "MinuteEarth分钟地球",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e053.webp",
+   "kw": "MinuteEarth分钟地球"
+  },
+  {
+   "id": 54,
+   "name": "SciShow Kids美国科学秀",
+   "desc": "课程节目 · 百度网盘",
+   "cover": "/aijiwa/e054.webp",
+   "kw": "SciShow Kids美国科学秀"
+  },
+  {
+   "id": 55,
+   "name": "Eli Kids",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e055.webp",
+   "kw": "Eli Kids"
+  },
+  {
+   "id": 56,
+   "name": "Jack Hartmann",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e056.webp",
+   "kw": "Jack Hartmann"
+  },
+  {
+   "id": 57,
+   "name": "Dog Squad",
+   "desc": "课程节目 · 百度网盘",
+   "cover": "/aijiwa/e057.webp",
+   "kw": "Dog Squad"
+  },
+  {
+   "id": 58,
+   "name": "Roots and Fruits",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e058.webp",
+   "kw": "Roots and Fruits"
+  },
+  {
+   "id": 59,
+   "name": "Shaun the Sheep小羊肖恩",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e059.webp",
+   "kw": "Shaun the Sheep小羊肖恩"
+  },
+  {
+   "id": 60,
+   "name": "CBeebies Bedtime Stories",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e060.webp",
+   "kw": "CBeebies Bedtime Stories"
+  },
+  {
+   "id": 61,
+   "name": "Raa Raa the Noisy Lion",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e061.webp",
+   "kw": "Raa Raa the Noisy Lion"
+  },
+  {
+   "id": 62,
+   "name": "Supertato超级土豆",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e062.webp",
+   "kw": "Supertato超级土豆"
+  },
+  {
+   "id": 63,
+   "name": "Yukee",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e063.webp",
+   "kw": "Yukee"
+  },
+  {
+   "id": 64,
+   "name": "Nikhil Jay",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e064.webp",
+   "kw": "Nikhil Jay"
+  },
+  {
+   "id": 65,
+   "name": "Lu & the Bally Bunch",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e065.webp",
+   "kw": "Lu & the Bally Bunch"
+  },
+  {
+   "id": 66,
+   "name": "Topsy and Tim",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e066.webp",
+   "kw": "Topsy and Tim"
+  },
+  {
+   "id": 67,
+   "name": "Alphablocks字母积木",
+   "desc": "自然拼读 · 百度网盘",
+   "cover": "/aijiwa/e067.webp",
+   "kw": "Alphablocks字母积木"
+  },
+  {
+   "id": 68,
+   "name": "数字积木Numberblocks",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e068.webp",
+   "kw": "数字积木Numberblocks"
+  },
+  {
+   "id": 69,
+   "name": "My Friend Peppa Pig",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e069.webp",
+   "kw": "My Friend Peppa Pig"
+  },
+  {
+   "id": 70,
+   "name": "小猪佩奇学英语绘本故事",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e070.webp",
+   "kw": "小猪佩奇学英语绘本故事"
+  },
+  {
+   "id": 71,
+   "name": "Disney’s Magic English",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e071.webp",
+   "kw": "Disney’s Magic English"
+  },
+  {
+   "id": 72,
+   "name": "Not a Box",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e072.webp",
+   "kw": "Not a Box"
+  },
+  {
+   "id": 73,
+   "name": "Little Malabar小小科学探索家",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e073.webp",
+   "kw": "Little Malabar小小科学探索家"
+  },
+  {
+   "id": 74,
+   "name": "英语单词大书",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e074.webp",
+   "kw": "英语单词大书"
+  },
+  {
+   "id": 75,
+   "name": "Everybody Up",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e075.webp",
+   "kw": "Everybody Up"
+  },
+  {
+   "id": 76,
+   "name": "Dylan’s Playtime",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e076.webp",
+   "kw": "Dylan’s Playtime"
+  },
+  {
+   "id": 77,
+   "name": "Easy Sight Words",
+   "desc": "课程节目 · 百度网盘",
+   "cover": "/aijiwa/e077.webp",
+   "kw": "Easy Sight Words"
+  },
+  {
+   "id": 78,
+   "name": "Easy Phonics",
+   "desc": "自然拼读 · 百度网盘",
+   "cover": "/aijiwa/e078.webp",
+   "kw": "Easy Phonics"
+  },
+  {
+   "id": 79,
+   "name": "Muffin Songs",
+   "desc": "英文儿歌 · 百度网盘",
+   "cover": "/aijiwa/e079.webp",
+   "kw": "Muffin Songs"
+  },
+  {
+   "id": 80,
+   "name": "Buddi小小伙伴",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e080.webp",
+   "kw": "Buddi小小伙伴"
+  },
+  {
+   "id": 81,
+   "name": "Puffin Rock 欢乐海鹦岛",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e081.webp",
+   "kw": "Puffin Rock 欢乐海鹦岛"
+  },
+  {
+   "id": 82,
+   "name": "Didi’s Day DIDI狗的一天",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e082.webp",
+   "kw": "Didi’s Day DIDI狗的一天"
+  },
+  {
+   "id": 83,
+   "name": "Usborne斯伯恩系列",
+   "desc": "自然拼读 · 百度网盘",
+   "cover": "/aijiwa/e083.webp",
+   "kw": "Usborne斯伯恩系列"
+  },
+  {
+   "id": 84,
+   "name": "神探狗Dog Man",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e084.webp",
+   "kw": "神探狗Dog Man"
+  },
+  {
+   "id": 85,
+   "name": "车宝四兄弟",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e085.webp",
+   "kw": "车宝四兄弟"
+  },
+  {
+   "id": 86,
+   "name": "My First Reading",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e087.webp",
+   "kw": "My First Reading"
+  },
+  {
+   "id": 87,
+   "name": "Trucktown汽车镇的故事",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e088.webp",
+   "kw": "Trucktown汽车镇的故事"
+  },
+  {
+   "id": 88,
+   "name": "伊索寓言Aesop’s Fables",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e089.webp",
+   "kw": "伊索寓言Aesop’s Fables"
+  },
+  {
+   "id": 89,
+   "name": "Little Fox",
+   "desc": "英语启蒙 · 百度网盘",
+   "cover": "/aijiwa/e090.webp",
+   "kw": "Little Fox"
+  },
+  {
+   "id": 90,
+   "name": "Oggy Oggy 小小肥猫",
+   "desc": "启蒙动画 · 百度网盘",
+   "cover": "/aijiwa/e091.webp",
+   "kw": "Oggy Oggy 小小肥猫"
+  },
+  {
+   "id": 91,
+   "name": "100本世界经典绘本",
+   "desc": "绘本读物 · 百度网盘",
+   "cover": "/aijiwa/e092.webp",
+   "kw": "100本世界经典绘本"
+  },
+  {
+   "id": 92,
+   "name": "Mother Goose Club鹅妈妈俱乐部",
+   "desc": "课程节目 · 百度网盘",
+   "cover": "/aijiwa/e094.webp",
+   "kw": "Mother Goose Club鹅妈妈俱乐部"
+  }
+ ]
+}

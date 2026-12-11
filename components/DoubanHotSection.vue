@@ -1,7 +1,7 @@
 <template>
   <div v-if="!hasAnyData" class="hidden"></div>
 
-  <div v-else class="douban-section">
+  <div v-else class="douban-section" :class="{ 'is-english': isEnglish }">
     <!-- 分类 Tabs - 始终可点击 -->
     <nav class="category-nav" role="tablist">
       <button
@@ -78,6 +78,13 @@
         </div>
       </transition>
 
+      <!-- 空状态：榜单接口没数据时别只留一片空白 -->
+      <div v-if="!loading && items.length === 0" class="empty-state">
+        <span class="empty-emoji">{{ isEnglish ? "📚" : "🎬" }}</span>
+        <p class="empty-title">{{ isEnglish ? "英语启蒙资源正在整理" : "这个榜单暂时没有取到数据" }}</p>
+        <p class="empty-sub">换个分类看看，或直接在搜索框里搜关键词</p>
+      </div>
+
       <!-- 加载更多 -->
       <div v-if="items.length > 0" class="load-section">
         <div
@@ -138,12 +145,18 @@ const availableCategories = computed(() => {
     { id: "douban-movie", label: "电影", type: "新片榜" },
     { id: "douban-weekly", label: "电影", type: "口碑榜" },
     { id: "douban-us-box", label: "电影", type: "北美票房" },
+    { id: "english-enlighten", label: "英语", type: "启蒙" },
   ];
 });
 
-// 是否有任何数据
+// 英语启蒙走本地清单接口，卡片是 16:10 横图，样式单独放宽
+const isEnglish = computed(() => selectedCategoryId.value === "english-enlighten");
+
+// 是否有任何数据（加载过一次就常驻，避免豆瓣接口抖动时整块内容连同 Tab 一起消失）
+const everLoaded = ref(false);
+
 const hasAnyData = computed(() => {
-  return items.value.length > 0 || loading.value;
+  return items.value.length > 0 || loading.value || everLoaded.value;
 });
 
 function onImgError(id: number) {
@@ -158,6 +171,8 @@ function extractTerm(title: string): string {
 
 function proxyCover(url: string): string {
   if (!url) return "";
+  // 本地清单里的图直接是 /aijiwa/xxx.webp，不需要走豆瓣图片代理
+  if (url.startsWith("/")) return url;
   return `/api/img?url=${encodeURIComponent(url)}`;
 }
 
@@ -169,10 +184,15 @@ async function fetchCategoryData(categoryId: string, page: number, append = fals
   }
 
   try {
-    const response = await fetch(`/api/douban-hot?category=${categoryId}&page=${page}&limit=25`);
+    const endpoint =
+      categoryId === "english-enlighten"
+        ? `/api/english-enlightenment?page=${page}&limit=25`
+        : `/api/douban-hot?category=${categoryId}&page=${page}&limit=25`;
+    const response = await fetch(endpoint);
     const data = await response.json();
 
     if (data.code === 0 && data.data) {
+      everLoaded.value = true;
       const newItems = data.data.items || [];
       if (append) {
         items.value = [...items.value, ...newItems];
@@ -280,6 +300,11 @@ function onItemClick(title: string) {
 
 async function init() {
   await fetchCategoryData(selectedCategoryId.value, 1, false);
+  // 豆瓣接口被限流时（线上偶发空列表），直接用英语启蒙兜底，别让整块卡片空着
+  if (items.value.length === 0) {
+    selectedCategoryId.value = "english-enlighten";
+    await fetchCategoryData("english-enlighten", 1, false);
+  }
   await nextTick();
   setupLoadMoreObserver();
 }
@@ -548,6 +573,45 @@ defineExpose({ init, refresh });
   text-overflow: ellipsis;
 }
 
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.empty-emoji {
+  font-size: 28px;
+  opacity: 0.7;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary, #4b5563);
+}
+
+.empty-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-tertiary, #9ca3af);
+}
+
+/* 英语启蒙：素材是 21:10 横版封面，按原比例显示，避免裁掉封面上的标题字 */.douban-section.is-english .skeleton-cover,
+.douban-section.is-english .card-cover {
+  aspect-ratio: 21 / 10;
+}
+
+.douban-section.is-english .card-info {
+  padding: 9px 11px 11px;
+  gap: 3px;
+}
+
 /* 加载更多区域 */
 .load-section {
   margin-top: 8px;
@@ -674,6 +738,14 @@ defineExpose({ init, refresh });
 
   .card-title {
     font-size: 13px;
+  }
+}
+
+/* 手机上横版封面按 2 列排，4 列会把封面压到看不清 */
+@media (max-width: 640px) {
+  .douban-section.is-english .skeleton-grid,
+  .douban-section.is-english .grid-container {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
