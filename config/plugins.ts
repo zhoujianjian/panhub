@@ -21,6 +21,26 @@ export const ALL_PLUGIN_NAMES = [
   "kkkba",
 ] as const;
 
+// 源响应速度排序（快 → 慢），用于前端调度：慢源排最后，别占住并发槽位让快源排队。
+// 依据线上 /api/plugin-health 的 avgResponseTime 实测；未知源排在中间。
+export const PLUGIN_SPEED_ORDER = [
+  "ownindex", // ~8ms
+  "labi", // ~120ms
+  "qupansou", // ~184ms
+  "muou", // ~390ms
+  "dapanso", // ~855ms
+  "pansearch",
+  "duoduo",
+  "hunhepan",
+  "panta",
+  "xuexizhinan", // ~1067ms
+  "jikepan", // ~1114ms
+  "nyaa", // ~1158ms
+  "thepiratebay", // ~1821ms
+  "kkkba", // ~1906ms
+  "susu", // ~3665ms
+] as const;
+
 // 平台信息配置 — icon 为官方 favicon 图片路径
 export const PLATFORM_INFO: Record<
   string,
@@ -39,9 +59,11 @@ export const PLATFORM_INFO: Record<
 };
 
 // 默认用户设置
+// concurrency = 同时发出的源请求数。15 个源里最慢的要 3.6s，并发太低会让慢源占住槽位、
+// 快源排队（首批结果被拖到 2s+）。10 并发下快源基本都能在首轮发出，200ms 内出结果。
 export const DEFAULT_USER_SETTINGS = {
   enabledPlugins: [...ALL_PLUGIN_NAMES],
-  concurrency: 4,
+  concurrency: 10,
   pluginTimeoutMs: 5000,
 } as const;
 

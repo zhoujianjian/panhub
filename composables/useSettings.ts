@@ -75,9 +75,14 @@ export function useSettings(): UseSettingsReturn {
         enabledPlugins: Array.isArray(parsed.enabledPlugins)
           ? parsed.enabledPlugins.filter((x: unknown) => typeof x === "string")
           : [...DEFAULT_USER_SETTINGS.enabledPlugins],
+        // 旧默认并发是 4，慢源会占住槽位让快源排队；升到 10 提升首屏速度。
+        // 只迁移「还是旧默认 4」的值，用户手动调过的不动。
         concurrency:
           typeof parsed.concurrency === "number" && parsed.concurrency > 0
-            ? Math.min(16, Math.max(1, parsed.concurrency))
+            ? Math.min(
+                16,
+                Math.max(1, parsed.concurrency === 4 ? 10 : parsed.concurrency)
+              )
             : DEFAULT_USER_SETTINGS.concurrency,
         pluginTimeoutMs:
           typeof parsed.pluginTimeoutMs === "number" &&

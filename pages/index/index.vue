@@ -48,8 +48,8 @@
             <span class="stat-value">{{ searchState.total }}</span>
           </span>
           <span class="stat-item">
-            <span class="stat-label">用时</span>
-            <span class="stat-value">{{ searchState.elapsedMs }}ms</span>
+            <span class="stat-label">首屏</span>
+            <span class="stat-value">{{ searchState.firstResultMs }}ms</span>
           </span>
           <span v-if="searchState.deepLoading && !searchState.paused" class="loading-indicator">
             <span class="pulse-dot"></span>

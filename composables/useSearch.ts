@@ -1,5 +1,5 @@
 import type { MergedLinks, GenericResponse, SearchResponse } from "~/server/core/types/models";
-import { ALL_PLUGIN_NAMES } from "~/config/plugins";
+import { ALL_PLUGIN_NAMES, PLUGIN_SPEED_ORDER } from "~/config/plugins";
 import { extractMergedFromResponse } from "~/utils/extractMergedFromResponse";
 import { mergeMergedByType } from "~/utils/mergeMergedByType";
 
@@ -12,6 +12,77 @@ const devWarn = (...args: any[]) => {
 const devError = (...args: any[]) => {
   if (import.meta.dev) console.error(...args);
 };
+
+/* ---------- 本地结果缓存（stale-while-revalidate）----------
+ * 同一个词再搜时先用上次结果瞬时渲染，再后台刷新合并：
+ * 用户体感 0ms 出结果，代价是最多 30 分钟的数据延迟（链接失效概率很低）。
+ */
+const SEARCH_CACHE_KEY = "panhub.searchCache.v1";
+const SEARCH_CACHE_TTL_MS = 30 * 60 * 1000;
+const SEARCH_CACHE_MAX_KEYS = 12;
+
+type SearchCacheEntry = { at: number; merged: MergedLinks };
+type SearchCache = Record<string, SearchCacheEntry>;
+
+function readSearchCacheAll(): SearchCache {
+  if (typeof localStorage === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(SEARCH_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as SearchCache) : {};
+  } catch {
+    return {};
+  }
+}
+
+function readSearchCache(keyword: string): MergedLinks | null {
+  const all = readSearchCacheAll();
+  const hit = all[keyword];
+  if (!hit || !hit.merged) return null;
+  if (Date.now() - hit.at > SEARCH_CACHE_TTL_MS) {
+    delete all[keyword];
+    writeSearchCacheAll(all);
+    return null;
+  }
+  return Object.keys(hit.merged).length > 0 ? hit.merged : null;
+}
+
+function writeSearchCacheAll(all: SearchCache): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(all));
+  } catch {
+    // 配额满时清掉缓存，不影响搜索
+    try {
+      localStorage.removeItem(SEARCH_CACHE_KEY);
+    } catch {}
+  }
+}
+
+function writeSearchCache(keyword: string, merged: MergedLinks): void {
+  if (!keyword || Object.keys(merged).length === 0) return;
+  const all = readSearchCacheAll();
+  all[keyword] = { at: Date.now(), merged };
+  // 只保留最近的 N 个关键词
+  const keys = Object.keys(all);
+  if (keys.length > SEARCH_CACHE_MAX_KEYS) {
+    keys
+      .sort((a, b) => (all[a]?.at || 0) - (all[b]?.at || 0))
+      .slice(0, keys.length - SEARCH_CACHE_MAX_KEYS)
+      .forEach((k) => delete all[k]);
+  }
+  writeSearchCacheAll(all);
+}
+
+/** 按源的历史响应速度排序：快的先发，慢的不占槽位 */
+function sortPluginsBySpeed(names: string[]): string[] {
+  const rank = new Map<string, number>();
+  PLUGIN_SPEED_ORDER.forEach((n, i) => rank.set(n, i));
+  return [...names].sort(
+    (a, b) => (rank.get(a) ?? 500) - (rank.get(b) ?? 500)
+  );
+}
 
 export interface SearchOptions {
   apiBase: string;
@@ -33,6 +104,8 @@ export interface SearchState {
   error: string;
   searched: boolean;
   elapsedMs: number;
+  /** 第一批结果出现的时间（缓存命中为 0）—— 用户真正感知的「快慢」 */
+  firstResultMs: number;
   total: number;
   merged: MergedLinks;
 }
@@ -45,6 +118,7 @@ export function useSearch() {
     error: "",
     searched: false,
     elapsedMs: 0,
+    firstResultMs: 0,
     total: 0,
     merged: {},
   });
@@ -67,6 +141,9 @@ export function useSearch() {
   const setElapsedMs = (v: number) => {
     state.value.elapsedMs = v;
   };
+  const setFirstResultMs = (v: number) => {
+    state.value.firstResultMs = v;
+  };
   const setTotal = (v: number) => {
     state.value.total = v;
   };
@@ -82,6 +159,8 @@ export function useSearch() {
   let pausedAtTaskIndex = 0;
   /** 当前并搜已完成数，暂停时用于记录断点 */
   let parallelCompletedCount = 0;
+  /** 是否已记录「首批结果」时间（缓存命中时视为 0ms 立即命中） */
+  let firstResultRecorded = false;
 
   // 取消所有进行中的请求
   function cancelActiveRequests(): void {
@@ -111,7 +190,14 @@ export function useSearch() {
 
     const startFrom = pausedAtTaskIndex;
     try {
-      await performParallelSearch(options, searchSeq, startFrom);
+      // 续跑时带上已展示的结果，避免从头合并丢数据
+      const finalMerged = await performParallelSearch(
+        options,
+        searchSeq,
+        startFrom,
+        state.value.merged || {}
+      );
+      writeSearchCache(options.keyword, finalMerged);
     } catch (error) {
       // 忽略错误
     } finally {
@@ -167,20 +253,23 @@ export function useSearch() {
   async function performParallelSearch(
     options: SearchOptions,
     mySeq: number,
-    startFromTaskIndex = 0
-  ): Promise<void> {
+    startFromTaskIndex = 0,
+    initialMerged: MergedLinks = {}
+  ): Promise<MergedLinks> {
     const { apiBase, keyword, settings } = options;
-    const conc = Math.min(16, Math.max(1, Number(settings.concurrency || 3)));
+    const conc = Math.min(16, Math.max(1, Number(settings.concurrency || 10)));
 
-    const enabledPlugins = settings.enabledPlugins.filter((n) =>
-      ALL_PLUGIN_NAMES.includes(n as any)
+    const enabledPlugins = sortPluginsBySpeed(
+      settings.enabledPlugins.filter((n) =>
+        ALL_PLUGIN_NAMES.includes(n as any)
+      )
     );
 
     const enabledTgChannels = settings.enabledTgChannels || [];
 
     if (enabledPlugins.length === 0 && enabledTgChannels.length === 0) {
       setError("请先在设置中选择至少一个搜索来源");
-      return;
+      return initialMerged;
     }
 
     // 收集所有搜索任务
@@ -228,7 +317,9 @@ export function useSearch() {
     const limit = pLimit(conc);
 
     // 并发执行所有任务，哪个先返回就立即合并展示，不等待其它
-    let currentMerged: MergedLinks = {};
+    let currentMerged: MergedLinks = { ...initialMerged };
+    /** 首批结果到达后立即结束「加载中」，剩下的用「持续搜索中」表示，避免转圈等到最慢的源 */
+    let firstBatchShown = Object.keys(initialMerged).length > 0;
 
     const tasksToSchedule =
       startFromTaskIndex > 0 ? searchTasks.slice(startFromTaskIndex) : searchTasks;
@@ -260,6 +351,17 @@ export function useSearch() {
         if (searchStartAt) {
           setElapsedMs(Math.round(performance.now() - searchStartAt));
         }
+        // 首批结果到手就放开加载态，别让用户盯着转圈等 slowest 源
+        if (!firstBatchShown) {
+          firstBatchShown = true;
+          setLoading(false);
+          setDeepLoading(true);
+        }
+        // 记录首批出现时间：这才是用户感知的「快慢」，后面继续补充不影响它
+        if (!firstResultRecorded && searchStartAt) {
+          firstResultRecorded = true;
+          setFirstResultMs(Math.round(performance.now() - searchStartAt));
+        }
         devLog('[performParallelSearch] 有数据即展示，当前总数:', Object.values(currentMerged).reduce((s, a) => s + a.length, 0));
       }
       completedCount++;
@@ -279,6 +381,7 @@ export function useSearch() {
 
     await Promise.all(wrapped);
     devLog('[performParallelSearch] 所有任务完成');
+    return currentMerged;
   }
 
   // 主搜索函数
@@ -313,13 +416,33 @@ export function useSearch() {
     }
 
     // 重置状态
-    setLoading(true);
     setError("");
     setSearched(true);
     setElapsedMs(0);
+    setFirstResultMs(0);
     setTotal(0);
-    setMerged({});
     setDeepLoading(false);
+    firstResultRecorded = false;
+
+    // 命中本地缓存：先用上次结果秒出，再后台刷新合并（stale-while-revalidate）
+    const cachedMerged = readSearchCache(keyword);
+    if (cachedMerged) {
+      setMerged(cachedMerged);
+      setTotal(
+        Object.values(cachedMerged).reduce(
+          (sum, arr) => sum + (arr?.length || 0),
+          0
+        )
+      );
+      // 缓存即命中 → 用户感知 0ms 出结果
+      firstResultRecorded = true;
+      setFirstResultMs(0);
+      setLoading(false);
+      setDeepLoading(true);
+    } else {
+      setMerged({});
+      setLoading(true);
+    }
 
     const mySeq = ++searchSeq;
     const start = performance.now();
@@ -327,9 +450,15 @@ export function useSearch() {
 
     try {
       // 并行搜索 - 每个源独立请求，实时更新
-      await performParallelSearch(options, mySeq);
-      
+      const finalMerged = await performParallelSearch(
+        options,
+        mySeq,
+        0,
+        cachedMerged || {}
+      );
       if (mySeq !== searchSeq) return;
+      // 只缓存本轮的真实结果（含缓存的并集），下次可秒出
+      writeSearchCache(keyword, finalMerged);
     } catch (error: any) {
       setError(error?.data?.message || error?.message || "请求失败");
     } finally {
@@ -352,7 +481,9 @@ export function useSearch() {
     setError("");
     setSearched(false);
     searchStartAt = 0;
+    firstResultRecorded = false;
     setElapsedMs(0);
+    setFirstResultMs(0);
     setTotal(0);
     setMerged({});
   }
@@ -373,6 +504,7 @@ export function useSearch() {
   const error = computed(() => state.value.error);
   const searched = computed(() => state.value.searched);
   const elapsedMs = computed(() => state.value.elapsedMs);
+  const firstResultMs = computed(() => state.value.firstResultMs);
   const total = computed(() => state.value.total);
   const merged = computed(() => state.value.merged);
   const hasResults = computed(() => Object.keys(state.value.merged).length > 0);
@@ -385,6 +517,7 @@ export function useSearch() {
     error,
     searched,
     elapsedMs,
+    firstResultMs,
     total,
     merged,
     hasResults,
