@@ -6,14 +6,14 @@ import { HunhepanPlugin } from "../plugins/example/hunhepan";
 // import { WanouPlugin } from "../plugins/wanou";
 import { LabiPlugin } from "../plugins/labi";
 import { PantaPlugin } from "../plugins/panta";
-// import { SusuPlugin } from "../plugins/susu";
+import { SusuPlugin } from "../plugins/susu";
 import { JikepanPlugin } from "../plugins/jikepan";
 import { QupansouPlugin } from "../plugins/qupansou";
 // import { Fox4kPlugin } from "../plugins/fox4k";
 // import { Hdr4kPlugin } from "../plugins/hdr4k";
 import { ThePirateBayPlugin } from "../plugins/thepiratebay";
 import { DuoduoPlugin } from "../plugins/duoduo";
-// import { MuouPlugin } from "../plugins/muou";
+import { MuouPlugin } from "../plugins/muou";
 // import { Pan666Plugin } from "../plugins/pan666";
 import { XuexizhinanPlugin } from "../plugins/xuexizhinan";
 // import { HubanPlugin } from "../plugins/huban";
@@ -45,11 +45,14 @@ function createPluginManager(): PluginManager {
   registerGlobalPlugin(new DuoduoPlugin());
   registerGlobalPlugin(new XuexizhinanPlugin());
   registerGlobalPlugin(new PansearchPlugin());
+  // 实测可用源（2026-12-11 本地逐个探测，其余被注释源均返回空或超时）
+  registerGlobalPlugin(new MuouPlugin());
+  registerGlobalPlugin(new SusuPlugin());
   // 自有索引：把自己网盘的文件清单作为一路搜索源，结果排在最前
   registerGlobalPlugin(new OwnIndexPlugin());
   registerGlobalPlugin(new NyaaPlugin());
-  // 下线未通过单测的插件，待后续适配稳定后再恢复：
-  // Zhizhen, Ouge, Wanou, Susu, Fox4k, Hdr4k, Muou, Pan666, Huban, Panyq, Shandian, SolidTorrents, 1337x, TorrentGalaxy
+  // 下线未通过单测/实测无效的插件：
+  // Zhizhen, Ouge, Wanou, Fox4k, Hdr4k, Pan666, Huban, Panyq, Shandian, SolidTorrents, 1337x, TorrentGalaxy
   pm.registerAllGlobalPlugins();
   return pm;
 }
