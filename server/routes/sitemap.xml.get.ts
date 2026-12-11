@@ -18,8 +18,12 @@ export default defineEventHandler(async (event) => {
    * 0 结果的落地页会输出 noindex（见 pages/s/[kw].vue）。
    * 若这种页仍留在 sitemap 里，等于主动向搜索引擎提交低质页，
    * 会拉低整站质量分。某词恢复有结果后，从这里移除即可。
+   *
+   * 名单依据 scripts/probe-landing-counts.mjs 的实测结果数：
+   * 小于 10 条真实结果的页面不进 sitemap（纪录片 1、系统镜像 1、
+   * 综艺 0、游戏资源 0）。这些页仍可从站内导航进入，只是不主动提交。
    */
-  const SITEMAP_EXCLUDE = new Set(["综艺", "游戏资源"]);
+  const SITEMAP_EXCLUDE = new Set(["综艺", "游戏资源", "纪录片", "系统镜像"]);
 
   // 注意：不收录 /api —— robots.txt 里 Disallow: /api/，两者不能自相矛盾。
   const urls: { loc: string; priority: number; changefreq: string }[] = [
