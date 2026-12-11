@@ -14,6 +14,8 @@ import { QupansouPlugin } from "../plugins/qupansou";
 import { ThePirateBayPlugin } from "../plugins/thepiratebay";
 import { DuoduoPlugin } from "../plugins/duoduo";
 import { MuouPlugin } from "../plugins/muou";
+import { DapansoPlugin } from "../plugins/dapanso";
+import { KkkbaPlugin } from "../plugins/kkkba";
 // import { Pan666Plugin } from "../plugins/pan666";
 import { XuexizhinanPlugin } from "../plugins/xuexizhinan";
 // import { HubanPlugin } from "../plugins/huban";
@@ -48,6 +50,9 @@ function createPluginManager(): PluginManager {
   // 实测可用源（2026-12-11 本地逐个探测，其余被注释源均返回空或超时）
   registerGlobalPlugin(new MuouPlugin());
   registerGlobalPlugin(new SusuPlugin());
+  // 第三方仓库接入源（2026-12-11）：dapanso 实测可用；kkkba 上游域名可能失效，失败时静默返回空
+  registerGlobalPlugin(new DapansoPlugin());
+  registerGlobalPlugin(new KkkbaPlugin());
   // 自有索引：把自己网盘的文件清单作为一路搜索源，结果排在最前
   registerGlobalPlugin(new OwnIndexPlugin());
   registerGlobalPlugin(new NyaaPlugin());
