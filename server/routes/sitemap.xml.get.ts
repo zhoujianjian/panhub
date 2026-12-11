@@ -14,14 +14,22 @@ export default defineEventHandler(async (event) => {
   const base = siteUrl.replace(/\/$/, "");
   const today = new Date().toISOString().split("T")[0];
 
+  /**
+   * 0 结果的落地页会输出 noindex（见 pages/s/[kw].vue）。
+   * 若这种页仍留在 sitemap 里，等于主动向搜索引擎提交低质页，
+   * 会拉低整站质量分。某词恢复有结果后，从这里移除即可。
+   */
+  const SITEMAP_EXCLUDE = new Set(["综艺", "游戏资源"]);
+
+  // 注意：不收录 /api —— robots.txt 里 Disallow: /api/，两者不能自相矛盾。
   const urls: { loc: string; priority: number; changefreq: string }[] = [
     { loc: `${base}/`, priority: 1.0, changefreq: "daily" },
-    { loc: `${base}/api`, priority: 0.3, changefreq: "monthly" },
   ];
 
   try {
     const keywords = await getSeoKeywords();
     for (const item of keywords.slice(0, 200)) {
+      if (SITEMAP_EXCLUDE.has(item.kw)) continue;
       urls.push({
         loc: `${base}/s/${encodeURIComponent(item.kw)}`,
         priority: item.count > 0 ? 0.8 : 0.6,
