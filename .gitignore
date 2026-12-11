@@ -49,3 +49,4 @@ data/my-resources.raw.txt
 
 __pycache__/
 *.pyc
+.env.baidu
