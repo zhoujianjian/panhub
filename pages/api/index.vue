@@ -548,7 +548,7 @@ const data = await response.json();</code></pre>
 
 <script setup lang="ts">
 useSeoMeta({
-  title: "5i分享 API 文档",
+  title: "API 文档",
   description:
     "5i分享 网盘搜索服务 API 接口文档，包含详细的参数说明、示例代码和响应格式。",
 });

@@ -102,6 +102,38 @@ curl -X POST http://127.0.0.1:4010/api/admin/resources \
 
 ---
 
+## 🔎 SEO 配置
+
+站点所有 SEO 相关的东西都集中在三处，换域名只需要改一个环境变量。
+
+| 位置 | 作用 |
+|---|---|
+| `NUXT_PUBLIC_SITE_URL`（缺省 `https://mctd.online`） | canonical、og:url、sitemap、JSON-LD 的绝对地址来源 |
+| `server/routes/robots.txt.get.ts` | 动态 robots（含 Sitemap 地址、后台与接口禁止抓取） |
+| `server/routes/sitemap.xml.get.ts` | 动态站点地图：首页 + API 文档 + 关键词落地页 |
+| `server/utils/seoKeywords.ts` | 关键词池（精选主题词 + 站内热搜），落地页与首页链接共用 |
+| `pages/s/[kw].vue` | 关键词落地页 `/s/:kw`，服务端渲染真实搜索结果 |
+| `components/SeoChips.vue` | 首页「热门资源关键词」，服务端渲染成可爬取的 `<a>` |
+| `components/SeoIntro.vue` | 首页站点说明 + 常见问题（带 FAQPage 结构化数据） |
+
+几点约定：
+
+- **落地页只收录真有内容的词**：`/api/seo/landing` 会对上游结果做相关性过滤，命中数为 0 时页面自动输出 `noindex, follow`，不进索引
+- **后台不进索引**：`/admin/**` 通过 `X-Robots-Tag: noindex, nofollow` 屏蔽
+- **分享图必须是位图**：`public/og.png`（1200×630），微信/微博/Twitter 都不支持 SVG 的 og:image
+- **结果页 `/?q=关键词` 可直接出结果**，`SearchAction` 结构化数据指向这里
+- 新增搜索源后，记得同步 `config/plugins.ts` 的白名单，否则网页端搜不到（与 SEO 无关但同样容易漏）
+
+```bash
+# 本地检查
+curl -s localhost:4100/robots.txt
+curl -s localhost:4100/sitemap.xml | head -c 300
+curl -s "localhost:4100/api/seo/landing?kw=电影" | head -c 200
+curl -s "localhost:4100/s/电影" | grep -o "<title>.*</title>"
+```
+
+---
+
 ## 🚀 快速开始
 
 ### 方式一：Vercel 一键部署（推荐）

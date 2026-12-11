@@ -123,10 +123,16 @@
       <span>{{ searchState.error }}</span>
     </section>
 
+    <!-- SEO：关键词直达链接（服务端渲染，爬虫可抓；放在豆瓣榜之前，兼顾曝光与抓取权重） -->
+    <SeoChips />
+
     <!-- 豆瓣电影新片榜 - 搜索时隐藏 -->
     <section v-if="!searched" class="douban-hot-section">
       <DoubanHotSection ref="doubanHotRef" :on-search="quickSearch" />
     </section>
+
+    <!-- SEO：站点说明 + 常见问题 -->
+    <SeoIntro />
 
     <!-- 扫码推广：小程序 + 公众号 -->
     <QrPromo />
@@ -138,6 +144,7 @@ import { ref, onMounted, nextTick } from "vue";
 import { PLATFORM_INFO } from "~/config/plugins";
 
 const config = useRuntimeConfig();
+const route = useRoute();
 const apiBase = (config.public?.apiBase as string) || "/api";
 const siteUrl = (config.public?.siteUrl as string) || "";
 
@@ -150,24 +157,38 @@ onMounted(async () => {
   await new Promise((resolve) => setTimeout(resolve, 100));
   if (doubanHotRef.value) await doubanHotRef.value.init();
   if (hotSearchRef.value) await hotSearchRef.value.init();
+
+  // 支持 /?q=关键词 直接出结果：站内跳转、外部链接、SearchAction 都走这里
+  const preset = String(route.query.q || "").trim().slice(0, 40);
+  if (preset && !searched.value) {
+    kw.value = preset;
+    await nextTick();
+    await onSearch();
+  }
 });
 
 // SEO 元数据
+const ogImage = siteUrl ? `${siteUrl}/og.png` : "/og.png";
+
 useSeoMeta({
-  title: "5i分享 - 全网网盘资源搜索",
+  // 站点名由 nuxt.config 的 titleTemplate 追加，这里不要重复写品牌
+  title: "全网网盘资源搜索",
   description:
-    "聚合阿里云盘、夸克、百度网盘、115、迅雷等平台，实时检索各类分享链接与资源，免费、快速、无广告。",
+    "5i分享是全网网盘资源搜索工具，聚合夸克、百度网盘、阿里云盘、115、迅雷、UC、天翼等 15 个来源，输入关键词即可实时检索分享链接，免费、快速、无广告。",
   ogTitle: "5i分享 - 全网网盘资源搜索",
   ogDescription:
-    "聚合阿里云盘、夸克、百度网盘、115、迅雷等平台，实时检索各类分享链接与资源，免费、快速、无广告。",
+    "聚合夸克、百度、阿里云盘、115、迅雷等平台，实时检索分享链接与资源，免费、快速、无广告。",
   ogType: "website",
   ogSiteName: "5i分享",
-  ogImage: siteUrl ? `${siteUrl}/og.svg` : "/og.svg",
+  ogUrl: siteUrl ? `${siteUrl}/` : "/",
+  ogImage,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
   twitterCard: "summary_large_image",
   twitterTitle: "5i分享 - 全网网盘资源搜索",
   twitterDescription:
-    "聚合阿里云盘、夸克、百度网盘、115、迅雷等平台，实时检索各类分享链接与资源，免费、快速、无广告。",
-  twitterImage: siteUrl ? `${siteUrl}/og.svg` : "/og.svg",
+    "聚合夸克、百度、阿里云盘、115、迅雷等平台，实时检索分享链接与资源。",
+  twitterImage: ogImage,
 });
 
 useHead({
@@ -176,7 +197,7 @@ useHead({
     {
       name: "keywords",
       content:
-        "网盘搜索, 阿里云盘搜索, 夸克网盘搜索, 百度网盘搜索, 115 网盘, 迅雷云盘, 资源搜索, 盘搜, 5i分享",
+        "网盘搜索, 夸克网盘搜索, 百度网盘搜索, 阿里云盘搜索, 115 网盘, 迅雷云盘, UC网盘, 资源搜索, 盘搜, 磁力搜索, 5i分享",
     },
   ],
   script: [
@@ -186,12 +207,30 @@ useHead({
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "5i分享",
-        url: siteUrl || "",
+        alternateName: ["5i分享网盘搜索", "panhub"],
+        url: siteUrl ? `${siteUrl}/` : "",
+        description:
+          "聚合夸克、百度、阿里云盘、115、迅雷等平台的网盘资源搜索工具",
+        inLanguage: "zh-CN",
         potentialAction: {
           "@type": "SearchAction",
-          target: (siteUrl || "") + "/?q={search_term_string}",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${siteUrl || ""}/?q={search_term_string}`,
+          },
           "query-input": "required name=search_term_string",
         },
+      }),
+    },
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "5i分享",
+        url: siteUrl ? `${siteUrl}/` : "",
+        logo: `${siteUrl || ""}/android-chrome-512x512.png`,
+        sameAs: ["https://github.com/zhoujianjian/panhub"],
       }),
     },
   ],

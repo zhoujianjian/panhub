@@ -74,6 +74,15 @@ async function loadRuntimeItems(): Promise<OwnIndexItem[]> {
   }
 }
 
+/**
+ * 对外暴露当前可用的资源池（运行时清单优先，打包数据兜底）
+ * 供 SEO 站点地图 / 落地页复用，避免重复实现文件读取
+ */
+export async function loadOwnIndexPool(): Promise<OwnIndexItem[]> {
+  const runtime = await loadRuntimeItems();
+  return runtime.length > 0 ? runtime : OWN_INDEX;
+}
+
 function normalize(input: string): string {
   return String(input || "")
     .toLowerCase()

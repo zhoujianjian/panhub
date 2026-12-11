@@ -34,10 +34,43 @@ export default defineNuxtConfig({
             "网盘搜索, 夸克网盘, 百度网盘, 阿里云盘, 115, 迅雷, 资源搜索, 盘搜, 5i分享",
         },
         { name: "theme-color", content: "#14141a" },
+        // 允许搜索引擎展示大图预览与完整摘要，提升点击率
+        {
+          name: "robots",
+          content:
+            "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        },
+        { name: "format-detection", content: "telephone=no" },
+        // 百度移动适配声明：响应式站点
+        { name: "applicable-device", content: "pc,mobile" },
+        { name: "author", content: "5i分享" },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "5i分享" },
+        { property: "og:locale", content: "zh_CN" },
+        { property: "og:image", content: "/og.png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "5i分享 · 全网网盘资源搜索" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: "/og.png" },
       ],
-      link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+      link: [
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "32x32",
+          href: "/favicon-32x32.png",
+        },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "16x16",
+          href: "/favicon-16x16.png",
+        },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
+      ],
     },
   },
   nitro: {
@@ -67,6 +100,13 @@ export default defineNuxtConfig({
     "/api/search": { swr: false, cache: false, cors: true },
     // 图片代理不做 SWR，避免错误响应被缓存
     "/api/img": { swr: false, cache: false, cors: true },
+    // SEO 落地页：服务端渲染真实结果，缓存 1 小时，避免爬虫反复触发上游请求
+    "/s/**": { swr: 3600 },
+    // 后台页不进索引
+    "/admin/**": { headers: { "X-Robots-Tag": "noindex, nofollow" } },
+    // 站点地图与 robots 常变，短缓存
+    "/sitemap.xml": { swr: 600 },
+    "/robots.txt": { swr: 600 },
     "/**": { swr: 3600 },
   },
   runtimeConfig: {
@@ -80,7 +120,12 @@ export default defineNuxtConfig({
     cacheTtlMinutes: channelsConfig.cacheTtlMinutes,
     public: {
       apiBase: "/api",
-      siteUrl: "",
+      // 站点主域名：canonical / og:url / sitemap / JSON-LD 全部依赖它
+      // 换域名时只改环境变量 NUXT_PUBLIC_SITE_URL，不要改代码
+      siteUrl:
+        process.env.NUXT_PUBLIC_SITE_URL ||
+        process.env.SITE_URL ||
+        "https://mctd.online",
       // 向前端暴露默认频道清单
       tgDefaultChannels: channelsConfig.defaultChannels,
 
