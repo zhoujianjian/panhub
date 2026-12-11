@@ -69,7 +69,14 @@
         </div>
       </div>
       <div class="footer-copy">
-        © {{ new Date().getFullYear() }} 5i分享 · 本站仅提供搜索结果聚合，不存储、不上传任何文件
+        <span>© {{ new Date().getFullYear() }} 5i分享 · 本站仅提供搜索结果聚合，不存储、不上传任何文件</span>
+        <span class="copy-sep">·</span>
+        <a
+          class="footer-icp"
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+        >粤ICP备2026034966号-1</a>
       </div>
     </footer>
 
@@ -645,6 +652,24 @@ button {
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   color: #6f6f7c;
   font-size: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.copy-sep {
+  color: #3c3c46;
+}
+
+.footer-icp {
+  color: #8a8a96;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-icp:hover {
+  color: #c9a961;
 }
 
 /* 移动端优化 */
