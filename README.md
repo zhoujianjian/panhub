@@ -79,6 +79,27 @@ node scripts/build-own-index.mjs --input data/own-index.csv --check
 
 关闭：环境变量 `PANHUB_OWN_INDEX=off`。格式说明与「清单从哪来」见 [自有网盘作为搜索源](docs/own-index.md)，示例见 `data/own-index.example.json`。
 
+### 🛠 后台维护自有资源（免重新部署）
+
+线上改资源不用再重新打包镜像：容器挂载 `data/` 后，后台保存即刻生效。
+
+- **后台地址**：`https://<你的域名>/admin/`
+- **令牌**：环境变量 `ADMIN_TOKEN`（未设置时默认 `5i-admin-2026`，上线务必改掉）
+- **写入位置**：`PANHUB_RESOURCES_FILE`，缺省 `<cwd>/data/my-resources.json` —— 与自有索引插件读同一个文件
+- **两种提交**：整表替换（`items` 数组）或粘贴文本批量追加（`text` + `append:true`）
+
+```bash
+# 读取当前清单
+curl "http://127.0.0.1:4010/api/admin/resources?token=$ADMIN_TOKEN"
+
+# 追加一行（标题 + 链接 + 可选提取码）
+curl -X POST http://127.0.0.1:4010/api/admin/resources \
+  -H "x-admin-token: $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"text":"资源标题 https://pan.quark.cn/s/xxxx 提取码 abcd","append":true}'
+```
+
+> Docker 部署务必挂载 `-v /path/data:/app/data`，否则容器重建后清单会丢；同时 nginx 需要放行 `/api/admin/resources` 到盘搜端口，并**关闭该站点的 `proxy_cache`**，否则首页会被缓存成旧版本。
+
 ---
 
 ## 🚀 快速开始

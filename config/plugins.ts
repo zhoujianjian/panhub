@@ -1,4 +1,8 @@
 // 插件名称常量
+//
+// ⚠️ 必须与 server/core/services/index.ts 里 registerGlobalPlugin 注册的插件一一对应。
+// 网页端是「一个插件一个请求」并发搜索的，这里漏掉的插件在网页上就永远搜不出结果
+// （小程序走的是一次性全源请求，不受这份名单影响 —— 两边结果数不一致通常就是这里没同步）。
 export const ALL_PLUGIN_NAMES = [
   "ownindex",
   "pansearch",
@@ -11,6 +15,10 @@ export const ALL_PLUGIN_NAMES = [
   "duoduo",
   "xuexizhinan",
   "nyaa",
+  "muou",
+  "susu",
+  "dapanso",
+  "kkkba",
 ] as const;
 
 // 平台信息配置 — icon 为官方 favicon 图片路径

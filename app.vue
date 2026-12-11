@@ -11,18 +11,18 @@
     <header class="header">
       <nav class="nav">
         <NuxtLink to="/" class="brand">
-          <span class="brand-icon">🔍</span>
-          <span class="brand-text">PanHub</span>
+          <span class="brand-mark" aria-hidden="true">5i</span>
+          <span class="brand-text">5i分享</span>
         </NuxtLink>
         <div class="nav-actions">
           <!-- GitHub 链接 -->
           <a
-            href="https://github.com/wu529778790/panhub.shenzjd.com"
+            href="https://github.com/zhoujianjian/panhub"
             target="_blank"
             rel="noopener noreferrer"
             class="btn-icon github-btn"
-            aria-label="打开 GitHub 仓库"
-            title="GitHub 仓库">
+            aria-label="打开我的 GitHub"
+            title="我的 GitHub">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
             </svg>
@@ -43,6 +43,36 @@
       <NuxtPage />
     </main>
 
+    <!-- 页脚：公众号 + 站点信息 -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <div class="footer-brand">
+            <span class="footer-mark">5i</span>
+            <span class="footer-name">5i分享</span>
+          </div>
+          <p class="footer-desc">
+            聚合夸克、百度、阿里云盘、UC、115、迅雷等网盘资源，只做索引，不存储文件。
+          </p>
+          <div class="footer-links">
+            <a href="https://github.com/zhoujianjian/panhub" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span class="dot">·</span>
+            <a href="/admin/">资源库管理</a>
+          </div>
+        </div>
+        <div class="footer-qr">
+          <div class="qr-text">
+            <strong>微信搜「盘搜小能手」</strong>
+            <span>小程序免登录直接搜 · 公众号推送新资源与失效补链</span>
+            <span class="qr-hint">右下角扫码入口，随时可开</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-copy">
+        © {{ new Date().getFullYear() }} 5i分享 · 本站仅提供搜索结果聚合，不存储、不上传任何文件
+      </div>
+    </footer>
+
     <!-- 设置抽屉 -->
     <ClientOnly>
       <SettingsDrawer
@@ -52,6 +82,11 @@
         :all-tg-channels="allTgChannels"
         @save="saveSettings"
         @reset-default="resetToDefault" />
+    </ClientOnly>
+
+    <!-- 常驻扫码入口（全站悬浮，右下角） -->
+    <ClientOnly>
+      <QrFloating />
     </ClientOnly>
 
     <!-- Toast 通知 -->
@@ -146,28 +181,30 @@ provide('showToast', showToast);
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Syne:wght@600;700;800&display=swap");
 
 :root {
-  --primary: #0f766e;
-  --primary-dark: #115e59;
-  --secondary: #f59e0b;
-  --success: #10b981;
-  --warning: #d97706;
-  --error: #ef4444;
+  /* 5i分享 · 墨黑 + 香槟金（高级低饱和） */
+  --primary: #17171d;
+  --primary-dark: #000000;
+  --secondary: #a9834b;
+  --accent: #c9a961;
+  --success: #0f7a52;
+  --warning: #b45309;
+  --error: #b3261e;
 
-  --bg-primary: #fffdf8;
-  --bg-secondary: #f7f3ea;
-  --bg-glass: rgba(255, 253, 248, 0.86);
+  --bg-primary: #ffffff;
+  --bg-secondary: #f6f4ef;
+  --bg-glass: rgba(255, 255, 255, 0.84);
 
-  --text-primary: #1f2937;
-  --text-secondary: #4b5563;
-  --text-tertiary: #9ca3af;
+  --text-primary: #14141a;
+  --text-secondary: #55555f;
+  --text-tertiary: #9b9ba4;
 
-  --border-light: #e5dfd0;
-  --border-medium: #d4c7ab;
+  --border-light: #e9e5db;
+  --border-medium: #d7d1c3;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-sm: 0 1px 2px rgba(20, 20, 26, 0.05);
+  --shadow-md: 0 2px 10px -3px rgba(20, 20, 26, 0.10);
+  --shadow-lg: 0 14px 34px -16px rgba(20, 20, 26, 0.20);
+  --shadow-xl: 0 26px 64px -28px rgba(20, 20, 26, 0.30);
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -189,9 +226,9 @@ body {
   margin: 0;
   padding: 0;
   font-family: "Manrope", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  background: radial-gradient(circle at 12% -10%, #fff3d9 0%, transparent 42%),
-    radial-gradient(circle at 90% 8%, #d9f7f3 0%, transparent 35%),
-    #fffdf8;
+  background: radial-gradient(circle at 10% -14%, #f2ead9 0%, transparent 46%),
+    radial-gradient(circle at 92% 2%, #eaedf1 0%, transparent 38%),
+    #f8f7f4;
   color: var(--text-primary);
 
   /* iOS Safari兼容性 */
@@ -309,7 +346,7 @@ button {
 .blob-1 {
   width: 400px;
   height: 400px;
-  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  background: linear-gradient(135deg, #a9834b, #e2cba0);
   top: -100px;
   left: -100px;
   animation-delay: 0s;
@@ -318,7 +355,7 @@ button {
 .blob-2 {
   width: 300px;
   height: 300px;
-  background: linear-gradient(135deg, #f59e0b, #fb7185);
+  background: linear-gradient(135deg, #2b2c33, #6d7280);
   bottom: -50px;
   right: -50px;
   animation-delay: 2s;
@@ -327,7 +364,7 @@ button {
 .blob-3 {
   width: 250px;
   height: 250px;
-  background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+  background: linear-gradient(135deg, #c9a961, #efe3cb);
   top: 50%;
   left: 70%;
   animation-delay: 4s;
@@ -371,16 +408,25 @@ button {
   transform: scale(1.05);
 }
 
-.brand-icon {
-  font-size: 24px;
-  filter: drop-shadow(0 2px 4px rgba(15, 118, 110, 0.3));
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #22222a 0%, #0a0a0e 100%);
+  color: #d8b981;
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 6px 14px -8px rgba(20, 20, 26, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .brand-text {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-primary);
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
 /* 导航操作区 */
@@ -487,6 +533,120 @@ button {
   border-left: 4px solid var(--error);
 }
 
+/* 页脚 */
+.site-footer {
+  margin-top: 56px;
+  background: linear-gradient(160deg, #1a1a20 0%, #0a0a0e 100%);
+  color: #d5d5dd;
+}
+
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 44px 24px 24px;
+  display: flex;
+  gap: 32px;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.footer-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #f0dcb8, #b08a4f);
+  color: #17130b;
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.footer-name {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.footer-desc {
+  max-width: 430px;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #9a9aa6;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.footer-links a {
+  color: #c9a961;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-links a:hover {
+  color: #efdcb6;
+}
+
+.footer-links .dot {
+  color: #4a4a54;
+}
+
+.footer-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 300px;
+}
+
+.qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qr-hint {
+  color: #c9a462 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.02em;
+}
+
+.qr-text strong {
+  color: #f2e8d6;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.qr-text span {
+  color: #8e8e9a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.footer-copy {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 24px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: #6f6f7c;
+  font-size: 12px;
+}
+
 /* 移动端优化 */
 @media (max-width: 640px) {
   .nav {
@@ -515,33 +675,52 @@ button {
   .blob {
     filter: blur(40px);
   }
+
+  .site-footer {
+    margin-top: 36px;
+  }
+
+  .footer-inner {
+    padding: 32px 18px 18px;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .footer-qr img {
+    width: 92px;
+    height: 92px;
+  }
+
+  .footer-copy {
+    padding: 14px 18px 22px;
+  }
 }
 
 /* 深色模式 - Obsidian Tide 主题 */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-primary: #0d1117;
-    --bg-secondary: #161b22;
-    --bg-glass: rgba(13, 17, 23, 0.82);
-    --text-primary: #e6edf3;
-    --text-secondary: #a1aab5;
-    --text-tertiary: #7d8794;
-    --border-light: #21262d;
-    --border-medium: #30363d;
-    --primary: #2dd4bf;
-    --primary-dark: #14b8a6;
-    --secondary: #fbbf24;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
-    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    --bg-primary: #0c0c0f;
+    --bg-secondary: #14141a;
+    --bg-glass: rgba(12, 12, 15, 0.82);
+    --text-primary: #f2f2f5;
+    --text-secondary: #a9a9b4;
+    --text-tertiary: #78788a;
+    --border-light: #232329;
+    --border-medium: #33333c;
+    --primary: #d8b981;
+    --primary-dark: #e8d3a9;
+    --secondary: #b08a4f;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+    --shadow-xl: 0 26px 64px -28px rgba(0, 0, 0, 0.7);
   }
 
   body {
     background:
-      radial-gradient(ellipse at 10% 0%, rgba(13, 148, 136, 0.12) 0%, transparent 50%),
-      radial-gradient(ellipse at 85% 5%, rgba(217, 119, 6, 0.08) 0%, transparent 40%),
-      #0a0e14;
+      radial-gradient(ellipse at 10% 0%, rgba(176, 138, 79, 0.14) 0%, transparent 50%),
+      radial-gradient(ellipse at 88% 4%, rgba(120, 130, 150, 0.10) 0%, transparent 42%),
+      #08080a;
   }
 
   .blob {
@@ -549,27 +728,27 @@ button {
   }
 
   .blob-1 {
-    background: linear-gradient(135deg, #0d9488, #2dd4bf);
+    background: linear-gradient(135deg, #8a6a37, #d8b981);
   }
 
   .blob-2 {
-    background: linear-gradient(135deg, #d97706, #fbbf24);
+    background: linear-gradient(135deg, #24252b, #5a5f6b);
   }
 
   .blob-3 {
-    background: linear-gradient(135deg, #0891b2, #2dd4bf);
+    background: linear-gradient(135deg, #a9834b, #e2cba0);
   }
 
   .header {
-    background: rgba(13, 17, 23, 0.78);
+    background: rgba(12, 12, 15, 0.78);
     border-bottom: 1px solid var(--border-light);
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
   }
 
-  .brand-text {
-    background: linear-gradient(135deg, #2dd4bf, #fbbf24);
-    -webkit-background-clip: text;
-    background-clip: text;
+  .brand-mark {
+    background: linear-gradient(150deg, #f0dcb8 0%, #c9a961 100%);
+    color: #17130b;
+    box-shadow: 0 6px 16px -8px rgba(216, 185, 129, 0.6);
   }
 
   .btn-icon {

@@ -6,7 +6,7 @@
       <header class="hero">
         <div class="hero-accent" aria-hidden="true" />
         <div class="hero-content">
-          <div class="hero-badge">PanHub 搜索聚合引擎</div>
+          <div class="hero-badge">5i分享 · 搜索聚合引擎</div>
           <h1 class="hero-title">
             <span class="hero-title-line">一键检索</span>
             <span class="hero-title-line hero-title-line--accent">全网网盘资源</span>
@@ -127,6 +127,9 @@
     <section v-if="!searched" class="douban-hot-section">
       <DoubanHotSection ref="doubanHotRef" :on-search="quickSearch" />
     </section>
+
+    <!-- 扫码推广：小程序 + 公众号 -->
+    <QrPromo />
   </div>
 </template>
 
@@ -151,17 +154,17 @@ onMounted(async () => {
 
 // SEO 元数据
 useSeoMeta({
-  title: "PanHub - 全网最全的网盘搜索",
+  title: "5i分享 - 全网网盘资源搜索",
   description:
     "聚合阿里云盘、夸克、百度网盘、115、迅雷等平台，实时检索各类分享链接与资源，免费、快速、无广告。",
-  ogTitle: "PanHub - 全网最全的网盘搜索",
+  ogTitle: "5i分享 - 全网网盘资源搜索",
   ogDescription:
     "聚合阿里云盘、夸克、百度网盘、115、迅雷等平台，实时检索各类分享链接与资源，免费、快速、无广告。",
   ogType: "website",
-  ogSiteName: "PanHub",
+  ogSiteName: "5i分享",
   ogImage: siteUrl ? `${siteUrl}/og.svg` : "/og.svg",
   twitterCard: "summary_large_image",
-  twitterTitle: "PanHub - 全网最全的网盘搜索",
+  twitterTitle: "5i分享 - 全网网盘资源搜索",
   twitterDescription:
     "聚合阿里云盘、夸克、百度网盘、115、迅雷等平台，实时检索各类分享链接与资源，免费、快速、无广告。",
   twitterImage: siteUrl ? `${siteUrl}/og.svg` : "/og.svg",
@@ -173,7 +176,7 @@ useHead({
     {
       name: "keywords",
       content:
-        "网盘搜索, 阿里云盘搜索, 夸克网盘搜索, 百度网盘搜索, 115 网盘, 迅雷云盘, 资源搜索, 盘搜, PanHub",
+        "网盘搜索, 阿里云盘搜索, 夸克网盘搜索, 百度网盘搜索, 115 网盘, 迅雷云盘, 资源搜索, 盘搜, 5i分享",
     },
   ],
   script: [
@@ -182,7 +185,7 @@ useHead({
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebSite",
-        name: "PanHub",
+        name: "5i分享",
         url: siteUrl || "",
         potentialAction: {
           "@type": "SearchAction",
@@ -390,9 +393,9 @@ function visibleSorted(items: any[]) {
   align-items: stretch;
   gap: 0;
   position: relative;
-  background: linear-gradient(145deg, rgba(15, 118, 110, 0.12) 0%, rgba(15, 118, 110, 0.04) 35%, rgba(245, 158, 11, 0.06) 70%, rgba(15, 118, 110, 0.08) 100%);
+  background: linear-gradient(145deg, rgba(169, 131, 75, 0.10) 0%, rgba(20, 20, 26, 0.015) 38%, rgba(169, 131, 75, 0.07) 72%, rgba(20, 20, 26, 0.03) 100%);
   border-radius: 20px;
-  box-shadow: 0 4px 20px -4px rgba(15, 118, 110, 0.15);
+  box-shadow: 0 18px 44px -30px rgba(20, 20, 26, 0.55), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
   overflow: hidden;
 }
 
@@ -440,8 +443,8 @@ function visibleSorted(items: any[]) {
   color: var(--primary);
   margin-bottom: 10px;
   padding: 6px 12px;
-  background: rgba(15, 118, 110, 0.12);
-  border: 1px solid rgba(15, 118, 110, 0.25);
+  background: rgba(169, 131, 75, 0.12);
+  border: 1px solid rgba(169, 131, 75, 0.28);
   border-radius: 8px;
   font-family: "Manrope", sans-serif;
   animation: heroReveal 0.6s ease-out both;
@@ -466,7 +469,7 @@ function visibleSorted(items: any[]) {
 }
 
 .hero-title-line--accent {
-  background: linear-gradient(120deg, var(--primary) 0%, #0d9488 40%, var(--secondary) 100%);
+  background: linear-gradient(120deg, #14141a 0%, #6b6b78 45%, var(--secondary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -498,7 +501,7 @@ function visibleSorted(items: any[]) {
   color: var(--primary-dark);
   padding: 6px 12px;
   background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(15, 118, 110, 0.2);
+  border: 1px solid rgba(169, 131, 75, 0.22);
   border-radius: 10px;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   animation: heroReveal 0.6s ease-out both;
@@ -510,8 +513,8 @@ function visibleSorted(items: any[]) {
 
 .hero-feature:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
-  border-color: rgba(15, 118, 110, 0.35);
+  box-shadow: 0 6px 16px -10px rgba(20, 20, 26, 0.5);
+  border-color: rgba(169, 131, 75, 0.42);
 }
 
 .hero-shape {
@@ -520,7 +523,7 @@ function visibleSorted(items: any[]) {
   bottom: 10%;
   width: 120px;
   height: 120px;
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.15) 0%, rgba(245, 158, 11, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(169, 131, 75, 0.18) 0%, rgba(20, 20, 26, 0.06) 100%);
   border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
   filter: blur(24px);
   pointer-events: none;
@@ -614,9 +617,9 @@ function visibleSorted(items: any[]) {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: rgba(15, 118, 110, 0.1);
+  background: rgba(169, 131, 75, 0.1);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(15, 118, 110, 0.2);
+  border: 1px solid rgba(169, 131, 75, 0.22);
 }
 
 .pulse-dot {
@@ -642,7 +645,7 @@ function visibleSorted(items: any[]) {
   background: rgba(245, 158, 11, 0.1);
   border-radius: var(--radius-md);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #f59e0b;
+  color: #b45309;
   font-weight: 500;
 }
 
@@ -687,7 +690,7 @@ function visibleSorted(items: any[]) {
   background: linear-gradient(135deg, var(--primary), var(--secondary));
   color: white;
   border-color: transparent;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 10px 22px -14px rgba(20, 20, 26, 0.85);
 }
 
 /* 排序选择器 */
@@ -719,7 +722,7 @@ function visibleSorted(items: any[]) {
 .sort-select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  box-shadow: 0 0 0 3px rgba(169, 131, 75, 0.16);
 }
 
 /* 搜索结果区域 */
@@ -917,7 +920,7 @@ function visibleSorted(items: any[]) {
   }
 
   .hero-title-line--accent {
-    background: linear-gradient(120deg, #2dd4bf 0%, #14b8a6 40%, #fbbf24 100%);
+    background: linear-gradient(120deg, #f0dcb8 0%, #d8b981 45%, #b08a4f 100%);
     -webkit-background-clip: text;
     background-clip: text;
   }
@@ -973,7 +976,7 @@ function visibleSorted(items: any[]) {
   .paused-indicator-bar {
     background: rgba(217, 119, 6, 0.1);
     border-color: rgba(217, 119, 6, 0.25);
-    color: #fbbf24;
+    color: #e2b872;
   }
 
   .filter-pill {
@@ -989,7 +992,7 @@ function visibleSorted(items: any[]) {
   }
 
   .filter-pill.active {
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    background: linear-gradient(135deg, #8a6a37, #d8b981);
     color: #042f2e;
     box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
   }

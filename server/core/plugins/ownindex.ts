@@ -16,6 +16,64 @@ import { OWN_INDEX, type OwnIndexItem } from "./ownindex.data";
 
 const MIN_SCORE = 55;
 
+/**
+ * 运行时资源清单
+ *
+ * 打包进镜像的 OWN_INDEX 是「开箱可用」的兜底数据；管理员在 /admin/ 后台
+ * 更新资源后，会写到 data/my-resources.json（容器内一般是 /app/data）。
+ * 只要这个文件存在且能解析，就以它为准 —— 改完立刻能搜到，不用重新构建镜像。
+ *
+ * 可用环境变量 PANHUB_RESOURCES_FILE 指定路径。
+ */
+let runtimeCache: { key: string; items: OwnIndexItem[] } | null = null;
+
+function normalizeRuntimeItem(raw: any): OwnIndexItem | null {
+  const title = String(raw?.title || "").trim();
+  const url = String(raw?.url || "").trim();
+  if (!title || !/^https?:\/\//i.test(url)) return null;
+  const tags = Array.isArray(raw?.tags)
+    ? raw.tags.map((t: any) => String(t || "").trim()).filter(Boolean)
+    : [];
+  return {
+    title,
+    url,
+    password: raw?.password ? String(raw.password) : "",
+    platform: raw?.platform ? String(raw.platform) : inferPlatform(url),
+    note: raw?.note ? String(raw.note) : "",
+    size: raw?.size ? String(raw.size) : "",
+    datetime: raw?.datetime ? String(raw.datetime) : "",
+    tags,
+  };
+}
+
+async function loadRuntimeItems(): Promise<OwnIndexItem[]> {
+  try {
+    const [fs, path] = await Promise.all([
+      import("node:fs"),
+      import("node:path"),
+    ]);
+    const file =
+      process.env.PANHUB_RESOURCES_FILE ||
+      path.join(process.cwd(), "data", "my-resources.json");
+    const stat = fs.statSync(file);
+    const key = `${file}:${stat.mtimeMs}:${stat.size}`;
+    if (runtimeCache && runtimeCache.key === key) return runtimeCache.items;
+
+    const parsed = JSON.parse(fs.readFileSync(file, "utf-8"));
+    const arr = Array.isArray(parsed) ? parsed : parsed?.items;
+    if (!Array.isArray(arr)) return [];
+
+    const items = arr
+      .map(normalizeRuntimeItem)
+      .filter((x: OwnIndexItem | null): x is OwnIndexItem => !!x);
+    runtimeCache = { key, items };
+    return items;
+  } catch {
+    // 文件不存在 / 无文件系统（CF Workers）时回退到打包数据
+    return [];
+  }
+}
+
 function normalize(input: string): string {
   return String(input || "")
     .toLowerCase()
@@ -108,9 +166,13 @@ export class OwnIndexPlugin extends BaseAsyncPlugin {
       return [];
     }
     const kw = String(keyword || "").trim();
-    if (!kw || OWN_INDEX.length === 0) return [];
+    if (!kw) return [];
 
-    const scored = OWN_INDEX.map((item) => ({ item, score: scoreItem(item, kw) }))
+    const runtime = await loadRuntimeItems();
+    const pool = runtime.length > 0 ? runtime : OWN_INDEX;
+    if (pool.length === 0) return [];
+
+    const scored = pool.map((item) => ({ item, score: scoreItem(item, kw) }))
       .filter((x) => x.score >= MIN_SCORE)
       .sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;

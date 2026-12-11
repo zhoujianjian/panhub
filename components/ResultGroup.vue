@@ -263,7 +263,7 @@ function formatDate(d?: string) {
 }
 
 .resource-item:hover {
-  background: rgba(15, 118, 110, 0.04);
+  background: rgba(169, 131, 75, 0.04);
 }
 
 .resource-content {
@@ -407,7 +407,7 @@ function formatDate(d?: string) {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  background: linear-gradient(135deg, var(--primary), #c9a961);
   color: white;
   border: none;
   border-radius: var(--radius-md);
@@ -415,12 +415,12 @@ function formatDate(d?: string) {
   font-weight: 600;
   cursor: pointer;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 4px 12px rgba(169, 131, 75, 0.3);
 }
 
 .load-more-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.4);
+  box-shadow: 0 6px 16px rgba(169, 131, 75, 0.4);
 }
 
 .load-more-btn:active {
@@ -568,7 +568,7 @@ function formatDate(d?: string) {
   }
 
   .load-more-btn {
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    background: linear-gradient(135deg, #a9834b, #c9a961);
     color: #042f2e;
     box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
   }

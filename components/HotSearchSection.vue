@@ -192,7 +192,7 @@ defineExpose({ init, refresh });
 }
 
 .tag-cloud-wrap :deep(.hot-tagcloud-item) {
-  color: var(--primary-dark, #0f766e) !important;
+  color: var(--primary-dark, #a9834b) !important;
   font-weight: 600 !important;
   font-family: inherit !important;
   cursor: pointer;
@@ -223,7 +223,7 @@ defineExpose({ init, refresh });
 .spinner {
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(15, 118, 110, 0.2);
+  border: 3px solid rgba(169, 131, 75, 0.2);
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -261,7 +261,7 @@ defineExpose({ init, refresh });
   }
 
   .tag-cloud-wrap :deep(.hot-tagcloud-item:hover) {
-    color: #fbbf24 !important;
+    color: #d3b483 !important;
   }
 
   .tag-cloud-placeholder {

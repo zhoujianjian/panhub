@@ -3,8 +3,8 @@
  *
  * 数据来源：data/own-index.json —— 你自己网盘里文件的清单
  * 生成命令：pnpm build:own-index
- * 生成时间：2026-12-10T07:05:50.727Z
- * 条目数量：3
+ * 生成时间：2026-12-11T03:50:39.209Z
+ * 条目数量：174
  *
  * 为什么用 TS 模块而不是运行时读 JSON：
  * 本项目默认部署 preset 是 cloudflare-module（Workers），没有文件系统。
@@ -30,8 +30,2093 @@ export interface OwnIndexItem {
   tags?: string[];
 }
 
-export const OWN_INDEX: OwnIndexItem[] = [];
-
-// 说明：这里是空的。填好 data/own-index.json（或 .csv）后运行
-//   pnpm build:own-index
-// 会整体覆盖本文件。示例见 data/own-index.example.json。
+export const OWN_INDEX: OwnIndexItem[] = [
+  {
+    "title": "全科启蒙英语数学逻辑",
+    "url": "https://pan.quark.cn/s/7f9a892fe45d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.206Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《色弱色盲检测套图册 全版本大合集附答案》测一测吧[jpg]",
+    "url": "https://pan.quark.cn/s/c41ccb00d15a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "即梦AI视频制作课",
+    "url": "https://pan.quark.cn/s/86109555d67e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "无限可能：从脑力觉醒到终身学习([美]吉姆·奎克)",
+    "url": "https://pan.quark.cn/s/9e3dda094e7e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "4049-待续-小红书超级个体进化论",
+    "url": "https://pan.quark.cn/s/8ea472d3e0bb",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《高段位男士思维》",
+    "url": "https://pan.quark.cn/s/d561bfa0046b",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "经济学原理漫画全7 册(2)",
+    "url": "https://pan.quark.cn/s/68e9998e40a8",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "坂坂白写真图片.zip",
+    "url": "https://pan.quark.cn/s/a51a1d81e1f2",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "篮球",
+    "url": "https://pan.quark.cn/s/1c9fc8b3caec",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "杂七杂八",
+    "url": "https://pan.quark.cn/s/8515f29d5259",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "音乐",
+    "url": "https://pan.quark.cn/s/9874252facde",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "擦边",
+    "url": "https://pan.quark.cn/s/3f83ddfde867",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "WordPress外贸独立站建站全流程，从零到上线的完整指南",
+    "url": "https://pan.quark.cn/s/ab671aaf4b84",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《男人终极王炸训练-彭祖强肾健体》(3)",
+    "url": "https://pan.quark.cn/s/cf5e7b7e28c1",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "【电工基础自学入门 全套教程】",
+    "url": "https://pan.quark.cn/s/9f96bb1ece39",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "韩国超模合集170个写Zhen拍摄vlog",
+    "url": "https://pan.quark.cn/s/c7c1c220b572",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "WorkBuddy职场提效应用实战（全套50节完整版） 工具+方法+案例 高效工作 轻松进阶",
+    "url": "https://pan.quark.cn/s/15ef0b67f608",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "732-陆明明·AI超级个体训练营2.0",
+    "url": "https://pan.quark.cn/s/e5fd564d121d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "[fuliba2023.net]女装切片爆单实操教学，从零跑通爆单全流程",
+    "url": "https://pan.quark.cn/s/9d2fedeeeb8c",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "男性私域项目每单29.9，零基础也能快速上手",
+    "url": "https://pan.quark.cn/s/f3c366ddf3c4",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI绘画虚拟模特图0到精通",
+    "url": "https://pan.quark.cn/s/737b1f88b09e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "斑马英语儿歌",
+    "url": "https://pan.quark.cn/s/0978326cb601",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "斑马英语",
+    "url": "https://pan.quark.cn/s/725da479be0e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "闲鱼小众玩法，情感咨询赛道完整拆解",
+    "url": "https://pan.quark.cn/s/2c16f96a5013",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "周杰伦生涯所有歌曲大合集全网最高音质 FLAC单首60MB",
+    "url": "https://pan.quark.cn/s/a0e52086d689",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "五月天音乐歌单合集",
+    "url": "https://pan.quark.cn/s/24bc204af930",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "某宝上售价238的车载U盘，里面所有的歌曲全部拷贝出来了，各种类型的都有，包含MV和MP3",
+    "url": "https://pan.quark.cn/s/da9b192ae75a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "刀郎出道至今的16张专辑 共205首无损音乐歌曲打包下载 首首经典,值得细细品味[Hi-Res+WAV+11.2GB]",
+    "url": "https://pan.quark.cn/s/328c695b1283",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "蠢沫沫-写真集",
+    "url": "https://pan.quark.cn/s/b4c1b51d578e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "东南亚“洗头”vlog-老黄laohuang",
+    "url": "https://pan.quark.cn/s/839def6ebfdc",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "封疆疆",
+    "url": "https://pan.quark.cn/s/3becfc2ff878",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "【AI】短剧漫剧2026资料大全",
+    "url": "https://pan.quark.cn/s/7d0d468c391d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "拉勾教育《大厂面试题第一季-阿里篇》",
+    "url": "https://pan.quark.cn/s/8a0f22f718a2",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI漫剧制作全流程，剧本分镜+AI生成+剪辑发布+模板化量产",
+    "url": "https://pan.quark.cn/s/c95b871cf072",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "4，AI漫剧SKILL包",
+    "url": "https://pan.quark.cn/s/a923d89b38c8",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "2，coze工作流搭建（1节+工作流原码）",
+    "url": "https://pan.quark.cn/s/63f63ed51096",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "0，新手教程（不知道看哪个，就先看这里面）",
+    "url": "https://pan.quark.cn/s/a473940a6c6d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "各大平台付费视频",
+    "url": "https://pan.quark.cn/s/96b69a46e720",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "林正英电影58部合集 1080P蓝光珍藏版 国粤音轨 内封简繁字幕",
+    "url": "https://pan.quark.cn/s/7d8fdad2b85d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B01 Wow English 超有趣 真人外教零基础3-10岁",
+    "url": "https://pan.quark.cn/s/1f7a701278d8",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "02 - Super Simple ABCs 自然拼读",
+    "url": "https://pan.quark.cn/s/7bcedfc34601",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "03-🏆🏆🏆绝对稀缺RAZ全部29个级别‼️‼️AA-Z（包含Z1 Z2）",
+    "url": "https://pan.quark.cn/s/93c951ac3b9d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "04-BBC英语启蒙动画《小兽医维达 Vida the Vet》",
+    "url": "https://pan.quark.cn/s/269d83550711",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "11-TED演讲视频+文稿（精选）",
+    "url": "https://pan.quark.cn/s/a107368b644d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B04 嘿！道奇 hey duggee 中英文 3岁+ 生活英语 300词+",
+    "url": "https://pan.quark.cn/s/3282b31c2719",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B05 米奇妙妙屋 推荐教学动画 300词+ 4-10岁",
+    "url": "https://pan.quark.cn/s/8c7e5ab6d580",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B13 芝麻街英语Sesame Street 英语教学动画 木偶 4岁+ 600词",
+    "url": "https://pan.quark.cn/s/362c308c79e9",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B28、小企鹅啵乐乐",
+    "url": "https://pan.quark.cn/s/ad9e6df759fa",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B29、猜猜我有多爱你",
+    "url": "https://pan.quark.cn/s/a58aa311e7e7",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B33、梅西去乐趣岛 Messy Goes to OKIDO【BBC系列】",
+    "url": "https://pan.quark.cn/s/f03019b0840a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "J-叽里呱啦",
+    "url": "https://pan.quark.cn/s/71a0335222dd",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "迪士尼启蒙英语.适合2-9岁.儿童英文动画.中英双字幕",
+    "url": "https://pan.quark.cn/s/2700f818f104",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "佩格和小猫.Peg+Cat.适合4-8岁.超清1080P",
+    "url": "https://pan.quark.cn/s/697ea7315d9a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "布鲁伊1-3季",
+    "url": "https://pan.quark.cn/s/9f782720bb45",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "[昆虫总动员 1~2][动画冒险][法国]",
+    "url": "https://pan.quark.cn/s/b93fa9b41a08",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "488集英语启蒙动画",
+    "url": "https://pan.quark.cn/s/3db42e6b8876",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "BBC英语启蒙动画《有来和有去 Zig and Zag》",
+    "url": "https://pan.quark.cn/s/db0deb917796",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "BBC哲学启蒙动画《雨果带你看世界》全系列，中英双语版高清资源",
+    "url": "https://pan.quark.cn/s/9b5b7902cd71",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "蹦蹦跳跳学英语（1-2季）",
+    "url": "https://pan.quark.cn/s/7f9a9d9aa628",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "巴塔木英语早教合集，趣味动画启蒙英语学习的最佳选择",
+    "url": "https://pan.quark.cn/s/9e7bf8e30301",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "爆笑动画版新概念123册【高清版】",
+    "url": "https://pan.quark.cn/s/951ddbd67b3b",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "爆笑英语语法207集（爆火小红书）",
+    "url": "https://pan.quark.cn/s/165bf66979fe",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Dave and Ava 131首1080P",
+    "url": "https://pan.quark.cn/s/051d52d60432",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "动物王国大冒险",
+    "url": "https://pan.quark.cn/s/bfdbf215b307",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "动物兄弟（零基础推荐）",
+    "url": "https://pan.quark.cn/s/e18efce6b8af",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "大嘴巴 1-7季",
+    "url": "https://pan.quark.cn/s/2bb66ebc3f2c",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "飞哥与小佛 Phineas and Ferb（全系列）",
+    "url": "https://pan.quark.cn/s/eeca2bb934bd",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "飞猫星球《RAZ外教精读思维课》",
+    "url": "https://pan.quark.cn/s/54f131743fe4",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Leap Frog 跳跳蛙",
+    "url": "https://pan.quark.cn/s/da935515cf2c",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "美国童谣Muffin Songs视频-歌词朗朗上口",
+    "url": "https://pan.quark.cn/s/f4fe8b89571d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "pocoyo小P优优 英文版 MP4格式 1-3季 119集",
+    "url": "https://pan.quark.cn/s/62b24f9f96ba",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "瑞克和莫蒂 8季全",
+    "url": "https://pan.quark.cn/s/b763ea84ae7b",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Super Why 好奇超人",
+    "url": "https://pan.quark.cn/s/f9dab24f0317",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "微观小世界",
+    "url": "https://pan.quark.cn/s/b7126ef3a560",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "小公主苏菲亚 1-4季",
+    "url": "https://pan.quark.cn/s/4f20a8dd2c87",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Yakka Dee《亚克迪》",
+    "url": "https://pan.quark.cn/s/fc9af67d5f1c",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "幼儿零基础英语启蒙动画《文字派对》",
+    "url": "https://pan.quark.cn/s/47c38582b19b",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "幼儿园到大学的单词动画课",
+    "url": "https://pan.quark.cn/s/404ad9f700ed",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "幼儿英语启蒙动画《单词世界 Word World (1-4季) 》",
+    "url": "https://pan.quark.cn/s/eaf23f7f01a0",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "英文西游记 Journey to the West 108集",
+    "url": "https://pan.quark.cn/s/cb974fee75da",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《哈利波特专辑》",
+    "url": "https://pan.quark.cn/s/2006f6820a40",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "BBC少儿绘画启蒙英语动画片，《彩色乐园 Get Squiggling》1-3季合集下载",
+    "url": "https://pan.quark.cn/s/a6381618ecb8",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "神奇校车",
+    "url": "https://pan.quark.cn/s/7b34f1ab8949",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "呆呆大智动漫数学1-6年级上下册全套，趣味动画讲解数学知识",
+    "url": "https://pan.quark.cn/s/764d202b0392",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "叫叫阅读识字",
+    "url": "https://pan.quark.cn/s/dd52d0e4719f",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《冰雪奇缘》全2部",
+    "url": "https://pan.quark.cn/s/10e82280d44a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "[fuliba2023.net]小学到初中 1-9 年级的各科教辅资料包(1)",
+    "url": "https://pan.quark.cn/s/df1fc6895d7d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "指环王三部曲加长版合集 4K 蓝光 HDR 公映国语次世代+四导评 公映国配简繁英特效+四导评中字八字幕",
+    "url": "https://pan.quark.cn/s/cd9593509337",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Codex跨境电商入门课，用AI提升跨境内容产出效率",
+    "url": "https://pan.quark.cn/s/6ac5be9f03a6",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《Numberblocks 数字积木》少儿数学启蒙动画(1-8季) ，高清中英文字幕",
+    "url": "https://pan.quark.cn/s/f391f5d2d61d",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "坏男孩教程",
+    "url": "https://pan.quark.cn/s/f9ad60d158dc",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "抖音图文带货16.0【4月新课】基础+精英课，新增原创实拍、视频混剪、选品实操，各细分赛道实操",
+    "url": "https://pan.quark.cn/s/0caeea5b8890",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "权利的游戏",
+    "url": "https://pan.quark.cn/s/fc7b02a49413",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI实战训练营合集（豆包Ai+KiMi应用+Ai音乐）",
+    "url": "https://pan.quark.cn/s/c170742e771c",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "央视力荐儿童纪录片《萌宠成长记》1-3季1080P 英语 中英双字 儿童启蒙佳片 25G",
+    "url": "https://pan.quark.cn/s/cf9437ac489e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "英语早教启蒙儿歌动画《小宝贝布姆 Little Baby Bum (全五季) 》",
+    "url": "https://pan.quark.cn/s/7d4b2c50abba",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "1已经按阶段分类的bbc英文动画",
+    "url": "https://pan.quark.cn/s/f31272ad9148",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "01 - SSS儿歌视频",
+    "url": "https://pan.quark.cn/s/31ca3b5c27d3",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "05-牛津树阅读树《学校版1-9级 (PDF+MP3+配套资料) 》",
+    "url": "https://pan.quark.cn/s/f238c41105ad",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "经典英语启蒙《老鼠记者 Geronimo Stilton (视频+音频+绘本+精读课) 》",
+    "url": "https://pan.quark.cn/s/eba4ee6ba638",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "8个网络创业赚钱项目【视频教程】(1)",
+    "url": "https://pan.quark.cn/s/af85fbbd9594",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "派妈流量变现私教课，小红书赛道IP  商业  店铺",
+    "url": "https://pan.quark.cn/s/b1816683efaa",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "99套小吃配方+创业落地指南",
+    "url": "https://pan.quark.cn/s/9690f3290cbe",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "美国PBS学龄前儿童启蒙动画《卡由 Caillou 1-5季 (中英双版视频+音频+绘本) 》",
+    "url": "https://pan.quark.cn/s/c9c2245f5c24",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "小鼠波波 Maisy 零基础必看 生活场景",
+    "url": "https://pan.quark.cn/s/47a10216f3b6",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "幼儿分级英语启蒙动画《女王带你唱读Raz》",
+    "url": "https://pan.quark.cn/s/b289ac6e26e7",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "英语启蒙益智动画《挖掘机麦克斯 Excavator Max》",
+    "url": "https://pan.quark.cn/s/4db3283a9203",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "《熊猫波波思维启蒙》 第一季 [全37集][英语]",
+    "url": "https://pan.quark.cn/s/c16aaa06621e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "A级启蒙阶段(动画)",
+    "url": "https://pan.quark.cn/s/b87d9ce624c4",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "1已经按阶段分类的动画",
+    "url": "https://pan.quark.cn/s/816135e9c442",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "BBC英文启蒙动画《奇幻积木 Wonderblocks》",
+    "url": "https://pan.quark.cn/s/8b6ca50e0c87",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "一年级",
+    "url": "https://pan.quark.cn/s/708e156860bb",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "D级高级阶段(动画)",
+    "url": "https://pan.quark.cn/s/4c6623cb8d14",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Codex私域商用超级站Ai开发变现课，7天带你从零基础到能自己动手做出能收钱、能运营、能沉淀客户的私域超级站",
+    "url": "https://pan.quark.cn/s/968d10236f19",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "B08 字母积木 Alphablocks推荐字母和自然拼读必看 4岁+ 300词",
+    "url": "https://pan.quark.cn/s/f0691f9e9259",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "可甜资源",
+    "url": "https://pan.quark.cn/s/36fbdfcc9495",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "房！！中！！术",
+    "url": "https://pan.quark.cn/s/18b0e8f6c60a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "咸鱼1",
+    "url": "https://pan.quark.cn/s/3847c1a7d238",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Numberblocks World_2.4.13_APKPure.xapk",
+    "url": "https://pan.quark.cn/s/ca72cdbb89d0",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Rhythm(音乐，听书，云盘，媒体库).apk",
+    "url": "https://pan.quark.cn/s/26900b69b24c",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.207Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "智榜样湖南网安基地-网安课程",
+    "url": "https://pan.quark.cn/s/aa3d31ae156f",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "25年付费购买资源",
+    "url": "https://pan.quark.cn/s/76fbfcfd0871",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "诉讼",
+    "url": "https://pan.quark.cn/s/3d7b4e2e2948",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI大模型课程",
+    "url": "https://pan.quark.cn/s/0454b266d2a5",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "一键转卖助手.zip",
+    "url": "https://pan.quark.cn/s/2c876d84d292",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "finalshell.rar",
+    "url": "https://pan.quark.cn/s/765317109043",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "__UNI__FE55E36_0630113243.apk",
+    "url": "https://pan.quark.cn/s/bd1d21a68dbc",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "video_20250417_200326.mp4",
+    "url": "https://pan.quark.cn/s/d4d47354b67e",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "offer先生-面试通关全攻略(完结）",
+    "url": "https://pan.quark.cn/s/35f6af11dabb",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "餐饮店降维打击课（味觉、爆品、品牌、营销、赚钱）17节",
+    "url": "https://pan.quark.cn/s/dc7b2b35a228",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "网易云评论超10W+的歌曲合集896首",
+    "url": "https://pan.quark.cn/s/9dfc5e4d86d0",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "【资料】RAG项目实战（使用llamaindex构建自己的知识库）.pdf",
+    "url": "https://pan.quark.cn/s/3bf6dc07cf59",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "来自：分享",
+    "url": "https://pan.quark.cn/s/cb6ca22b19e0",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "清华大学-DeepSeek从入门到精通.pdf",
+    "url": "https://pan.quark.cn/s/2a386ef5534a",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "DeepSeek+15天指导手册——从入门到精通.pdf",
+    "url": "https://pan.quark.cn/s/53c8aa8ae720",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "video_20240808_191829.mp4",
+    "url": "https://pan.quark.cn/s/222c498d01a3",
+    "password": "",
+    "platform": "quark",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "普通人如何靠AI漫剧赚钱？《2026AI漫剧实操课》从小说改编、角色场景生成到视",
+    "url": "https://pan.baidu.com/s/1064T95Fnq5e81JEyoRu51Q?pwd=p552",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "Somewhere Only We Know.20215.mkv",
+    "url": "https://pan.baidu.com/s/1uinIe5rEqMYFMRhoTdEqzw?pwd=3xvx",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "子非鱼 开悟1.0—这个世界只尊重强者（8节）",
+    "url": "https://pan.baidu.com/s/1nCji6EF6583tRiH2Ei129w?pwd=kust",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "儿童早教视频",
+    "url": "https://pan.baidu.com/s/199FLKKinwM3CMVwNKS4Ynw?pwd=ct47",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "老｜喻·决&策算&法100讲",
+    "url": "https://pan.baidu.com/s/1R7ktwcY_9HoIQ4IRpzhhrA?pwd=xt7j",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "得到",
+    "url": "https://pan.baidu.com/s/1WNP5Ta9MkEIf-JKh4EE3RA?pwd=41ur",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "NestJS 从拔高到精通，大型复杂业务架构落地实践（36章）",
+    "url": "https://pan.baidu.com/s/1R--9qcXp4BLP1vnccR9RNw?pwd=sesm",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "快刀广播站等",
+    "url": "https://pan.baidu.com/s/1DLxsuPVhSXcper95kkaVig?pwd=1b5v",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI电影制作实操课个人就能做电影",
+    "url": "https://pan.baidu.com/s/1O5JHaRsWG3AivogP69pRlA?pwd=vt8a",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "超写实3D人物角色高级课程",
+    "url": "https://pan.baidu.com/s/15_C9uUsC98DtKaQ7vBeX5g?pwd=c9t5",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "CTF夺旗全套视频教程",
+    "url": "https://pan.baidu.com/s/1VVUPnpB-wJnt_6GGldAJWg?pwd=ngr7",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "吴彦祖英语课",
+    "url": "https://pan.baidu.com/s/1eStGZ-Ivm8Sp3O9fvcVLxg?pwd=qyqm",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "蒋文华·博弈论50讲",
+    "url": "https://pan.baidu.com/s/1SnApdC9L6Ajun06slEvq0g?pwd=f8y6",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "马江博·政经参考",
+    "url": "https://pan.baidu.com/s/13KQwpInHQmWZLrnkaWN1PA?pwd=5z4t",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "徐弃郁·全球智库报告解读（2024-2025）",
+    "url": "https://pan.baidu.com/s/15oZdXm2CntgLWG3pKJqjLw?pwd=ka54",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "孙｜轶飞·医｜学文明300讲",
+    "url": "https://pan.baidu.com/s/1HEEjLlpQRnekKFPKV23c-Q?pwd=qxm4",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "施展·中国史纲·空间篇",
+    "url": "https://pan.baidu.com/s/1caQ62KcUyYjHIAnlYnLKRg?pwd=4m1g",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "全球史高级研修班",
+    "url": "https://pan.baidu.com/s/1mAIfFKs_LIOfTCS_4q1-Sg?pwd=86vj",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "熊&太行·关&系攻&略2",
+    "url": "https://pan.baidu.com/s/1SgR9KDjj_ZbhD_gQpZou6g?pwd=3q9a",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "刘&勃·刘&勃讲中&国&史",
+    "url": "https://pan.baidu.com/s/1oU2cV9yArVH8rrle5p0RZg?pwd=ny11",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "樊登读书2025年【更新中】",
+    "url": "https://pan.baidu.com/s/1f7e-SCHb60V9m1rhiqs38w?pwd=0a37",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "¥399-何&刚《投&资参&考2024-2025》",
+    "url": "https://pan.baidu.com/s/1ZO2QL0Z9VI4KQtFkdjo0qw?pwd=uf10",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "清华DeepSeek电子书教程",
+    "url": "https://pan.baidu.com/s/1oipSLlMy-Zg3yV4peswgkA?pwd=wer9",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "0基础短视频图文带货实战提升班",
+    "url": "https://pan.baidu.com/s/1_oZhhIQzsVeO_2agkVY2g?pwd=jz4g",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI作图全能班",
+    "url": "https://pan.baidu.com/s/1VsFf3mDvN3ZPEu3572TtQg?pwd=585g",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "【某宝热卖教程】2025年最新 DeepSeek 本地部署教程+软件+大模型",
+    "url": "https://pan.baidu.com/s/1GMv_eQvllNhnNRfQq-Yl6w?pwd=jb5h",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "ChatGPT变现大师班",
+    "url": "https://pan.baidu.com/s/1c_9sxIYJ5axjh4-GRRMkZw?pwd=vdpf",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "逃离死工资，快速实现0-30万财富积累（完结）",
+    "url": "https://pan.baidu.com/s/1cQsNBYIYgynK2qbxU50E4Q?pwd=ms2y",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "ChatGPT老板实战训练营",
+    "url": "https://pan.baidu.com/s/1M_kvOsMK01Pz6pX8NZBfRw?pwd=83s0",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "AI人工智能实用课，实在实用实战，普通人逆袭翻身的巨大机会",
+    "url": "https://pan.baidu.com/s/19nYzt798mI8htK2jbE5arQ?pwd=sy4b",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "施琪嘉·中年危机 你能否在这个年龄遇到你个人最好的时代？",
+    "url": "https://pan.baidu.com/s/1U1-bVIyRS0ww71QJaitaKw?pwd=exek",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "DEDAO2021.01",
+    "url": "https://pan.baidu.com/s/1owCXLcmv0el4z8H5As1u3w?pwd=96fe",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "【完结】陶思璇·《积极情绪的力量》精读班",
+    "url": "https://pan.baidu.com/s/19PlNpXhbMRgOgk9Ba1OrOg?pwd=n5ek",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "可转债课程",
+    "url": "https://pan.baidu.com/s/1V9TttO2zRriuRxpbPtDaxA?pwd=69k9",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "卢俊购房私藏技巧",
+    "url": "https://pan.baidu.com/s/1RuV5OIvsUVB4_s_4UXOoIA?pwd=b791",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "股票入门到精通课程",
+    "url": "https://pan.baidu.com/s/1_EdD9HmWIZaRyKn5dRYnyQ?pwd=6s93",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "家庭理财（简七）",
+    "url": "https://pan.baidu.com/s/1uwfhW1FpeP55RFZCiey_HQ?pwd=w0ff",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  },
+  {
+    "title": "成真《瞬间自信+成熟自信的秘诀》(现阶段更新完).part1",
+    "url": "https://pan.baidu.com/s/1NJUDaFeoAxHwqtGS8jC37Q?pwd=67x7",
+    "password": "",
+    "platform": "baidu",
+    "note": "",
+    "size": "",
+    "datetime": "2026-12-11T03:50:39.208Z",
+    "tags": [
+      "精选"
+    ]
+  }
+];

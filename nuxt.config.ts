@@ -15,8 +15,8 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "zh-CN" },
-      title: "PanHub · 全网网盘搜索",
-      titleTemplate: "%s · PanHub",
+      title: "5i分享 · 全网网盘搜索",
+      titleTemplate: "%s · 5i分享",
       meta: [
         {
           name: "viewport",
@@ -26,16 +26,16 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "PanHub：聚合多个来源的网盘资源搜索工具，支持实时检索分享链接与资源信息。",
+            "5i分享：聚合夸克、百度、阿里云盘等多个网盘来源的资源搜索工具，支持实时检索分享链接。",
         },
         {
           name: "keywords",
           content:
-            "网盘搜索, 阿里云盘, 夸克, 百度网盘, 115, 迅雷, 资源搜索, 盘搜, panhub",
+            "网盘搜索, 夸克网盘, 百度网盘, 阿里云盘, 115, 迅雷, 资源搜索, 盘搜, 5i分享",
         },
-        { name: "theme-color", content: "#111111" },
+        { name: "theme-color", content: "#14141a" },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "PanHub" },
+        { property: "og:site_name", content: "5i分享" },
       ],
       link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
     },
@@ -61,6 +61,8 @@ export default defineNuxtConfig({
     "/api/douban-hot": { swr: false, cache: false, cors: true },
     // 密码门接口不缓存，确保 POST body 正常处理
     "/api/auth/**": { swr: false, cache: false, cors: true },
+    // 资源库后台接口不缓存，避免 401 或旧清单被缓存
+    "/api/admin/**": { swr: false, cache: false, cors: true },
     // 搜索接口依赖 Cookie 鉴权，禁止缓存避免 401 被缓存
     "/api/search": { swr: false, cache: false, cors: true },
     // 图片代理不做 SWR，避免错误响应被缓存
@@ -78,7 +80,7 @@ export default defineNuxtConfig({
     cacheTtlMinutes: channelsConfig.cacheTtlMinutes,
     public: {
       apiBase: "/api",
-      siteUrl: "https://panhub.shenzjd.com",
+      siteUrl: "",
       // 向前端暴露默认频道清单
       tgDefaultChannels: channelsConfig.defaultChannels,
 

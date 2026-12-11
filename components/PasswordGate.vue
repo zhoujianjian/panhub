@@ -109,7 +109,7 @@ function onSubmit() {
 }
 
 .gate-input:focus {
-  border-color: var(--primary, #0f766e);
+  border-color: var(--primary, #a9834b);
 }
 
 .gate-input::placeholder {
@@ -127,7 +127,7 @@ function onSubmit() {
   font-size: 1rem;
   font-weight: 600;
   color: #fff;
-  background: var(--primary, #0f766e);
+  background: var(--primary, #a9834b);
   border: none;
   border-radius: var(--radius-md, 12px);
   cursor: pointer;

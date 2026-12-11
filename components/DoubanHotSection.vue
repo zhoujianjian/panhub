@@ -335,7 +335,7 @@ defineExpose({ init, refresh });
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(15, 118, 110, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+  background: linear-gradient(135deg, rgba(169, 131, 75, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -349,11 +349,11 @@ defineExpose({ init, refresh });
 }
 
 .tab-button.is-active {
-  color: var(--primary, #0f766e);
-  background: rgba(15, 118, 110, 0.08);
-  border-color: var(--primary, #0f766e);
+  color: var(--primary, #a9834b);
+  background: rgba(169, 131, 75, 0.08);
+  border-color: var(--primary, #a9834b);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.15);
+  box-shadow: 0 2px 8px rgba(169, 131, 75, 0.15);
 }
 
 .tab-label {
@@ -488,7 +488,7 @@ defineExpose({ init, refresh });
 
 .movie-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.12);
+  box-shadow: 0 8px 20px rgba(169, 131, 75, 0.12);
 }
 
 .card-cover {
@@ -517,7 +517,7 @@ defineExpose({ init, refresh });
   align-items: center;
   justify-content: center;
   font-size: 32px;
-  background: rgba(15, 118, 110, 0.05);
+  background: rgba(169, 131, 75, 0.05);
 }
 
 .card-info {
@@ -577,7 +577,7 @@ defineExpose({ init, refresh });
 .spinner-dots span {
   width: 8px;
   height: 8px;
-  background: var(--primary, #0f766e);
+  background: var(--primary, #a9834b);
   border-radius: 50%;
   animation: bounce 1.4s ease-in-out infinite both;
 }

@@ -140,10 +140,10 @@ const currentSort = computed(() =>
 }
 
 .filter-pill.active {
-  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  background: linear-gradient(135deg, var(--primary), #c9a961);
   color: white;
   border-color: transparent;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 4px 12px rgba(169, 131, 75, 0.3);
 }
 
 /* 右侧部分 - 统计和排序 */
@@ -161,8 +161,8 @@ const currentSort = computed(() =>
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  background: rgba(15, 118, 110, 0.12);
-  border: 1px solid rgba(15, 118, 110, 0.24);
+  background: rgba(169, 131, 75, 0.12);
+  border: 1px solid rgba(169, 131, 75, 0.24);
   border-radius: 999px;
   font-size: 12px;
   color: var(--primary);
@@ -344,7 +344,7 @@ const currentSort = computed(() =>
   }
 
   .filter-pill.active {
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    background: linear-gradient(135deg, #a9834b, #c9a961);
     color: #042f2e;
     border-color: transparent;
     box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);

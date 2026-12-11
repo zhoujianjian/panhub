@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>5i分享 · 资源库管理</title>
+<style>
+  :root{
+    color-scheme: light;
+    --ink:#14141a; --ink-soft:#3b3b44; --gold:#a9834b; --gold-soft:#d9c49a;
+    --bg:#f7f6f3; --card:#ffffff; --line:#e8e4da; --muted:#8b8b96;
+    --ok:#0f7a52; --warn:#b45309; --err:#b3261e;
+    --shadow:0 1px 2px rgba(20,20,26,.04), 0 12px 32px -18px rgba(20,20,26,.28);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:
+      radial-gradient(circle at 8% -12%, #f1e9d8 0%, transparent 46%),
+      radial-gradient(circle at 96% 4%, #eef0f2 0%, transparent 38%),
+      var(--bg);
+    color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:40px 20px 80px;}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap;}
+  h1{font-size:26px;letter-spacing:-.02em;margin:0;font-weight:800;}
+  h1 .mark{color:var(--gold);}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:6px;}
+  .back{color:var(--ink-soft);text-decoration:none;font-size:13px;border:1px solid var(--line);padding:8px 14px;border-radius:999px;background:#fff;}
+  .back:hover{border-color:var(--gold-soft);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow);}
+  .card h2{font-size:14px;margin:0 0 14px;font-weight:700;letter-spacing:.02em;}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink-soft);}
+  input[type=text],input[type=password],textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;
+    background:#fbfaf7;outline:none;transition:border-color .16s, background .16s, box-shadow .16s;
+  }
+  input:focus,textarea:focus{border-color:var(--gold-soft);background:#fff;box-shadow:0 0 0 4px rgba(169,131,75,.10);}
+  textarea{min-height:170px;resize:vertical;font-family:ui-monospace,Consolas,"SF Mono",monospace;font-size:13px;line-height:1.8;}
+  .grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;}
+  button{border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;transition:transform .12s, background .16s, box-shadow .16s;}
+  button:active{transform:translateY(1px);}
+  button:disabled{opacity:.5;cursor:not-allowed;}
+  .primary{background:var(--ink);color:#fff;box-shadow:0 8px 18px -10px rgba(20,20,26,.7);}
+  .primary:hover{background:#000;}
+  .gold{background:linear-gradient(135deg,#b08a4f,#d3b483);color:#241c0f;}
+  .ghost{background:#f2efe8;color:var(--ink-soft);}
+  .ghost:hover{background:#ebe7dd;}
+  .danger{background:#fdecea;color:var(--err);}
+  .tiny{padding:6px 12px;font-size:12.5px;border-radius:9px;}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px;}
+  .stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;}
+  .stat span{font-size:12px;color:var(--muted);}
+  .status{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13.5px;display:none;white-space:pre-wrap;}
+  .status.ok{display:block;background:#eef8f2;color:var(--ok);}
+  .status.err{display:block;background:#fdecea;color:var(--err);}
+  .status.info{display:block;background:#f6f2e8;color:var(--warn);}
+  .list-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;}
+  .filter{max-width:260px;}
+  .items{max-height:540px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fbfaf7;}
+  .item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border-bottom:1px solid #f0ece3;align-items:center;}
+  .item:last-child{border-bottom:0;}
+  .item .t{font-size:14px;font-weight:600;line-height:1.45;word-break:break-word;}
+  .item .u{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-all;}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#f1ede4;color:#6b5a3b;margin-left:8px;vertical-align:2px;}
+  .empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13.5px;}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7;}
+  .hint code{background:#f2efe8;padding:2px 6px;border-radius:6px;font-size:12px;}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr;} .wrap{padding:24px 14px 60px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1><span class="mark">5i</span>分享 · 资源库管理</h1>
+      <div class="sub">在这里维护自己的网盘资源，保存后立即参与站内搜索，无需重新部署。</div>
+    </div>
+    <a class="back" href="../" id="homeLink">← 返回首页</a>
+  </header>
+
+  <div class="card">
+    <h2>管理员令牌</h2>
+    <div class="grid">
+      <div>
+        <label for="token">令牌（只存在你当前浏览器）</label>
+        <input id="token" type="password" autocomplete="off" placeholder="输入管理员令牌" />
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><b id="stTotal">-</b><span>总资源</span></div>
+        <div class="stat"><b id="stQuark">-</b><span>夸克</span></div>
+        <div class="stat"><b id="stBaidu">-</b><span>百度</span></div>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="gold" id="btnLoad">读取清单</button>
+      </div>
+    </div>
+    <div class="hint">令牌通过环境变量 <code>ADMIN_TOKEN</code> 配置，请在部署时设置成你自己的值。读取失败一般是令牌不对。</div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>新增一条</h2>
+    <div class="grid">
+      <div>
+        <label for="newTitle">标题</label>
+        <input id="newTitle" type="text" placeholder="例如：三体 全集 4K 中字" />
+      </div>
+      <div>
+        <label for="newUrl">分享链接</label>
+        <input id="newUrl" type="text" placeholder="https://pan.quark.cn/s/xxxxxxxx" />
+      </div>
+      <button class="primary" id="btnAdd">添加</button>
+    </div>
+    <div class="hint">支持夸克 / 百度 / 阿里云盘 / UC / 天翼 / 115 / 迅雷 / 123 / 移动云盘，网盘类型会自动识别。加完记得点最下面的「保存并生效」。</div>
+  </div>
+
+  <div class="card">
+    <h2>批量导入</h2>
+    <label for="bulk">每行一条：标题 + 链接（用空格或 Tab 分隔都可以）</label>
+    <textarea id="bulk" placeholder="三体 全集 4K&#10;https://pan.quark.cn/s/xxxxxxxx&#10;线性代数 同济第七版  https://pan.baidu.com/s/1abcd?pwd=8k2d"></textarea>
+    <div class="row">
+      <button class="ghost" id="btnBulkAppend">解析并追加</button>
+      <button class="ghost" id="btnBulkReplace">解析并替换全部</button>
+    </div>
+    <div class="hint">「追加」会与现有清单合并并自动去重；「替换」会清空后写入，请谨慎。</div>
+  </div>
+
+  <div class="card">
+    <div class="list-head">
+      <h2 style="margin:0">当前清单 <span class="pill" id="listCount">0 条</span></h2>
+      <input class="filter" id="filter" type="text" placeholder="筛选标题或链接…" />
+    </div>
+    <div class="items" id="items"><div class="empty">先在上方输入令牌并点「读取清单」</div></div>
+    <div class="row">
+      <button class="primary" id="btnSave">保存并生效</button>
+      <button class="danger" id="btnReset">放弃改动，重新读取</button>
+    </div>
+    <div id="dirty" class="hint"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const API = new URL("../api/admin/resources", location.href).href;
+  const $ = (id) => document.getElementById(id);
+  const st = { items: [], token: "", dirty: false };
+
+  function setStatus(msg, type) {
+    const el = $("status");
+    el.textContent = msg;
+    el.className = "status " + (type || "info");
+    if (!msg) el.className = "status";
+  }
+
+  function toast(msg, type) {
+    setStatus(msg, type);
+    if (type === "ok") setTimeout(() => { if ($("status").textContent === msg) setStatus("", ""); }, 4000);
+  }
+
+  function headers() {
+    return { "Content-Type": "application/json", "x-admin-token": st.token };
+  }
+
+  function platformOf(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.includes("pan.quark.cn")) return "quark";
+    if (u.includes("pan.baidu.com")) return "baidu";
+    if (u.includes("alipan.com") || u.includes("aliyundrive.com")) return "aliyun";
+    if (u.includes("drive.uc.cn")) return "uc";
+    if (u.includes("cloud.189.cn")) return "tianyi";
+    if (u.includes("115.com")) return "115";
+    if (u.includes("xunlei.com")) return "xunlei";
+    if (u.includes("123pan")) return "123";
+    if (u.includes("caiyun.139.com")) return "mobile";
+    return "others";
+  }
+
+  function stats() {
+    const q = st.items.filter((i) => platformOf(i.url || i.platform) === "quark").length;
+    const b = st.items.filter((i) => platformOf(i.url || i.platform) === "baidu").length;
+    $("stTotal").textContent = st.items.length;
+    $("stQuark").textContent = q;
+    $("stBaidu").textContent = b;
+    $("listCount").textContent = st.items.length + " 条";
+  }
+
+  function render() {
+    stats();
+    const kw = $("filter").value.trim().toLowerCase();
+    const list = kw
+      ? st.items.filter((i) => (i.title + " " + i.url).toLowerCase().includes(kw))
+      : st.items;
+    const box = $("items");
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">' + (st.items.length ? "没有匹配的资源" : "清单为空，先添加或导入资源") + "</div>";
+      return;
+    }
+    box.innerHTML = list
+      .map((it) => {
+        const p = platformOf(it.url || it.platform);
+        const idx = st.items.indexOf(it);
+        return (
+          '<div class="item">' +
+            '<div><div class="t">' + esc(it.title) + '<span class="pill">' + esc(p) + "</span></div>" +
+            '<div class="u">' + esc(it.url) + "</div></div>" +
+            '<button class="danger tiny" data-del="' + idx + '">删除</button>' +
+          "</div>"
+        );
+      })
+      .join("");
+    box.querySelectorAll("[data-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.items.splice(Number(btn.dataset.del), 1);
+        markDirty();
+        render();
+      });
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function markDirty() {
+    st.dirty = true;
+    $("dirty").innerHTML = "有未保存的改动，点「保存并生效」后站点搜索才会更新。";
+  }
+
+  async function load() {
+    st.token = $("token").value.trim();
+    if (!st.token) return toast("请先输入管理员令牌", "err");
+    localStorage.setItem("5i_admin_token", st.token);
+    toast("正在读取…", "info");
+    try {
+      const res = await fetch(API + "?t=" + Date.now(), { headers: headers(), cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || data.code !== 0) throw new Error(data.message || ("HTTP " + res.status));
+      st.items = data.items || [];
+      st.dirty = false;
+      $("dirty").textContent = "已加载 " + st.items.length + " 条";
+      render();
+      toast("读取成功，共 " + st.items.length + " 条资源", "ok");
+    } catch (e) {
+      toast("读取失败：" + e.message + "\n请检查令牌是否正确。", "err");
+    }
+  }
+
+  async function save() {
+    st.token = $("token").value.trim();
+    if (!st.token) return toast("请先输入管理员令牌", "err");
+    if (!st.items.length) return toast("清单为空，至少保留一条资源", "err");
+    toast("正在保存…", "info");
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ items: st.items }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.code !== 0) throw new Error(data.message || ("HTTP " + res.status));
+      st.dirty = false;
+      $("dirty").textContent = "已保存，当前共 " + data.count + " 条，搜索已生效。";
+      toast("已保存并生效：共 " + data.count + " 条资源", "ok");
+      await load();
+    } catch (e) {
+      toast("保存失败：" + e.message, "err");
+    }
+  }
+
+  function addOne() {
+    const title = $("newTitle").value.trim();
+    const url = $("newUrl").value.trim();
+    if (!title || !/^https?:\/\//i.test(url)) return toast("标题和链接都要填，链接必须是 http(s)", "err");
+    if (st.items.some((i) => i.url === url)) return toast("这条链接已经在清单里了", "err");
+    st.items.unshift({ title, url, platform: platformOf(url), tags: [] });
+    $("newTitle").value = "";
+    $("newUrl").value = "";
+    markDirty();
+    render();
+    toast("已添加，别忘了保存", "ok");
+  }
+
+  function parseBulk() {
+    const text = $("bulk").value;
+    const rows = [];
+    for (const line of text.split(/\r?\n/)) {
+      const row = line.trim();
+      if (!row) continue;
+      const m = row.match(/https?:\/\/[^\s，,、"'）)]+/i);
+      if (!m) continue;
+      const url = m[0];
+      let title = (row.slice(0, m.index) + row.slice(m.index + url.length)).replace(/[\t|｜]+/g, " ").replace(/\s{2,}/g, " ").trim();
+      if (!title) title = url;
+      rows.push({ title, url, platform: platformOf(url), tags: [] });
+    }
+    if (!rows.length) return toast("没解析到有效行，需要「标题 + http(s) 链接」", "err");
+    return rows;
+  }
+
+  function bulkAppend() {
+    const rows = parseBulk();
+    if (!rows) return;
+    let added = 0;
+    for (const r of rows) {
+      if (st.items.some((i) => i.url === r.url)) continue;
+      st.items.push(r);
+      added += 1;
+    }
+    markDirty();
+    render();
+    toast("解析 " + rows.length + " 条，新增 " + added + " 条，记得保存", "ok");
+  }
+
+  function bulkReplace() {
+    const rows = parseBulk();
+    if (!rows) return;
+    if (!confirm("会用这 " + rows.length + " 条替换现有全部清单，确定吗？")) return;
+    st.items = rows;
+    markDirty();
+    render();
+    toast("已替换为 " + rows.length + " 条，记得保存", "ok");
+  }
+
+  $("btnLoad").addEventListener("click", load);
+  $("btnSave").addEventListener("click", save);
+  $("btnReset").addEventListener("click", load);
+  $("btnAdd").addEventListener("click", addOne);
+  $("btnBulkAppend").addEventListener("click", bulkAppend);
+  $("btnBulkReplace").addEventListener("click", bulkReplace);
+  $("filter").addEventListener("input", render);
+  $("homeLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    location.href = new URL("../", location.href).href;
+  });
+
+  const saved = localStorage.getItem("5i_admin_token");
+  if (saved) {
+    $("token").value = saved;
+    load();
+  }
+})();
+</script>
+</body>
+</html>

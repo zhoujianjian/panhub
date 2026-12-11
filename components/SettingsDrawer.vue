@@ -333,8 +333,8 @@ function onDrawerScroll() {
 }
 
 .nav-link.active {
-  border-color: rgba(15, 118, 110, 0.45);
-  background: rgba(15, 118, 110, 0.14);
+  border-color: rgba(169, 131, 75, 0.45);
+  background: rgba(169, 131, 75, 0.14);
   color: var(--primary-dark);
 }
 
@@ -454,7 +454,7 @@ function onDrawerScroll() {
 .input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  box-shadow: 0 0 0 3px rgba(169, 131, 75, 0.12);
 }
 
 .input::placeholder {
@@ -504,7 +504,7 @@ function onDrawerScroll() {
 .btn--subtle:hover {
   color: var(--text-primary);
   border-color: var(--primary);
-  background: rgba(15, 118, 110, 0.08);
+  background: rgba(169, 131, 75, 0.08);
 }
 
 .drawer__footer {

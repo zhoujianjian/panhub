@@ -11,6 +11,8 @@ export interface UserSettings {
   enabledPlugins: string[];
   concurrency: number;
   pluginTimeoutMs: number;
+  /** 上次保存时前端已知的插件全集，用来判断哪些是「后来新增」的插件 */
+  knownPlugins?: string[];
 }
 
 export interface UseSettingsReturn {
@@ -50,6 +52,7 @@ export function useSettings(): UseSettingsReturn {
     enabledPlugins: [...DEFAULT_USER_SETTINGS.enabledPlugins],
     concurrency: DEFAULT_USER_SETTINGS.concurrency,
     pluginTimeoutMs: DEFAULT_USER_SETTINGS.pluginTimeoutMs,
+    knownPlugins: [...ALL_PLUGIN_NAMES],
   });
   }
   const settings = settingsSingleton;
@@ -87,6 +90,27 @@ export function useSettings(): UseSettingsReturn {
       validated.enabledPlugins = validated.enabledPlugins.filter((name) =>
         ALL_PLUGIN_NAMES.includes(name as any)
       );
+
+      // 自动补齐后来新增的插件
+      //
+      // 用户 localStorage 里存的是旧名单（例如只有 11 个插件），新增的 dapanso / muou 等
+      // 插件会被上面的过滤 + 「只按存下来的名单发请求」逻辑永久跳过，表现就是网页搜不到、
+      // 小程序却一堆结果。这里把「上次保存时还不存在」的插件并入启用列表；
+      // 只有在完全没有 knownPlugins 记录的旧数据上才会把全部缺失项当成新增。
+      const knownPlugins = Array.isArray((parsed as UserSettings).knownPlugins)
+        ? ((parsed as UserSettings).knownPlugins as string[]).filter(
+            (x) => typeof x === "string"
+          )
+        : [];
+      const addedPlugins = ALL_PLUGIN_NAMES.filter(
+        (name) => !knownPlugins.includes(name)
+      );
+      if (addedPlugins.length > 0) {
+        validated.enabledPlugins = [
+          ...new Set([...validated.enabledPlugins, ...addedPlugins]),
+        ];
+      }
+      validated.knownPlugins = [...ALL_PLUGIN_NAMES];
 
       // 仅当插件和 TG 都为空时补默认插件，否则尊重用户选择（如只选 TG 不选插件）
       if (
@@ -130,6 +154,7 @@ export function useSettings(): UseSettingsReturn {
       enabledPlugins: [...DEFAULT_USER_SETTINGS.enabledPlugins],
       concurrency: DEFAULT_USER_SETTINGS.concurrency,
       pluginTimeoutMs: DEFAULT_USER_SETTINGS.pluginTimeoutMs,
+      knownPlugins: [...ALL_PLUGIN_NAMES],
     };
 
     // 刷新页面以完全重置

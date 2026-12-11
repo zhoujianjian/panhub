@@ -231,7 +231,7 @@ onMounted(() => {
 
 .search-box.focused {
   border-color: var(--primary);
-  box-shadow: 0 10px 26px rgba(15, 118, 110, 0.14);
+  box-shadow: 0 10px 26px rgba(169, 131, 75, 0.14);
   transform: translateY(-2px);
 }
 
@@ -245,8 +245,8 @@ onMounted(() => {
 }
 
 @keyframes searchPulse {
-  0%, 100% { box-shadow: 0 8px 32px rgba(15, 118, 110, 0.22); }
-  50% { box-shadow: 0 8px 40px rgba(15, 118, 110, 0.34); }
+  0%, 100% { box-shadow: 0 8px 32px rgba(169, 131, 75, 0.22); }
+  50% { box-shadow: 0 8px 40px rgba(169, 131, 75, 0.34); }
 }
 
 /* 搜索图标 */
@@ -330,14 +330,14 @@ onMounted(() => {
 
 /* 主要按钮 - 渐变背景 */
 .action-btn.primary {
-  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  background: linear-gradient(135deg, var(--primary), #c9a961);
   color: white;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 4px 12px rgba(169, 131, 75, 0.3);
 }
 
 .action-btn.primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.36);
+  box-shadow: 0 8px 18px rgba(169, 131, 75, 0.36);
 }
 
 .action-btn.primary:active:not(:disabled) {
@@ -364,7 +364,7 @@ onMounted(() => {
 
 /* 暂停按钮 - 黄色警告样式 */
 .action-btn.pause {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  background: linear-gradient(135deg, #a9834b, #d3b483);
   color: white;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
@@ -417,7 +417,7 @@ onMounted(() => {
   justify-content: center;
   width: 32px;
   height: 32px;
-  color: #f59e0b;
+  color: #a9834b;
   flex-shrink: 0;
   animation: pulse 2s ease-in-out infinite;
 }
@@ -562,7 +562,7 @@ onMounted(() => {
   }
 
   .action-btn.primary {
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    background: linear-gradient(135deg, #a9834b, #c9a961);
     color: #042f2e;
     box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
   }
@@ -588,7 +588,7 @@ onMounted(() => {
   }
 
   .action-btn.pause {
-    background: linear-gradient(135deg, #d97706, #fbbf24);
+    background: linear-gradient(135deg, #d97706, #d3b483);
     color: #451a03;
   }
 
@@ -603,7 +603,7 @@ onMounted(() => {
   }
 
   .paused-indicator {
-    color: #fbbf24;
+    color: #d3b483;
   }
 
   .loading-spinner {

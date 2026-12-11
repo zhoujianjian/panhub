@@ -75,6 +75,8 @@ export function useSearch() {
   };
 
   let searchSeq = 0;
+  /** 本轮搜索的开始时刻，用于在结果陆续回来时实时刷新「用时」 */
+  let searchStartAt = 0;
   const activeControllers: AbortController[] = [];
   /** 暂停时已完成的任务数，供 continueSearch 从断点续跑 */
   let pausedAtTaskIndex = 0;
@@ -254,6 +256,10 @@ export function useSearch() {
             0
           )
         );
+        // 结果是一批批到的，用时随批次实时刷新，否则全部任务收尾前一直显示 0ms
+        if (searchStartAt) {
+          setElapsedMs(Math.round(performance.now() - searchStartAt));
+        }
         devLog('[performParallelSearch] 有数据即展示，当前总数:', Object.values(currentMerged).reduce((s, a) => s + a.length, 0));
       }
       completedCount++;
@@ -317,6 +323,7 @@ export function useSearch() {
 
     const mySeq = ++searchSeq;
     const start = performance.now();
+    searchStartAt = start;
 
     try {
       // 并行搜索 - 每个源独立请求，实时更新
@@ -344,6 +351,7 @@ export function useSearch() {
     setPaused(false);
     setError("");
     setSearched(false);
+    searchStartAt = 0;
     setElapsedMs(0);
     setTotal(0);
     setMerged({});
