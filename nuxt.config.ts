@@ -78,6 +78,31 @@ export default defineNuxtConfig({
     preset: process.env.VERCEL
       ? "vercel"
       : process.env.NITRO_PRESET || "cloudflare-module",
+    // cheerio 及其依赖必须 inline 打进产物：
+    // 线上 Docker 只 COPY .output，而 Nitro 的 .nitro 目录是 tree-shaken 的精简包，
+    // 外部化后缺 entities/dist/esm/index.js 之类文件，容器里一 require 就 ERR_MODULE_NOT_FOUND。
+    externals: {
+      inline: [
+        "cheerio",
+        "cheerio-select",
+        "css-select",
+        "css-what",
+        "dom-serializer",
+        "domelementtype",
+        "domhandler",
+        "domutils",
+        "entities",
+        "htmlparser2",
+        "nth-check",
+        "boolbase",
+        "parse5",
+        "parse5-htmlparser2-tree-adapter",
+        "encoding-sniffer",
+        "whatwg-encoding",
+        "whatwg-mimetype",
+        "undici",
+      ],
+    },
     // Vercel serverless function 最大执行时间（Pro: 60s, Hobby: 10s）
     vercel: {
       functions: {

@@ -17,6 +17,8 @@ export default defineEventHandler(async (event) => {
         category,
         items: data.items,
         hasMore: data.hasMore,
+        source: data.source || "live",
+        updated: data.updated || "",
         page,
         limit,
       },

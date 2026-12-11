@@ -1,5 +1,7 @@
 import { load } from "cheerio";
 import { ofetch } from "ofetch";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { DOUBAN_HOT_SOURCES } from "../../../config/doubanHot";
 import { MemoryCache } from "../cache/memoryCache";
 
@@ -27,10 +29,47 @@ export interface DoubanHotResult {
 export interface DoubanHotPageResult {
   items: DoubanHotItem[];
   hasMore: boolean;
+  /** live = 实时抓取，snapshot = 本地快照兜底 */
+  source?: "live" | "snapshot";
+  updated?: string;
 }
 
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 小时（豆瓣榜单更新较慢，一天更新一次即可）
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 小时（榜单本身一天一更，缩短是为了尽快自愈）
+const EMPTY_CACHE_TTL_MS = 3 * 60 * 1000; // 空结果只挡 3 分钟，避免一次失败锁死一整天
 const cache = new MemoryCache<DoubanHotResult>({ maxSize: 10 });
+
+/**
+ * 静态快照兜底：线上服务器（阿里云 IP）访问 movie.douban.com 会被反爬拦截（302/403），
+ * 榜单由 scripts/sync-douban.mjs 在本机抓好后随部署上传到 data/douban-snapshot.json。
+ * 实时抓取为空或失败时用快照，保证榜单区域永远有内容。
+ */
+interface DoubanSnapshot {
+  updated?: string;
+  categories?: Record<string, DoubanHotItem[]>;
+}
+
+let snapshotPromise: Promise<DoubanSnapshot> | null = null;
+
+function loadSnapshot(): Promise<DoubanSnapshot> {
+  if (!snapshotPromise) {
+    const file =
+      process.env.PANHUB_DOUBAN_FILE ||
+      join(process.cwd(), "data", "douban-snapshot.json");
+    snapshotPromise = readFile(file, "utf-8")
+      .then((raw) => JSON.parse(raw) as DoubanSnapshot)
+      .catch((err) => {
+        console.warn("[DoubanHot] 读取快照失败:", (err as Error).message);
+        return { categories: {} };
+      });
+  }
+  return snapshotPromise;
+}
+
+async function snapshotItems(category: string): Promise<DoubanHotItem[]> {
+  const snap = await loadSnapshot();
+  const items = snap.categories?.[category];
+  return Array.isArray(items) ? items : [];
+}
 const UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1";
 
@@ -672,20 +711,47 @@ export async function fetchDoubanHotByCategory(
     return cached.value;
   }
 
-  try {
-    const allItems = await scrape();
+  const paginate = (all: DoubanHotItem[], source: "live" | "snapshot") => {
     const start = (page - 1) * limit;
-    const end = start + limit;
-    const items = allItems.slice(start, end);
-    const hasMore = end < allItems.length;
+    const items = all.slice(start, start + limit);
+    return {
+      items,
+      hasMore: start + limit < all.length,
+      source,
+    } as DoubanHotPageResult;
+  };
 
-    const result: DoubanHotPageResult = { items, hasMore };
+  let liveItems: DoubanHotItem[] = [];
+  // PANHUB_DOUBAN_FORCE_SNAPSHOT=1 时跳过实时抓取，便于本地复现线上（被反爬拦截）的情况
+  const forceSnapshot = process.env.PANHUB_DOUBAN_FORCE_SNAPSHOT === "1";
+  if (!forceSnapshot) {
+    try {
+      liveItems = await scrape();
+    } catch (e) {
+      console.warn(`[DoubanHot] ${category} 实时抓取失败:`, (e as Error).message);
+    }
+  }
+
+  if (liveItems.length > 0) {
+    const result = paginate(liveItems, "live");
     cache.set(cacheKey, result, CACHE_TTL_MS);
     return result;
-  } catch (e) {
-    console.warn(`[DoubanHot] ${category} 分页抓取失败:`, (e as Error).message);
-    return { items: [], hasMore: false };
   }
+
+  // 实时抓不到（线上被豆瓣反爬拦截）：走静态快照
+  const snapItems = await snapshotItems(category);
+  if (snapItems.length > 0) {
+    const snap = await loadSnapshot();
+    const result = paginate(snapItems, "snapshot");
+    result.updated = snap.updated;
+    cache.set(cacheKey, result, CACHE_TTL_MS);
+    return result;
+  }
+
+  // 快照也没有：短缓存，别把空结果锁 6 小时
+  const empty: DoubanHotPageResult = { items: [], hasMore: false };
+  cache.set(cacheKey, empty, EMPTY_CACHE_TTL_MS);
+  return empty;
 }
 
 export async function fetchDoubanHot(
