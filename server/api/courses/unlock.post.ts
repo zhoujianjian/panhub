@@ -1,6 +1,7 @@
 import { getRequestIP, readBody, setHeader } from "h3";
 import {
   NETDISK_LABELS,
+  publicCategories,
   readCourses,
   writeCourses,
 } from "../../utils/adminCourses";
@@ -52,7 +53,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const file = await readCourses();
-  const item = file.items.find((x) => x.id === id && x.status === 1);
+  const open = new Set(publicCategories(file).map((c) => c.name));
+  const item = file.items.find(
+    (x) => x.id === id && x.status === 1 && open.has(x.category)
+  );
   if (!item) {
     setResponseStatus(event, 404);
     return { code: 404, message: "内容不存在或已下架" };
