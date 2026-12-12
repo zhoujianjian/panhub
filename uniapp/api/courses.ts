@@ -2,11 +2,13 @@ import { apiRequest } from "../utils/request";
 import {
   FALLBACK_CATEGORIES,
   FALLBACK_COURSES,
+  normalizeCategories,
+  type CourseCategory,
   type CourseItem,
 } from "../config/courses.data";
 
 export interface CoursesResult {
-  categories: string[];
+  categories: CourseCategory[];
   items: CourseItem[];
   /** 数据来自线上接口还是本地兜底 */
   source: "remote" | "fallback";
@@ -37,10 +39,7 @@ export async function fetchCourses(apiBase: string): Promise<CoursesResult> {
     const data = res?.data?.data;
     if (data && Array.isArray(data.items) && data.items.length) {
       return {
-        categories:
-          Array.isArray(data.categories) && data.categories.length
-            ? data.categories
-            : FALLBACK_CATEGORIES,
+        categories: normalizeCategories(data.categories ?? data.categoryNames),
         items: data.items as CourseItem[],
         source: "remote",
       };

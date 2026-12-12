@@ -5,7 +5,7 @@
       <form class="login-card" @submit.prevent="login">
         <div class="login-mark">5i</div>
         <h1>课程后台</h1>
-        <p class="login-sub">输入管理令牌后可以维护「技能学习」页的课程</p>
+        <p class="login-sub">输入管理令牌后可以维护「精品」页的频道与资源</p>
         <input
           v-model="tokenInput"
           class="input"
@@ -41,21 +41,61 @@
         </div>
       </header>
 
-      <!-- 分类 -->
-      <div class="cats-bar">
-        <span class="cats-label">分类：</span>
-        <span v-for="(c, i) in categories" :key="c" class="cat-chip">
-          {{ c }}
-          <b class="cat-del" title="删除分类" @click="removeCategory(i)">×</b>
-        </span>
-        <input
-          v-model="newCategory"
-          class="input cat-input"
-          placeholder="新增分类后回车"
-          @keyup.enter="addCategory"
-        />
-        <span class="cats-hint">删除分类后，该分类下的课程会自动归到第一个分类</span>
-      </div>
+      <!-- 频道管理 -->
+      <section class="channels">
+        <div class="ch-head">
+          <strong>频道管理</strong>
+          <span class="ch-hint">
+            ↑↓ 调顺序 · 「关闭」后前台立即看不到这个频道和它下面的资源（数据保留）· 改名会同步迁移资源 · 保存全部后生效
+          </span>
+        </div>
+
+        <div class="ch-list">
+          <div
+            v-for="(c, i) in categories"
+            :key="c.id"
+            class="ch-row"
+            :class="{ off: !c.enabled }"
+          >
+            <input v-model="c.icon" class="ch-icon" maxlength="2" title="图标" />
+            <input v-model="c.name" class="input ch-name" maxlength="10" />
+            <input
+              v-model="c.desc"
+              class="input ch-desc"
+              maxlength="40"
+              placeholder="副标题（可留空）"
+            />
+            <span class="ch-count">{{ countOf(c.name) }} 条</span>
+            <span class="ch-state" :class="c.enabled ? 'on' : 'off'">
+              {{ c.enabled ? "展示中" : "已关闭" }}
+            </span>
+            <div class="ch-ops">
+              <button class="link" :disabled="i === 0" @click="moveCategory(i, -1)">↑</button>
+              <button
+                class="link"
+                :disabled="i === categories.length - 1"
+                @click="moveCategory(i, 1)"
+              >
+                ↓
+              </button>
+              <button class="link" @click="toggleCategory(c)">
+                {{ c.enabled ? "关闭" : "开启" }}
+              </button>
+              <button class="link danger" @click="removeCategory(i)">删除</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ch-add">
+          <input
+            v-model="newCategory"
+            class="input"
+            placeholder="新频道名称，回车添加（可稍后改图标）"
+            @keyup.enter="addCategory"
+          />
+          <button class="btn" @click="addCategory">＋ 添加频道</button>
+        </div>
+      </section>
 
       <!-- 表格 -->
       <div class="table-wrap">
@@ -143,7 +183,9 @@
           <label class="field">
             <span>分类</span>
             <select v-model="form.category" class="input">
-              <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+              <option v-for="c in categories" :key="c.id" :value="c.name">
+                {{ c.icon }} {{ c.name }}{{ c.enabled ? "" : "（已关闭）" }}
+              </option>
             </select>
           </label>
           <label class="field">
@@ -262,6 +304,16 @@ interface CourseItem {
   sort?: number;
 }
 
+/** 频道：对应前台的一个分类 tab */
+interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  desc: string;
+  enabled: boolean;
+  sort: number;
+}
+
 /** 解锁方式：与小程序端 UNLOCK_TABS 保持一致 */
 const UNLOCK_OPTIONS: { value: UnlockType; label: string }[] = [
   { value: "free", label: "限时免费" },
@@ -315,8 +367,10 @@ const savedAt = ref("");
 const q = ref("");
 
 const items = ref<CourseItem[]>([]);
-const categories = ref<string[]>([]);
+const categories = ref<Category[]>([]);
 const newCategory = ref("");
+/** 加载时的频道名快照，保存时用来判断哪些频道被改名，需要同步迁移资源 */
+const catSnapshot = ref<Record<string, string>>({});
 
 const editing = ref<CourseItem | null>(null);
 const form = reactive({
@@ -375,13 +429,50 @@ function logout() {
   if (import.meta.client) sessionStorage.removeItem(TOKEN_KEY);
 }
 
+/** 兼容纯字符串（旧版接口）与对象两种分类结构 */
+function normalizeCats(raw: unknown): Category[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((x: any, i: number): Category | null => {
+      if (typeof x === "string") {
+        const name = x.trim();
+        if (!name) return null;
+        return { id: `cat_${i}`, name, icon: "📁", desc: "", enabled: true, sort: i + 1 };
+      }
+      if (!x || typeof x !== "object") return null;
+      const name = String(x.name ?? "").trim();
+      if (!name) return null;
+      return {
+        id: String(x.id || `cat_${i}`),
+        name,
+        icon: String(x.icon || "📁"),
+        desc: String(x.desc || ""),
+        enabled: x.enabled !== false,
+        sort: Number(x.sort) || i + 1,
+      };
+    })
+    .filter((x): x is Category => !!x)
+    .sort((a, b) => a.sort - b.sort);
+}
+
+function snapshotCats() {
+  const map: Record<string, string> = {};
+  for (const c of categories.value) map[c.id] = c.name;
+  catSnapshot.value = map;
+}
+
+function countOf(name: string): number {
+  return items.value.filter((x) => x.category === name).length;
+}
+
 async function reload() {
   busy.value = true;
   try {
     const res: any = await $fetch("/api/admin/courses", { headers: authHeaders() });
     const data = res?.data || {};
     items.value = Array.isArray(data.items) ? data.items : [];
-    categories.value = Array.isArray(data.categories) ? data.categories : [];
+    categories.value = normalizeCats(data.categories);
+    snapshotCats();
     dirty.value = false;
     savedAt.value = data.updatedAt
       ? new Date(data.updatedAt).toLocaleString("zh-CN")
@@ -397,6 +488,26 @@ async function reload() {
 }
 
 async function saveAll() {
+  // 频道改名时，把原来挂在这个名字下的资源一起迁过去，
+  // 否则服务端会把它们当成「未知分类」丢回第一个频道。
+  for (const c of categories.value) {
+    const old = catSnapshot.value[c.id];
+    if (old && old !== c.name) {
+      for (const it of items.value) {
+        if (it.category === old) it.category = c.name;
+      }
+    }
+  }
+
+  const payloadCats = categories.value.map((c, i) => ({
+    id: c.id,
+    name: c.name.trim(),
+    icon: c.icon,
+    desc: c.desc,
+    enabled: c.enabled,
+    sort: i + 1,
+  }));
+
   busy.value = true;
   try {
     const res: any = await $fetch("/api/admin/courses", {
@@ -405,12 +516,15 @@ async function saveAll() {
       body: {
         action: "save",
         items: items.value,
-        categories: categories.value,
+        categories: payloadCats,
       },
     });
     const data = res?.data || {};
     items.value = Array.isArray(data.items) ? data.items : items.value;
-    categories.value = Array.isArray(data.categories) ? data.categories : categories.value;
+    categories.value = Array.isArray(data.categories)
+      ? normalizeCats(data.categories)
+      : categories.value;
+    snapshotCats();
     dirty.value = false;
     savedAt.value = new Date().toLocaleString("zh-CN");
   } catch (e: any) {
@@ -420,31 +534,63 @@ async function saveAll() {
   }
 }
 
+const ICON_POOL = ["💼", "🏪", "⚡", "🔤", "📚", "🎁", "🎨", "💻", "📊", "📝", "🎬", "🧠"];
+
 function addCategory() {
-  const c = newCategory.value.trim();
-  if (!c) return;
-  if (categories.value.includes(c)) {
+  const name = newCategory.value.trim();
+  if (!name) return;
+  if (categories.value.some((c) => c.name === name)) {
     newCategory.value = "";
     return;
   }
-  categories.value.push(c);
+  categories.value.push({
+    id: `cat_${Date.now().toString(36)}`,
+    name,
+    icon: ICON_POOL[categories.value.length % ICON_POOL.length],
+    desc: "",
+    enabled: true,
+    sort: categories.value.length + 1,
+  });
   newCategory.value = "";
   dirty.value = true;
 }
 
-function removeCategory(i: number) {
-  const removed = categories.value[i];
-  if (categories.value.length <= 1) {
-    alert("至少保留一个分类");
-    return;
-  }
-  categories.value.splice(i, 1);
-  const fallback = categories.value[0];
-  for (const it of items.value) {
-    if (it.category === removed) it.category = fallback;
-  }
+function moveCategory(i: number, dir: -1 | 1) {
+  const j = i + dir;
+  if (j < 0 || j >= categories.value.length) return;
+  const list = categories.value;
+  [list[i], list[j]] = [list[j], list[i]];
   dirty.value = true;
 }
+
+function toggleCategory(c: Category) {
+  c.enabled = !c.enabled;
+  dirty.value = true;
+}
+
+function removeCategory(i: number) {
+  const target = categories.value[i];
+  if (!target) return;
+  if (categories.value.length <= 1) {
+    alert("至少保留一个频道");
+    return;
+  }
+  const used = countOf(target.name);
+  if (used > 0) {
+    alert(
+      `「${target.name}」下还有 ${used} 条资源。\n先把这些资源改到别的频道，或者用「关闭」隐藏这个频道（数据会保留）。`
+    );
+    return;
+  }
+  if (!confirm(`确定删除频道「${target.name}」？`)) return;
+  categories.value.splice(i, 1);
+  dirty.value = true;
+}
+
+const firstCategoryName = computed(
+  () =>
+    (categories.value.find((c) => c.enabled) || categories.value[0])?.name || "副业变现"
+);
 
 function openCreate() {
   editing.value = {} as CourseItem;
@@ -452,7 +598,7 @@ function openCreate() {
     idx: -1,
     id: "",
     title: "",
-    category: categories.value[0] || "技能进阶",
+    category: firstCategoryName.value,
     coverUrl: "",
     cover: 1,
     unlockType: "free",
@@ -505,7 +651,7 @@ function applyEdit() {
   const payload: CourseItem = {
     id: form.id || `c_${Date.now()}`,
     title: form.title.trim(),
-    category: form.category || categories.value[0],
+    category: form.category || firstCategoryName.value,
     coverUrl: form.coverUrl.trim(),
     cover: Number(form.cover) || 1,
     unlockType: form.unlockType,
@@ -655,42 +801,110 @@ onMounted(() => {
 }
 
 /* 分类条 */
-.cats-bar {
+/* 频道管理 */
+.channels {
+  margin: 16px 20px 0;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(20, 20, 40, 0.04);
+  overflow: hidden;
+}
+.ch-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef0f5;
+}
+.ch-head strong {
+  font-size: 14px;
+}
+.ch-hint {
+  color: #9ca3af;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ch-list {
+  display: flex;
+  flex-direction: column;
+}
+.ch-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-  padding: 10px 20px;
-  background: #ffffff;
-  border-bottom: 1px solid #eef0f5;
-  font-size: 13px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #f5f6f9;
 }
-.cats-label {
+.ch-row:last-child {
+  border-bottom: none;
+}
+.ch-row.off {
+  background: #fafafa;
+}
+.ch-row.off .ch-name {
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+.ch-icon {
+  width: 34px;
+  height: 32px;
+  text-align: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  background: #fff;
+}
+.ch-name {
+  width: 120px;
+  flex: none;
+}
+.ch-desc {
+  flex: 1;
+  min-width: 120px;
+}
+.ch-count {
+  width: 56px;
+  text-align: right;
   color: #6b7280;
+  font-size: 12px;
+  flex: none;
 }
-.cat-chip {
-  display: inline-flex;
+.ch-state {
+  width: 56px;
+  text-align: center;
+  font-size: 12px;
+  border-radius: 10px;
+  padding: 2px 0;
+  flex: none;
+}
+.ch-state.on {
+  color: #067a3d;
+  background: #e8f7ee;
+}
+.ch-state.off {
+  color: #9ca3af;
+  background: #f1f2f5;
+}
+.ch-ops {
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 12px;
-  background: #f3f4f6;
-  color: #374151;
+  flex: none;
 }
-.cat-del {
-  cursor: pointer;
-  color: #9ca3af;
-  font-weight: 400;
+.ch-ops .link:disabled {
+  color: #d1d5db;
+  cursor: not-allowed;
 }
-.cat-del:hover {
-  color: #dc2626;
+.ch-add {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fafbfc;
 }
-.cat-input {
-  width: 140px;
-}
-.cats-hint {
-  color: #9ca3af;
-  font-size: 12px;
+.ch-add .input {
+  flex: 1;
+  max-width: 320px;
 }
 
 /* 表格 */

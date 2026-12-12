@@ -21,6 +21,16 @@ export type NetdiskType =
   | "115"
   | "other";
 
+/** 频道（分类）：后台可改名、换图标、调顺序、随时关闭 */
+export interface CourseCategory {
+  id: string;
+  name: string;
+  icon: string;
+  desc: string;
+  enabled: boolean;
+  sort: number;
+}
+
 export interface CourseItem {
   id: string;
   title: string;
@@ -68,13 +78,13 @@ export const NETDISK_LABEL: Record<NetdiskType, string> = {
   other: "网盘",
 };
 
-export const FALLBACK_CATEGORIES = [
-  "副业变现",
-  "技能进阶",
-  "英语启蒙",
-  "创业开店",
-  "学习资料",
-  "免费专区",
+export const FALLBACK_CATEGORIES: CourseCategory[] = [
+  { id: "cat_fuye", name: "副业变现", icon: "💼", desc: "", enabled: true, sort: 1 },
+  { id: "cat_chuangye", name: "创业开店", icon: "🏪", desc: "", enabled: true, sort: 2 },
+  { id: "cat_jineng", name: "技能进阶", icon: "⚡", desc: "", enabled: true, sort: 3 },
+  { id: "cat_english", name: "英语启蒙", icon: "🔤", desc: "", enabled: true, sort: 4 },
+  { id: "cat_ziliao", name: "学习资料", icon: "📚", desc: "", enabled: true, sort: 5 },
+  { id: "cat_free", name: "免费专区", icon: "🎁", desc: "", enabled: true, sort: 6 },
 ];
 
 export const FALLBACK_COURSES: CourseItem[] = [
@@ -227,4 +237,35 @@ export function formatViews(n: number): string {
 export function coverHeadline(title: string): string {
   const t = String(title || "").replace(/[：:（(].*$/, "").trim();
   return t.slice(0, 12) || "资源";
+}
+
+/** 兼容旧接口（纯字符串数组）与新接口（对象数组） */
+export function normalizeCategories(raw: unknown): CourseCategory[] {
+  if (!Array.isArray(raw)) return FALLBACK_CATEGORIES;
+  const out: CourseCategory[] = [];
+  const seen = new Set<string>();
+  raw.forEach((x, i) => {
+    let c: CourseCategory | null = null;
+    if (typeof x === "string") {
+      const name = x.trim();
+      if (name) c = { id: `cat_${i}`, name, icon: "📁", desc: "", enabled: true, sort: i + 1 };
+    } else if (x && typeof x === "object") {
+      const o = x as Record<string, unknown>;
+      const name = String(o.name ?? o.title ?? "").trim();
+      if (name) {
+        c = {
+          id: String(o.id || `cat_${i}`),
+          name,
+          icon: String(o.icon || "📁"),
+          desc: String(o.desc || ""),
+          enabled: o.enabled !== false,
+          sort: Number(o.sort) || i + 1,
+        };
+      }
+    }
+    if (!c || seen.has(c.name)) return;
+    seen.add(c.name);
+    out.push(c);
+  });
+  return out.length ? out.sort((a, b) => a.sort - b.sort) : FALLBACK_CATEGORIES;
 }

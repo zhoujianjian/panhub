@@ -66,12 +66,13 @@
         <view class="cats-inner">
           <view
             v-for="c in catList"
-            :key="c"
+            :key="c.id"
             class="cat"
-            :class="{ on: c === activeCat }"
-            @click="activeCat = c"
+            :class="{ on: c.name === activeCat }"
+            @click="activeCat = c.name"
           >
-            <text class="cat-txt">{{ c }}</text>
+            <text class="cat-ico">{{ c.icon }}</text>
+            <text class="cat-txt">{{ c.name }}</text>
           </view>
         </view>
       </scroll-view>
@@ -150,6 +151,7 @@ import {
   formatViews,
   UNLOCK_LABEL,
   UNLOCK_TABS,
+  type CourseCategory,
   type CourseItem,
   type UnlockType,
 } from "../../config/courses.data";
@@ -163,12 +165,15 @@ const { getEffectiveApiBase } = useClientConfig();
 const keyword = ref("");
 const activeUnlock = ref<UnlockType | "all">("all");
 const activeCat = ref(ALL);
-const categories = ref<string[]>([...FALLBACK_CATEGORIES]);
+const categories = ref<CourseCategory[]>([...FALLBACK_CATEGORIES]);
 const items = ref<CourseItem[]>([...FALLBACK_COURSES]);
 const source = ref<"remote" | "fallback">("fallback");
 const loading = ref(true);
 
-const catList = computed(() => [ALL, ...categories.value]);
+const catList = computed<CourseCategory[]>(() => [
+  { id: "all", name: ALL, icon: "🗂", desc: "", enabled: true, sort: 0 },
+  ...categories.value,
+]);
 
 const sourceLabel = computed(() =>
   source.value === "remote" ? "每日更新" : "离线内容"
@@ -238,7 +243,10 @@ async function load() {
       items.value = res.items;
       categories.value = res.categories;
       source.value = res.source;
-      if (activeCat.value !== ALL && !res.categories.includes(activeCat.value)) {
+      if (
+        activeCat.value !== ALL &&
+        !res.categories.some((c) => c.name === activeCat.value)
+      ) {
         activeCat.value = ALL;
       }
       // 写一份缓存给详情页秒开用
@@ -445,11 +453,19 @@ onShow(() => {
   padding: 0 12px 2px;
 }
 .cat {
+  display: flex;
+  align-items: center;
+  gap: 3px;
   padding: 4px 10px;
   margin-right: 5px;
   border-radius: 11px;
   background: #f4f5f8;
   flex-shrink: 0;
+}
+.cat-ico {
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.85;
 }
 .cat-txt {
   font-size: 11.5px;

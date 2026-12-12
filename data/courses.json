@@ -1,13 +1,55 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": 1765530000000,
   "categories": [
-    "副业变现",
-    "创业开店",
-    "技能进阶",
-    "英语启蒙",
-    "学习资料",
-    "免费专区"
+    {
+      "id": "cat_fuye",
+      "name": "副业变现",
+      "icon": "💼",
+      "desc": "",
+      "enabled": true,
+      "sort": 1
+    },
+    {
+      "id": "cat_chuangye",
+      "name": "创业开店",
+      "icon": "🏪",
+      "desc": "",
+      "enabled": true,
+      "sort": 2
+    },
+    {
+      "id": "cat_jineng",
+      "name": "技能进阶",
+      "icon": "⚡",
+      "desc": "",
+      "enabled": true,
+      "sort": 3
+    },
+    {
+      "id": "cat_english",
+      "name": "英语启蒙",
+      "icon": "🔤",
+      "desc": "",
+      "enabled": true,
+      "sort": 4
+    },
+    {
+      "id": "cat_ziliao",
+      "name": "学习资料",
+      "icon": "📚",
+      "desc": "",
+      "enabled": true,
+      "sort": 5
+    },
+    {
+      "id": "cat_free",
+      "name": "免费专区",
+      "icon": "🎁",
+      "desc": "",
+      "enabled": true,
+      "sort": 6
+    }
   ],
   "items": [
     {

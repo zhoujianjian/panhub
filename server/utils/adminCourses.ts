@@ -93,21 +93,63 @@ export interface CourseRecord extends CourseItem {
   netdiskCode: string;
 }
 
+/**
+ * 分类 = 前台的一个「频道」。
+ *
+ * 以前是纯字符串数组，现在是对象，后台可以随时改名、换图标、调顺序、
+ * 或者把整个频道关掉（enabled=false）。关掉后该频道连同下面的资源
+ * 都不会出现在 /api/courses 里，链接自然失效，但数据仍然保留在磁盘上，
+ * 随时可以再打开。
+ */
+export interface CourseCategory {
+  /** 稳定标识，改名不会变，后台用它定位 */
+  id: string;
+  /** 展示名，同时是 item.category 的外键 */
+  name: string;
+  /** 频道图标（emoji），前台分类胶囊用 */
+  icon: string;
+  /** 一句话说明，留空则不展示 */
+  desc: string;
+  /** 是否在前台展示，false = 整个频道下架 */
+  enabled: boolean;
+  /** 排序，越小越靠前 */
+  sort: number;
+}
+
 export interface CoursesFile {
   version: number;
   updatedAt: number;
-  categories: string[];
+  categories: CourseCategory[];
   items: CourseRecord[];
 }
 
-export const DEFAULT_CATEGORIES = [
-  "副业变现",
-  "创业开店",
-  "技能进阶",
-  "英语启蒙",
-  "学习资料",
-  "免费专区",
+/** 首次部署 / 文件损坏时的默认频道 */
+export const DEFAULT_CATEGORIES: CourseCategory[] = [
+  { id: "cat_fuye", name: "副业变现", icon: "💼", desc: "", enabled: true, sort: 1 },
+  { id: "cat_chuangye", name: "创业开店", icon: "🏪", desc: "", enabled: true, sort: 2 },
+  { id: "cat_jineng", name: "技能进阶", icon: "⚡", desc: "", enabled: true, sort: 3 },
+  { id: "cat_english", name: "英语启蒙", icon: "🔤", desc: "", enabled: true, sort: 4 },
+  { id: "cat_ziliao", name: "学习资料", icon: "📚", desc: "", enabled: true, sort: 5 },
+  { id: "cat_free", name: "免费专区", icon: "🎁", desc: "", enabled: true, sort: 6 },
 ];
+
+/** 新频道默认给的图标，按名字猜，猜不到用 📁 */
+const CATEGORY_ICON_HINTS: Record<string, string> = {
+  副业变现: "💼",
+  创业开店: "🏪",
+  技能进阶: "⚡",
+  英语启蒙: "🔤",
+  学习资料: "📚",
+  免费专区: "🎁",
+  设计素材: "🎨",
+  编程开发: "💻",
+  职场办公: "📊",
+  考试考证: "📝",
+};
+
+export function defaultCategories(): CourseCategory[] {
+  return DEFAULT_CATEGORIES.map((x) => ({ ...x }));
+}
 
 export function coursesFile(): string {
   return (
@@ -118,11 +160,65 @@ export function coursesFile(): string {
 
 function emptyFile(): CoursesFile {
   return {
-    version: 1,
+    version: 3,
     updatedAt: Date.now(),
-    categories: [...DEFAULT_CATEGORIES],
+    categories: defaultCategories(),
     items: [],
   };
+}
+
+/** 由名字派生一个稳定 id，老数据（纯字符串分类）迁移时用 */
+function catIdFromName(name: string): string {
+  const hit = DEFAULT_CATEGORIES.find((x) => x.name === name);
+  if (hit) return hit.id;
+  let h = 0;
+  for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) % 1000000007;
+  return `cat_${h.toString(36)}`;
+}
+
+/** 单个分类规范化：既接受旧格式的字符串，也接受对象 */
+export function normalizeCategory(input: unknown, index = 0): CourseCategory | null {
+  if (typeof input === "string") {
+    const name = str(input, 20);
+    if (!name) return null;
+    return {
+      id: catIdFromName(name),
+      name,
+      icon: CATEGORY_ICON_HINTS[name] || "📁",
+      desc: "",
+      enabled: true,
+      sort: index + 1,
+    };
+  }
+  if (!input || typeof input !== "object") return null;
+  const raw = input as Record<string, unknown>;
+  const name = str(raw.name ?? raw.title ?? raw.category, 20);
+  if (!name) return null;
+  return {
+    id: str(raw.id, 40) || catIdFromName(name),
+    name,
+    icon: str(raw.icon, 4) || CATEGORY_ICON_HINTS[name] || "📁",
+    desc: str(raw.desc, 60),
+    enabled: !(raw.enabled === false || raw.enabled === 0 || raw.enabled === "false"),
+    sort: Math.round(num(raw.sort, index + 1)),
+  };
+}
+
+/** 批量规范化：去重（按名字）、补 sort、按 sort 稳定排序 */
+export function normalizeCategories(list: unknown): CourseCategory[] {
+  if (!Array.isArray(list)) return defaultCategories();
+  const seen = new Set<string>();
+  const out: CourseCategory[] = [];
+  list.forEach((x, i) => {
+    const c = normalizeCategory(x, i);
+    if (!c || seen.has(c.name)) return;
+    seen.add(c.name);
+    out.push(c);
+  });
+  if (!out.length) return defaultCategories();
+  return out
+    .map((c, i) => ({ ...c, sort: Number.isFinite(c.sort) ? c.sort : i + 1 }))
+    .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
 }
 
 export async function readCourses(): Promise<CoursesFile> {
@@ -130,10 +226,7 @@ export async function readCourses(): Promise<CoursesFile> {
     const raw = await fsp.readFile(coursesFile(), "utf-8");
     const parsed = JSON.parse(raw);
     const items = Array.isArray(parsed?.items) ? parsed.items : [];
-    const categories =
-      Array.isArray(parsed?.categories) && parsed.categories.length
-        ? parsed.categories.map((x: unknown) => String(x))
-        : [...DEFAULT_CATEGORIES];
+    const categories = normalizeCategories(parsed?.categories);
     return {
       version: Number(parsed?.version || 1),
       updatedAt: Number(parsed?.updatedAt || Date.now()),
@@ -152,9 +245,9 @@ export async function writeCourses(data: CoursesFile): Promise<void> {
   const file = coursesFile();
   await fsp.mkdir(dirname(file), { recursive: true });
   const payload: CoursesFile = {
-    version: Number(data.version || 1) + 1,
+    version: Math.max(3, Number(data.version || 3)),
     updatedAt: Date.now(),
-    categories: data.categories.length ? data.categories : [...DEFAULT_CATEGORIES],
+    categories: normalizeCategories(data.categories),
     items: data.items,
   };
   const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
@@ -204,7 +297,7 @@ export function normalizeCourse(input: unknown): CourseRecord | null {
   return {
     id: str(raw.id, 40) || `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     title,
-    category: str(raw.category, 20) || DEFAULT_CATEGORIES[0],
+    category: str(raw.category, 20) || DEFAULT_CATEGORIES[0].name,
     coverUrl: str(raw.coverUrl, 500),
     cover,
     unlockType: toUnlockType(raw.unlockType),
@@ -232,10 +325,19 @@ export function maskCourse(item: CourseRecord): CourseItem {
   return { ...rest, hasNetdisk: !!netdiskUrl };
 }
 
-/** 前台可见条目：只上架，按 featured 优先 + sort + 浏览量排序 */
+/** 前台可见分类：只给开着的，按 sort 排序 */
+export function publicCategories(file: CoursesFile): CourseCategory[] {
+  return file.categories
+    .filter((c) => c.enabled)
+    .slice()
+    .sort((a, b) => a.sort - b.sort);
+}
+
+/** 前台可见条目：只上架，且所属频道处于开启状态；按 featured 优先 + sort + 浏览量排序 */
 export function publicCourses(file: CoursesFile): CourseItem[] {
+  const open = new Set(publicCategories(file).map((c) => c.name));
   return file.items
-    .filter((x) => x.status === 1)
+    .filter((x) => x.status === 1 && open.has(x.category))
     .sort((a, b) => {
       if (!!b.featured !== !!a.featured) return b.featured ? 1 : -1;
       const sa = a.sort ?? 999;
