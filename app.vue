@@ -1,14 +1,14 @@
 <template>
-  <div class="layout">
+  <div class="layout" :class="{ 'layout--bare': isAdminPage }">
     <!-- 背景装饰 -->
-    <div class="bg-decoration">
+    <div v-if="!isAdminPage" class="bg-decoration">
       <div class="blob blob-1"></div>
       <div class="blob blob-2"></div>
       <div class="blob blob-3"></div>
     </div>
 
     <!-- 顶部导航 -->
-    <header class="header">
+    <header v-if="!isAdminPage" class="header">
       <nav class="nav">
         <NuxtLink to="/" class="brand">
           <span class="brand-mark" aria-hidden="true">5i</span>
@@ -44,7 +44,7 @@
     </main>
 
     <!-- 页脚：公众号 + 站点信息 -->
-    <footer class="site-footer">
+    <footer v-if="!isAdminPage" class="site-footer">
       <div class="footer-inner">
         <div class="footer-left">
           <div class="footer-brand">
@@ -115,6 +115,10 @@
 <script setup lang="ts">
 import { ALL_PLUGIN_NAMES } from "./config/plugins";
 import channelsConfig from "~/config/channels.json";
+
+const route = useRoute();
+/** 后台管理页使用独立布局：不渲染主站导航、背景装饰与页脚 */
+const isAdminPage = computed(() => route.path.startsWith("/manage-"));
 
 const { settings, loadSettings, saveSettings, resetToDefault } = useSettings();
 const auth = useAuth();
@@ -497,6 +501,17 @@ button {
   margin: 0 auto;
   padding: 24px;
   animation: fadeIn 0.5s ease;
+}
+
+/* 后台管理页：整页交给页面自己排版，去掉主站容器的宽度和内边距限制 */
+.layout--bare {
+  background: #f5f6fa;
+}
+.layout--bare .main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  animation: none;
 }
 
 /* Toast 通知 */
