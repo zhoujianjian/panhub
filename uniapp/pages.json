@@ -21,7 +21,7 @@
     {
       "path": "pages/discover/index",
       "style": {
-        "navigationBarTitleText": "技能学习",
+        "navigationBarTitleText": "精品",
         "navigationBarBackgroundColor": "#ffffff",
         "navigationBarTextStyle": "black",
         "backgroundColor": "#f3f4f9"
@@ -126,7 +126,7 @@
       },
       {
         "pagePath": "pages/discover/index",
-        "text": "学习"
+        "text": "精品"
       },
       {
         "pagePath": "pages/tools/index",

@@ -65,6 +65,10 @@
       <!-- 底部操作 -->
       <view class="bottom-bar">
         <view class="bottom-inner">
+          <button class="share-mini" open-type="share" hover-class="none">
+            <text class="share-mini-ico">↗</text>
+            <text class="share-mini-txt">分享</text>
+          </button>
           <view class="bottom-info">
             <text class="bottom-label">完全免费</text>
             <text class="bottom-sub">{{ item.hasNetdisk ? "看广告后给链接" : "暂未提供链接" }}</text>
@@ -131,7 +135,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { onLoad, onShareAppMessage } from "@dcloudio/uni-app";
+import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { fetchCourseDetail, unlockCourse } from "../../api/courses";
 import {
   coverHeadline,
@@ -146,7 +150,7 @@ import { useClientConfig } from "../../composables/useClientConfig";
 import { canUseRealAd, showRewardAd } from "../../utils/rewardAd";
 
 /** 自建广告位的文案，开通流量主后可整块替换成真实广告 */
-const AD_TITLE = "技能学习 · 每日更新";
+const AD_TITLE = "精品资源库 · 每日更新";
 const AD_SUB = "副业、技能、学习资料，全部免费领取";
 const AD_SECONDS = 5;
 
@@ -220,8 +224,16 @@ onLoad((query: any) => {
 onShareAppMessage(() => {
   const it = item.value;
   return {
-    title: it ? `${it.title}（免费领取）` : "技能学习 · 免费资源",
+    title: it ? `${it.title}（免费领取）` : "精品资源库 · 免费资源",
     path: it ? `/pages/course/detail?id=${it.id}` : "/pages/discover/index",
+  };
+});
+
+onShareTimeline(() => {
+  const it = item.value;
+  return {
+    title: it ? `${it.title}（免费领取）` : "精品资源库 · 全部免费领取",
+    query: it ? `id=${it.id}` : "",
   };
 });
 
@@ -551,6 +563,32 @@ async function onGet() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+.share-mini {
+  margin: 0;
+  padding: 0;
+  width: 44px;
+  height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: transparent;
+  border: none;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.share-mini::after {
+  border: none;
+}
+.share-mini-ico {
+  font-size: 15px;
+  color: #6b7280;
+}
+.share-mini-txt {
+  font-size: 9.5px;
+  color: #9ca3af;
 }
 .bottom-info {
   display: flex;

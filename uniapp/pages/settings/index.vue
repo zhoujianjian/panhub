@@ -210,7 +210,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { onShow } from "@dcloudio/uni-app";
+import { onShareAppMessage, onShareTimeline, onShow } from "@dcloudio/uni-app";
 import { fetchAuthStatus, unlockSearch } from "../../api/auth";
 import { apiRequest } from "../../utils/request";
 import { isDevMode } from "../../utils/env";
@@ -495,6 +495,14 @@ onShow(() => {
   timeoutText.value = String(settings.value.pluginTimeoutMs || 5000);
   normalizeSourceByFlags();
 });
+
+onShareAppMessage(() => ({
+  title: "盘搜 · 一个搜索框找遍全网网盘资源",
+  path: "/pages/index/index",
+}));
+onShareTimeline(() => ({
+  title: "盘搜 · 一个搜索框找遍全网网盘资源",
+}));
 </script>
 
 <style scoped lang="scss">

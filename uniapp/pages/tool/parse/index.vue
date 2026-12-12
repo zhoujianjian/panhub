@@ -108,6 +108,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { extractShareUrl } from "../../../utils/parseLink";
 import { OPS_DEFAULT } from "../../../config/ops";
 import { SEARCH_API_TOKEN } from "../../../config/secret.local";
@@ -288,6 +289,14 @@ async function runParse() {
     loading.value = false;
   }
 }
+
+onShareAppMessage(() => ({
+  title: "视频解析 · 复制链接一键去水印",
+  path: "/pages/tool/parse/index",
+}));
+onShareTimeline(() => ({
+  title: "视频解析 · 复制链接一键去水印",
+}));
 </script>
 
 <style scoped lang="scss">

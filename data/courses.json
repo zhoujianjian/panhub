@@ -1,7 +1,14 @@
 {
   "version": 2,
   "updatedAt": 1765530000000,
-  "categories": ["副业变现", "创业开店", "技能进阶", "学习资料", "免费专区"],
+  "categories": [
+    "副业变现",
+    "创业开店",
+    "技能进阶",
+    "英语启蒙",
+    "学习资料",
+    "免费专区"
+  ],
   "items": [
     {
       "id": "c001",
@@ -16,7 +23,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/8f3a1c2d4e6b",
       "netdiskCode": "5i28",
       "views": 12480,
-      "tags": ["实操", "含模板", "PDF"],
+      "tags": [
+        "实操",
+        "含模板",
+        "PDF"
+      ],
       "featured": true,
       "status": 1,
       "sort": 1
@@ -34,7 +45,11 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Kx9mQ2vTnR7pLw",
       "netdiskCode": "a7k2",
       "views": 8930,
-      "tags": ["视频课", "风控", "选品"],
+      "tags": [
+        "视频课",
+        "风控",
+        "选品"
+      ],
       "featured": true,
       "status": 1,
       "sort": 2
@@ -52,7 +67,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/2b7d9f1a3c5e",
       "netdiskCode": "ai88",
       "views": 15620,
-      "tags": ["AI", "数字人", "提示词"],
+      "tags": [
+        "AI",
+        "数字人",
+        "提示词"
+      ],
       "featured": true,
       "status": 1,
       "sort": 3
@@ -70,7 +89,11 @@
       "netdiskUrl": "https://www.alipan.com/s/xR7tY2mKp9Q",
       "netdiskCode": "",
       "views": 6420,
-      "tags": ["开店", "虚拟商品", "自动发货"],
+      "tags": [
+        "开店",
+        "虚拟商品",
+        "自动发货"
+      ],
       "featured": false,
       "status": 1,
       "sort": 4
@@ -88,7 +111,11 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Wq4nZ8bHcJ6yTe",
       "netdiskCode": "xy66",
       "views": 9870,
-      "tags": ["闲鱼", "话术", "选品"],
+      "tags": [
+        "闲鱼",
+        "话术",
+        "选品"
+      ],
       "featured": false,
       "status": 1,
       "sort": 5
@@ -106,7 +133,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/9c4e2a6b8d1f",
       "netdiskCode": "td01",
       "views": 4310,
-      "tags": ["探店", "商单", "分镜"],
+      "tags": [
+        "探店",
+        "商单",
+        "分镜"
+      ],
       "featured": false,
       "status": 1,
       "sort": 6
@@ -124,7 +155,11 @@
       "netdiskUrl": "https://www.alipan.com/s/pD3kL8nMv2W",
       "netdiskCode": "",
       "views": 18340,
-      "tags": ["Python", "含代码", "数据集"],
+      "tags": [
+        "Python",
+        "含代码",
+        "数据集"
+      ],
       "featured": true,
       "status": 1,
       "sort": 7
@@ -142,7 +177,11 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Hj5bV2nCk8mQrT",
       "netdiskCode": "ex99",
       "views": 21450,
-      "tags": ["Excel", "自动化", "含练习"],
+      "tags": [
+        "Excel",
+        "自动化",
+        "含练习"
+      ],
       "featured": false,
       "status": 1,
       "sort": 8
@@ -160,7 +199,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/5a8c1e3f7b9d",
       "netdiskCode": "jy22",
       "views": 11260,
-      "tags": ["剪映", "接单", "工程文件"],
+      "tags": [
+        "剪映",
+        "接单",
+        "工程文件"
+      ],
       "featured": false,
       "status": 1,
       "sort": 9
@@ -178,7 +221,11 @@
       "netdiskUrl": "https://www.alipan.com/s/sD7fG2hJk4L",
       "netdiskCode": "",
       "views": 13980,
-      "tags": ["AI绘画", "SD", "商用"],
+      "tags": [
+        "AI绘画",
+        "SD",
+        "商用"
+      ],
       "featured": true,
       "status": 1,
       "sort": 10
@@ -196,7 +243,11 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Fg7hJ3kL9mN2pQ",
       "netdiskCode": "gk25",
       "views": 26780,
-      "tags": ["公考", "真题", "申论"],
+      "tags": [
+        "公考",
+        "真题",
+        "申论"
+      ],
       "featured": false,
       "status": 1,
       "sort": 11
@@ -214,7 +265,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/3d6f9h2j5k8m",
       "netdiskCode": "nce4",
       "views": 19870,
-      "tags": ["英语", "音频", "讲义"],
+      "tags": [
+        "英语",
+        "音频",
+        "讲义"
+      ],
       "featured": false,
       "status": 1,
       "sort": 12
@@ -232,7 +287,11 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Zx3cV5bN7mQ9wE",
       "netdiskCode": "jsz8",
       "views": 13420,
-      "tags": ["教资", "笔记", "模拟卷"],
+      "tags": [
+        "教资",
+        "笔记",
+        "模拟卷"
+      ],
       "featured": false,
       "status": 1,
       "sort": 13
@@ -250,7 +309,11 @@
       "netdiskUrl": "https://www.alipan.com/s/jL5mN8pQ2rT",
       "netdiskCode": "",
       "views": 32150,
-      "tags": ["简历", "模板", "可编辑"],
+      "tags": [
+        "简历",
+        "模板",
+        "可编辑"
+      ],
       "featured": true,
       "status": 1,
       "sort": 14
@@ -268,7 +331,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/7b9d1f3h5j7k",
       "netdiskCode": "wp10",
       "views": 24680,
-      "tags": ["整理", "工具", "方法论"],
+      "tags": [
+        "整理",
+        "工具",
+        "方法论"
+      ],
       "featured": false,
       "status": 1,
       "sort": 15
@@ -286,7 +353,11 @@
       "netdiskUrl": "https://www.123pan.com/s/AbCdEf-1234",
       "netdiskCode": "ds50",
       "views": 17230,
-      "tags": ["AI", "提示词", "模板"],
+      "tags": [
+        "AI",
+        "提示词",
+        "模板"
+      ],
       "featured": false,
       "status": 1,
       "sort": 16
@@ -304,7 +375,11 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Mk4nP6qR8sT2vW",
       "netdiskCode": "ph03",
       "views": 7650,
-      "tags": ["摄影", "手机", "后期"],
+      "tags": [
+        "摄影",
+        "手机",
+        "后期"
+      ],
       "featured": false,
       "status": 1,
       "sort": 17
@@ -322,7 +397,11 @@
       "netdiskUrl": "https://www.alipan.com/s/tM6nP8qR2sW",
       "netdiskCode": "",
       "views": 8910,
-      "tags": ["效率", "习惯", "模板"],
+      "tags": [
+        "效率",
+        "习惯",
+        "模板"
+      ],
       "featured": false,
       "status": 1,
       "sort": 18
@@ -340,7 +419,11 @@
       "netdiskUrl": "https://pan.quark.cn/s/1a3c5e7g9i1k",
       "netdiskCode": "sph9",
       "views": 5320,
-      "tags": ["视频号", "私域", "带货"],
+      "tags": [
+        "视频号",
+        "私域",
+        "带货"
+      ],
       "featured": false,
       "status": 1,
       "sort": 19
@@ -358,10 +441,102 @@
       "netdiskUrl": "https://pan.baidu.com/s/1Qw2eR4tY6uI8oP",
       "netdiskCode": "sc20",
       "views": 29840,
-      "tags": ["素材", "可商用", "字体"],
+      "tags": [
+        "素材",
+        "可商用",
+        "字体"
+      ],
       "featured": false,
       "status": 1,
       "sort": 20
+    },
+    {
+      "id": "c021",
+      "title": "英语启蒙磨耳朵：120 首儿歌 + 动作示范（0-6 岁）",
+      "category": "英语启蒙",
+      "coverUrl": "",
+      "cover": 3,
+      "unlockType": "free",
+      "desc": "分晨起、游戏、睡前三个场景，每首配动作示范，孩子听着听着就会跟着哼。",
+      "content": "英语启蒙的第一步不是认字母，是让耳朵先熟悉这门语言的节奏。这套儿歌的选曲逻辑是「短句 + 重复 + 可动作化」，孩子不需要理解每个词，靠旋律和动作就能建立语感。\n\n【为什么先听不说】\n语言习得顺序是听、说、读、写。0-3 岁强行让孩子开口，多数会抵触；把音频当背景音放，反而更容易在几个月后自己冒句子。\n\n【三个使用场景】\n晨起 15 分钟：节奏明快的歌，边穿衣服边放。\n游戏中场：配动作的歌，家长跟着做，孩子会模仿。\n睡前 10 分钟：慢速摇篮曲，音量调低，帮助入睡。\n\n【配套素材】\n120 首音频（MP3）+ 动作示范视频 40 段 + 可打印歌词卡。\n\n【使用建议】\n每周固定 5-8 首循环，不要一次全放完。重复是这套资料起作用的关键。\n\n【说明】\n约 1.8G，网盘自取，不需要任何费用。",
+      "netdiskType": "quark",
+      "netdiskUrl": "https://pan.quark.cn/s/4d8b7e2a1f9c",
+      "netdiskCode": "en21",
+      "views": 18620,
+      "tags": [
+        "0-6岁",
+        "磨耳朵",
+        "音频"
+      ],
+      "featured": true,
+      "status": 1,
+      "sort": 1
+    },
+    {
+      "id": "c022",
+      "title": "自然拼读全套：26 字母 + 常见组合 + 60 张可打印卡片",
+      "category": "英语启蒙",
+      "coverUrl": "",
+      "cover": 4,
+      "unlockType": "ad",
+      "desc": "从字母音到常见字母组合，配可打印卡片和跟读音频，学完能自己拼简单单词。",
+      "content": "自然拼读解决的是「看到词能读出来」这件事。它不教单词意思，教的是字母和发音的对应关系，学完之后遇到生词能自己拼。\n\n【先学字母音，不学字母名】\n很多人卡住是因为先教了 A 读「诶」，而拼读里 A 要读 /æ/。资料第一部分就是把 26 个字母的「音」单独拎出来练。\n\n【第二部分：字母组合】\nsh、ch、th、ee、oo、ai 这些高频组合共 32 组，每组配 6 个例词和跟读音频。\n\n【第三部分：拼读练习】\n从 CVC 结构（cat、dog）开始，逐步到双音节词，共 180 个词做了分级。\n\n【配套素材】\n60 张可打印卡片（A4 排版，直接打印剪开）+ 26 段跟读音频 + 1 份家长指导手册。\n\n【适合谁】\n4 岁以上、已经能安静听完一本绘本的孩子。太小坐不住的话，先回到儿歌磨耳朵。\n\n【说明】\n约 900MB，网盘自取。",
+      "netdiskType": "baidu",
+      "netdiskUrl": "https://pan.baidu.com/s/1Pb7dQ3nXm9vLsK",
+      "netdiskCode": "ph22",
+      "views": 13480,
+      "tags": [
+        "自然拼读",
+        "可打印",
+        "跟读"
+      ],
+      "featured": false,
+      "status": 1,
+      "sort": 2
+    },
+    {
+      "id": "c023",
+      "title": "亲子英语口语 900 句：8 大生活场景，家长照着念就行",
+      "category": "英语启蒙",
+      "coverUrl": "",
+      "cover": 8,
+      "unlockType": "share",
+      "desc": "起床、吃饭、出门、洗澡、睡前等 8 个场景的固定句式，不需要英语基础也能用。",
+      "content": "孩子学英语最大的问题是「只听过，没用过」。日常场景里的固定句式，是最容易形成条件反射的部分——每天重复同一句，孩子自然就接上了。\n\n【八个场景】\n起床、洗漱、吃饭、出门、玩耍、洗澡、睡前、情绪安抚。每个场景 100 句上下，都是能在家里直接说出口的短句。\n\n【怎么用】\n不要背，贴在对应的地方。牙刷杯旁边贴洗漱那 20 句，餐桌旁贴吃饭那 20 句，看到就念一句。\n\n【家长英语不好怎么办】\n每句都配了音频，跟着念就行。资料里也标了国际音标和中文谐音辅助，先念顺再纠音。\n\n【配套素材】\n900 句文本（PDF，可打印成场景卡）+ 900 段短音频 + 8 张场景贴纸排版文件。\n\n【说明】\n约 600MB，网盘自取，不需要任何费用。",
+      "netdiskType": "aliyun",
+      "netdiskUrl": "https://www.alipan.com/s/yU6nB4vCq8R",
+      "netdiskCode": "",
+      "views": 9720,
+      "tags": [
+        "亲子口语",
+        "场景卡",
+        "音频"
+      ],
+      "featured": false,
+      "status": 1,
+      "sort": 3
+    },
+    {
+      "id": "c024",
+      "title": "牛津阅读树 1-9 级：分级读物 + 配套音频 + 阅读计划表",
+      "category": "英语启蒙",
+      "coverUrl": "",
+      "cover": 5,
+      "unlockType": "share",
+      "desc": "从无字书到章节书完整分级，配原版音频和 12 周阅读计划，照着刷不用自己排。",
+      "content": "分级读物是英语启蒙里最省力的路径：难度是设计好的，孩子每一本只需要多认识一点点，不会挫败。牛津阅读树是这套体系里最成熟的一条线。\n\n【分级怎么走】\n1-3 级：图多字少，重点在听懂和指读。\n4-6 级：句子变长，开始有连续剧情。\n7-9 级：接近章节书，能独立读完整故事。\n\n【配套音频怎么用】\n先听一遍不看图，再边听边翻，最后孩子自己读。三步走完再进下一本。\n\n【12 周计划表】\n按每周 5 本排好了顺序，附打卡表。计划表的意义是防止「买回来放着」。\n\n【配套素材】\nPDF 绘本（1-9 级）+ 原版音频 + 12 周计划表 + 生词卡模板。\n\n【说明】\n约 3.4G，网盘自取。资料仅供家庭使用，请勿商用转卖。",
+      "netdiskType": "quark",
+      "netdiskUrl": "https://pan.quark.cn/s/7a2c5e9d3b6f",
+      "netdiskCode": "ort9",
+      "views": 24160,
+      "tags": [
+        "分级阅读",
+        "牛津树",
+        "计划表"
+      ],
+      "featured": true,
+      "status": 1,
+      "sort": 4
     }
   ]
 }

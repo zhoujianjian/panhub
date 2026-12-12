@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { onShow } from "@dcloudio/uni-app";
+import { onShareAppMessage, onShareTimeline, onShow } from "@dcloudio/uni-app";
 import {
   getDisplayableMyResources,
   getMyResourceStats,
@@ -88,9 +88,17 @@ function copy(url: string) {
   if (!url) return;
   uni.setClipboardData({
     data: url,
-    success: () => uni.showToast({ title: "已复制链接", icon: "success", duration: 1000 }),
+     success: () => uni.showToast({ title: "已复制链接", icon: "success", duration: 1000 }),
   });
 }
+
+onShareAppMessage(() => ({
+  title: "我的资源清单 · 盘搜",
+  path: "/pages/mine/resources/index",
+}));
+onShareTimeline(() => ({
+  title: "我的资源清单 · 盘搜",
+}));
 </script>
 
 <style scoped lang="scss">

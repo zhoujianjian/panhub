@@ -104,6 +104,7 @@ export const DEFAULT_CATEGORIES = [
   "副业变现",
   "创业开店",
   "技能进阶",
+  "英语启蒙",
   "学习资料",
   "免费专区",
 ];

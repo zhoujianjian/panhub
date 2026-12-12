@@ -1,5 +1,5 @@
 /**
- * 「技能学习」课程数据的类型定义与本地兜底
+ * 「精品」课程数据的类型定义与本地兜底
  *
  * 真实数据由管理员在网页后台（/manage-5i）维护，存在服务器 data/courses.json，
  * 小程序启动时拉 /api/courses。网络异常或接口未部署时用下面的兜底数据渲染，
@@ -70,8 +70,9 @@ export const NETDISK_LABEL: Record<NetdiskType, string> = {
 
 export const FALLBACK_CATEGORIES = [
   "副业变现",
-  "创业开店",
   "技能进阶",
+  "英语启蒙",
+  "创业开店",
   "学习资料",
   "免费专区",
 ];
@@ -177,6 +178,23 @@ export const FALLBACK_COURSES: CourseItem[] = [
     views: 29840,
     tags: ["素材", "可商用", "字体"],
     featured: false,
+    status: 1,
+  },
+  {
+    id: "f007",
+    title: "英语启蒙合集：儿歌 + 自然拼读 + 亲子口语全套",
+    category: "英语启蒙",
+    coverUrl: "",
+    cover: 3,
+    unlockType: "share",
+    desc: "0-6 岁英语启蒙路线，儿歌磨耳朵、自然拼读打底、亲子口语日常用，一套走完。",
+    content:
+      "英语启蒙最容易走错的两步：一上来就背单词，或者只看动画不开口。这套资料按「听—说—读」的顺序排好了，照年龄往上走就行。\n\n【第一步：磨耳朵】\n儿歌 120 首，分晨起、游戏、睡前三个场景，每首配动作示范。\n\n【第二步：自然拼读】\n26 个字母发音 + 常见字母组合，配 60 张可打印卡片。\n\n【第三步：亲子口语】\n日常 8 大场景的固定句式，家长照着念就行，不需要英语基础。\n\n【说明】\n音频 + PDF + 可打印素材，约 2.1G，网盘自取。",
+    netdiskType: "quark",
+    hasNetdisk: true,
+    views: 21860,
+    tags: ["0-6岁", "自然拼读", "可打印"],
+    featured: true,
     status: 1,
   },
 ];

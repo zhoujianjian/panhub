@@ -1,14 +1,43 @@
 <template>
   <view class="page">
-    <!-- 搜索 -->
-    <view class="search-wrap">
-      <view class="search-box">
+    <!-- 顶部：精品资源库 -->
+    <view class="hero">
+      <view class="hero-glow"></view>
+      <view class="hero-top">
+        <view class="hero-copy">
+          <text class="hero-title">精品资源库</text>
+          <text class="hero-sub">{{ heroSub }}</text>
+        </view>
+        <button class="share-btn" open-type="share" hover-class="none">
+          <text class="share-ico">↗</text>
+          <text class="share-txt">分享</text>
+        </button>
+      </view>
+
+      <view class="hero-stats">
+        <view class="hero-stat">
+          <text class="stat-num">{{ items.length }}</text>
+          <text class="stat-name">份资源</text>
+        </view>
+        <view class="stat-line"></view>
+        <view class="hero-stat">
+          <text class="stat-num">{{ freeCount }}</text>
+          <text class="stat-name">限时免费</text>
+        </view>
+        <view class="stat-line"></view>
+        <view class="hero-stat">
+          <text class="stat-num">{{ totalViews }}</text>
+          <text class="stat-name">人已领取</text>
+        </view>
+      </view>
+
+      <view class="hero-search">
         <text class="search-icon">🔍</text>
         <input
           class="search-input"
           v-model="keyword"
           type="text"
-          placeholder="搜副业、技能、资料"
+          placeholder="搜副业、技能、英语启蒙"
           placeholder-class="ph"
           confirm-type="search"
         />
@@ -16,59 +45,51 @@
       </view>
     </view>
 
-    <!-- 解锁方式分类（带图标） -->
-    <scroll-view scroll-x class="tabs" :show-scrollbar="false">
-      <view class="tabs-inner">
-        <view
-          v-for="t in UNLOCK_TABS"
-          :key="t.key"
-          class="tab"
-          :class="{ active: t.key === activeUnlock }"
-          @click="activeUnlock = t.key"
-        >
+    <!-- 筛选面板 -->
+    <view class="panel">
+      <scroll-view scroll-x class="unlock-tabs" :show-scrollbar="false">
+        <view class="unlock-inner">
           <view
-            class="tab-icon"
-            :style="{
-              background: t.key === activeUnlock ? t.color : t.color + '1a',
-            }"
+            v-for="t in UNLOCK_TABS"
+            :key="t.key"
+            class="unlock"
+            :class="{ on: t.key === activeUnlock }"
+            @click="activeUnlock = t.key"
           >
-            <text class="tab-emoji">{{ t.icon }}</text>
+            <text class="unlock-ico">{{ t.icon }}</text>
+            <text class="unlock-txt" :class="{ on: t.key === activeUnlock }">{{ t.label }}</text>
           </view>
-          <text class="tab-label" :class="{ on: t.key === activeUnlock }">{{ t.label }}</text>
         </view>
-      </view>
-    </scroll-view>
+      </scroll-view>
 
-    <!-- 内容分类 -->
-    <scroll-view scroll-x class="cats" :show-scrollbar="false">
-      <view class="cats-inner">
-        <view
-          v-for="c in catList"
-          :key="c"
-          class="cat"
-          :class="{ active: c === activeCat }"
-          @click="activeCat = c"
-        >
-          <text class="cat-text">{{ c }}</text>
+      <scroll-view scroll-x class="cats" :show-scrollbar="false">
+        <view class="cats-inner">
+          <view
+            v-for="c in catList"
+            :key="c"
+            class="cat"
+            :class="{ on: c === activeCat }"
+            @click="activeCat = c"
+          >
+            <text class="cat-txt">{{ c }}</text>
+          </view>
         </view>
-      </view>
-    </scroll-view>
+      </scroll-view>
+    </view>
 
-    <!-- 统计条 -->
-    <view class="stat-bar">
-      <text class="stat-text">共 {{ filtered.length }} 份资料</text>
-      <text class="stat-hint">{{ loading ? "加载中" : sourceLabel }}</text>
+    <!-- 区块标题 -->
+    <view class="section-head">
+      <view class="section-left">
+        <text class="section-bar"></text>
+        <text class="section-title">{{ activeCat === ALL ? "为你精选" : activeCat }}</text>
+      </view>
+      <text class="section-count">{{ filtered.length }} 份 · {{ sourceLabel }}</text>
     </view>
 
     <!-- 双列瀑布流 -->
     <view class="waterfall">
       <view class="col">
-        <view
-          v-for="it in colLeft"
-          :key="it.id"
-          class="card"
-          @click="openItem(it)"
-        >
+        <view v-for="it in colLeft" :key="it.id" class="card" @click="openItem(it)">
           <view class="card-cover" :style="coverStyle(it.cover) + coverHeight(it)">
             <image v-if="it.coverUrl" class="cover-img" :src="it.coverUrl" mode="aspectFill" />
             <text v-else class="cover-headline">{{ coverHeadline(it.title) }}</text>
@@ -79,9 +100,7 @@
           <view class="card-body">
             <text class="card-title">{{ it.title }}</text>
             <view class="card-foot">
-              <text class="pill" :class="'u-' + it.unlockType">
-                {{ unlockLabel(it.unlockType) }}
-              </text>
+              <text class="pill" :class="'u-' + it.unlockType">{{ it.category }}</text>
               <text class="foot-num">{{ formatViews(it.views) }}人领</text>
             </view>
           </view>
@@ -89,12 +108,7 @@
       </view>
 
       <view class="col">
-        <view
-          v-for="it in colRight"
-          :key="it.id"
-          class="card"
-          @click="openItem(it)"
-        >
+        <view v-for="it in colRight" :key="it.id" class="card" @click="openItem(it)">
           <view class="card-cover" :style="coverStyle(it.cover) + coverHeight(it)">
             <image v-if="it.coverUrl" class="cover-img" :src="it.coverUrl" mode="aspectFill" />
             <text v-else class="cover-headline">{{ coverHeadline(it.title) }}</text>
@@ -105,9 +119,7 @@
           <view class="card-body">
             <text class="card-title">{{ it.title }}</text>
             <view class="card-foot">
-              <text class="pill" :class="'u-' + it.unlockType">
-                {{ unlockLabel(it.unlockType) }}
-              </text>
+              <text class="pill" :class="'u-' + it.unlockType">{{ it.category }}</text>
               <text class="foot-num">{{ formatViews(it.views) }}人领</text>
             </view>
           </view>
@@ -128,7 +140,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { onShow } from "@dcloudio/uni-app";
+import { onShareAppMessage, onShareTimeline, onShow } from "@dcloudio/uni-app";
 import { fetchCourses } from "../../api/courses";
 import {
   coverHeadline,
@@ -161,6 +173,19 @@ const catList = computed(() => [ALL, ...categories.value]);
 const sourceLabel = computed(() =>
   source.value === "remote" ? "每日更新" : "离线内容"
 );
+
+const heroSub = computed(() =>
+  source.value === "remote" ? "每日更新 · 全部免费领取" : "精选副业与技能资料 · 全部免费"
+);
+
+const freeCount = computed(
+  () => items.value.filter((x) => x.unlockType === "free").length
+);
+
+const totalViews = computed(() => {
+  const n = items.value.reduce((s, x) => s + (Number(x.views) || 0), 0);
+  return formatViews(n);
+});
 
 const filtered = computed(() => {
   const kw = keyword.value.trim().toLowerCase();
@@ -196,6 +221,15 @@ function openItem(it: CourseItem) {
   });
 }
 
+onShareAppMessage(() => ({
+  title: "精品资源库 · 副业 / 技能 / 英语启蒙，全部免费领",
+  path: "/pages/discover/index",
+}));
+
+onShareTimeline(() => ({
+  title: "精品资源库 · 全部免费领取，每天更新",
+}));
+
 async function load() {
   loading.value = true;
   try {
@@ -228,27 +262,119 @@ onShow(() => {
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #f5f6fa;
+  background: #f4f5f8;
   padding-bottom: 20px;
 }
 
-/* 搜索 */
-.search-wrap {
-  padding: 10px 12px 6px;
-  background: #ffffff;
+/* ===== 顶部 ===== */
+.hero {
+  position: relative;
+  padding: 18px 16px 44px;
+  background: linear-gradient(150deg, #1b1b23 0%, #2b2b35 58%, #3a3226 100%);
+  overflow: hidden;
 }
-.search-box {
+.hero-glow {
+  position: absolute;
+  right: -40px;
+  top: -60px;
+  width: 190px;
+  height: 190px;
+  border-radius: 95px;
+  background: radial-gradient(circle, rgba(201, 169, 97, 0.42) 0%, rgba(201, 169, 97, 0) 70%);
+}
+.hero-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.hero-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: #f6efe0;
+  letter-spacing: 1px;
+}
+.hero-sub {
+  font-size: 11.5px;
+  color: rgba(246, 239, 224, 0.58);
+  letter-spacing: 0.4px;
+}
+.share-btn {
+  margin: 0;
+  padding: 0;
+  width: 66px;
+  height: 28px;
+  line-height: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  flex-shrink: 0;
+}
+.share-btn::after {
+  border: none;
+}
+.share-ico {
+  font-size: 12px;
+  color: #c9a961;
+}
+.share-txt {
+  font-size: 11.5px;
+  color: #e6d6ae;
+}
+
+.hero-stats {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+  gap: 14px;
+}
+.hero-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.stat-num {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e6d6ae;
+}
+.stat-name {
+  font-size: 10.5px;
+  color: rgba(246, 239, 224, 0.5);
+}
+.stat-line {
+  width: 1px;
+  height: 10px;
+  background: rgba(246, 239, 224, 0.16);
+}
+
+.hero-search {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 12px;
-  background: #f3f4f9;
-  border-radius: 18px;
+  height: 38px;
+  margin-top: 16px;
+  padding: 0 13px;
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.94);
 }
 .search-icon {
   font-size: 13px;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 .search-input {
   flex: 1;
@@ -265,95 +391,107 @@ onShow(() => {
   padding: 4px;
 }
 
-/* 解锁方式 tabs */
-.tabs {
+/* ===== 筛选面板 ===== */
+.panel {
+  position: relative;
+  margin: -30px 12px 0;
+  padding: 10px 0 6px;
   background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(24, 24, 32, 0.09);
+}
+.unlock-tabs {
   white-space: nowrap;
 }
-.tabs-inner {
+.unlock-inner {
   display: flex;
-  padding: 4px 6px 8px;
+  padding: 0 8px;
 }
-.tab {
-  width: 20%;
-  flex-shrink: 0;
+.unlock {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  padding: 4px 0;
+  position: relative;
 }
-.tab-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease;
-}
-.tab.active .tab-icon {
-  transform: scale(1.06);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-}
-.tab-emoji {
-  font-size: 17px;
+.unlock-ico {
+  font-size: 16px;
   line-height: 1;
+  filter: grayscale(0.35);
+  opacity: 0.7;
 }
-.tab-label {
-  font-size: 11.5px;
-  color: #6b7280;
+.unlock.on .unlock-ico {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.08);
 }
-.tab-label.on {
-  color: #111827;
+.unlock-txt {
+  font-size: 11px;
+  color: #8b8f99;
+}
+.unlock-txt.on {
+  color: #1b1b23;
   font-weight: 700;
 }
 
-/* 内容分类 */
 .cats {
-  background: #ffffff;
-  border-bottom: 1px solid #f0f1f5;
+  margin-top: 8px;
   white-space: nowrap;
 }
 .cats-inner {
   display: flex;
-  padding: 0 10px 8px;
+  padding: 0 12px 2px;
 }
 .cat {
-  padding: 4px 9px;
-  margin-right: 2px;
+  padding: 4px 10px;
+  margin-right: 5px;
   border-radius: 11px;
+  background: #f4f5f8;
   flex-shrink: 0;
 }
-.cat-text {
-  font-size: 12px;
-  color: #9ca3af;
+.cat-txt {
+  font-size: 11.5px;
+  color: #6b7280;
 }
-.cat.active {
-  background: #f3f4f9;
+.cat.on {
+  background: linear-gradient(135deg, #c9a961, #b3904c);
 }
-.cat.active .cat-text {
-  color: #374151;
+.cat.on .cat-txt {
+  color: #ffffff;
   font-weight: 600;
 }
 
-/* 统计条 */
-.stat-bar {
+/* ===== 区块标题 ===== */
+.section-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 10px 14px 6px;
+  justify-content: space-between;
+  padding: 16px 14px 8px;
 }
-.stat-text {
-  font-size: 12.5px;
-  color: #374151;
-  font-weight: 600;
+.section-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.stat-hint {
-  font-size: 11px;
+.section-bar {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: #c9a961;
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1b1b23;
+}
+.section-count {
+  font-size: 10.5px;
   color: #b0b4be;
 }
 
-/* 瀑布流 */
+/* ===== 瀑布流 ===== */
 .waterfall {
   display: flex;
   gap: 9px;
@@ -368,11 +506,11 @@ onShow(() => {
   min-width: 0;
 }
 
-/* 卡片 */
 .card {
   background: #ffffff;
-  border-radius: 10px;
+  border-radius: 13px;
   overflow: hidden;
+  box-shadow: 0 6px 16px rgba(24, 24, 32, 0.06);
 }
 .card-cover {
   position: relative;
@@ -391,9 +529,9 @@ onShow(() => {
   height: 100%;
 }
 .cover-headline {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.96);
   line-height: 1.35;
   text-align: center;
   letter-spacing: 0.5px;
@@ -405,12 +543,12 @@ onShow(() => {
   top: 0;
   font-size: 10px;
   color: #ffffff;
-  padding: 3px 7px;
-  border-radius: 0 0 8px 0;
+  padding: 3px 8px;
+  border-radius: 0 0 9px 0;
   z-index: 2;
 }
 .cover-badge.u-free {
-  background: #ff8a00;
+  background: #e08a24;
 }
 .cover-badge.u-ad {
   background: #7c5cff;
@@ -423,16 +561,16 @@ onShow(() => {
 }
 
 .card-body {
-  padding: 8px 9px 10px;
+  padding: 9px 10px 11px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .card-title {
   font-size: 13px;
   font-weight: 600;
-  color: #111827;
-  line-height: 1.4;
+  color: #16171c;
+  line-height: 1.42;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -450,10 +588,12 @@ onShow(() => {
   padding: 2px 6px;
   border-radius: 4px;
   flex-shrink: 0;
+  background: #f4f5f8;
+  color: #8b8f99;
 }
 .pill.u-free {
-  color: #07c160;
-  background: #e8f7ee;
+  color: #b07c1c;
+  background: #fdf4e3;
 }
 .pill.u-ad {
   color: #7c5cff;
