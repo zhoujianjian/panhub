@@ -64,10 +64,11 @@
             <tr>
               <th style="width: 56px">封面</th>
               <th>标题</th>
-              <th style="width: 110px">分类</th>
-              <th style="width: 88px">价格</th>
-              <th style="width: 88px">销量</th>
-              <th style="width: 72px">推荐</th>
+              <th style="width: 104px">分类</th>
+              <th style="width: 92px">解锁方式</th>
+              <th style="width: 108px">网盘</th>
+              <th style="width: 72px">领取</th>
+              <th style="width: 68px">推荐</th>
               <th style="width: 76px">状态</th>
               <th style="width: 170px">操作</th>
             </tr>
@@ -75,7 +76,8 @@
           <tbody>
             <tr v-for="(it, idx) in filtered" :key="it.id">
               <td>
-                <span class="swatch" :style="gradientCss(it.cover)">{{ it.title.slice(0, 1) }}</span>
+                <img v-if="it.coverUrl" class="swatch-img" :src="it.coverUrl" alt="" />
+                <span v-else class="swatch" :style="gradientCss(it.cover)">{{ it.title.slice(0, 1) }}</span>
               </td>
               <td>
                 <div class="cell-title">{{ it.title }}</div>
@@ -83,10 +85,17 @@
               </td>
               <td>{{ it.category }}</td>
               <td>
-                <span v-if="it.price === 0" class="free">免费</span>
-                <span v-else class="price">¥{{ it.price }}</span>
+                <span class="unlock-tag" :class="'u-' + it.unlockType">
+                  {{ unlockText(it.unlockType) }}
+                </span>
               </td>
-              <td>{{ it.sales }}</td>
+              <td>
+                <span class="disk">{{ netdiskText(it.netdiskType) }}</span>
+                <div class="cell-sub">
+                  {{ it.netdiskUrl ? (it.netdiskCode ? "含提取码" : "无提取码") : "未填链接" }}
+                </div>
+              </td>
+              <td>{{ it.views }}</td>
               <td>
                 <input
                   type="checkbox"
@@ -108,7 +117,7 @@
               </td>
             </tr>
             <tr v-if="!filtered.length">
-              <td colspan="8" class="empty">没有匹配的课程</td>
+              <td colspan="9" class="empty">没有匹配的课程</td>
             </tr>
           </tbody>
         </table>
@@ -138,6 +147,12 @@
             </select>
           </label>
           <label class="field">
+            <span>解锁方式</span>
+            <select v-model="form.unlockType" class="input">
+              <option v-for="o in UNLOCK_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </select>
+          </label>
+          <label class="field">
             <span>封面配色</span>
             <select v-model.number="form.cover" class="input">
               <option v-for="n in 8" :key="n" :value="n">{{ n }} 号</option>
@@ -145,40 +160,59 @@
           </label>
         </div>
 
+        <label class="field">
+          <span>封面图地址（留空则用上面的渐变配色）</span>
+          <input v-model="form.coverUrl" class="input" placeholder="https://… 建议 3:4 竖图" />
+        </label>
+
         <div class="field-row">
           <label class="field">
-            <span>售价（0 = 免费）</span>
-            <input v-model.number="form.price" class="input" type="number" min="0" />
+            <span>网盘类型</span>
+            <select v-model="form.netdiskType" class="input">
+              <option v-for="o in NETDISK_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </select>
           </label>
           <label class="field">
-            <span>划线原价</span>
-            <input v-model.number="form.originPrice" class="input" type="number" min="0" />
-          </label>
-          <label class="field">
-            <span>销量</span>
-            <input v-model.number="form.sales" class="input" type="number" min="0" />
+            <span>提取码（可留空）</span>
+            <input v-model="form.netdiskCode" class="input" placeholder="如 5i28" maxlength="20" />
           </label>
         </div>
 
         <label class="field">
+          <span>网盘链接 <i>*</i></span>
+          <input v-model="form.netdiskUrl" class="input" placeholder="https://pan.quark.cn/s/xxxx" />
+        </label>
+
+        <label class="field">
           <span>标签（逗号分隔，最多 4 个）</span>
-          <input v-model="form.tagsText" class="input" placeholder="视频课, 可回放" />
+          <input v-model="form.tagsText" class="input" placeholder="实操, 含模板, PDF" />
         </label>
 
         <label class="field">
-          <span>简介</span>
-          <textarea v-model="form.desc" class="input textarea" rows="3" maxlength="200"></textarea>
+          <span>一句话简介（卡片和详情页顶部）</span>
+          <textarea v-model="form.desc" class="input textarea" rows="2" maxlength="200"></textarea>
         </label>
 
         <label class="field">
-          <span>领取 / 详情链接（可留空）</span>
-          <input v-model="form.link" class="input" placeholder="https://…" />
+          <span>详情页正文（换行分段，小标题用【】包住）</span>
+          <textarea
+            v-model="form.content"
+            class="input textarea content-area"
+            rows="10"
+            maxlength="4000"
+            placeholder="【第一部分：账号定位】&#10;这里写正文…&#10;&#10;【第二部分：选题库】&#10;继续写…"
+          ></textarea>
         </label>
+        <div class="field-hint">当前 {{ form.content.length }} 字 / 上限 4000 字</div>
 
         <div class="field-row">
+          <label class="field">
+            <span>领取人数（展示用）</span>
+            <input v-model.number="form.views" class="input" type="number" min="0" />
+          </label>
           <label class="field inline">
             <input v-model="form.featured" type="checkbox" />
-            <span>在首页主推位展示</span>
+            <span>推荐位</span>
           </label>
           <label class="field">
             <span>状态</span>
@@ -206,20 +240,52 @@ useHead({
   meta: [{ name: "robots", content: "noindex, nofollow" }],
 });
 
+type UnlockType = "free" | "ad" | "share" | "vip";
+
 interface CourseItem {
   id: string;
   title: string;
   category: string;
+  coverUrl: string;
   cover: number;
-  price: number;
-  originPrice?: number;
-  sales: number;
-  tags: string[];
+  unlockType: UnlockType;
   desc: string;
-  link: string;
+  content: string;
+  netdiskType: string;
+  hasNetdisk: boolean;
+  netdiskUrl: string;
+  netdiskCode: string;
+  views: number;
+  tags: string[];
   featured?: boolean;
   status: number;
   sort?: number;
+}
+
+/** 解锁方式：与小程序端 UNLOCK_TABS 保持一致 */
+const UNLOCK_OPTIONS: { value: UnlockType; label: string }[] = [
+  { value: "free", label: "限时免费" },
+  { value: "ad", label: "解锁有奖" },
+  { value: "share", label: "分享有奖" },
+  { value: "vip", label: "VIP专享" },
+];
+
+const NETDISK_OPTIONS = [
+  { value: "quark", label: "夸克网盘" },
+  { value: "baidu", label: "百度网盘" },
+  { value: "aliyun", label: "阿里云盘" },
+  { value: "uc", label: "UC 网盘" },
+  { value: "xunlei", label: "迅雷云盘" },
+  { value: "115", label: "115 网盘" },
+  { value: "other", label: "其他网盘" },
+];
+
+function unlockText(t: string): string {
+  return UNLOCK_OPTIONS.find((x) => x.value === t)?.label || "限时免费";
+}
+
+function netdiskText(t: string): string {
+  return NETDISK_OPTIONS.find((x) => x.value === t)?.label || "网盘";
 }
 
 const GRADIENTS = [
@@ -258,13 +324,16 @@ const form = reactive({
   id: "",
   title: "",
   category: "",
+  coverUrl: "",
   cover: 1,
-  price: 0,
-  originPrice: 0,
-  sales: 0,
-  tagsText: "",
+  unlockType: "free" as UnlockType,
   desc: "",
-  link: "",
+  content: "",
+  netdiskType: "quark",
+  netdiskUrl: "",
+  netdiskCode: "",
+  views: 0,
+  tagsText: "",
   featured: false,
   status: 1,
 });
@@ -384,13 +453,16 @@ function openCreate() {
     id: "",
     title: "",
     category: categories.value[0] || "技能进阶",
+    coverUrl: "",
     cover: 1,
-    price: 0,
-    originPrice: 0,
-    sales: 0,
-    tagsText: "",
+    unlockType: "free",
     desc: "",
-    link: "",
+    content: "",
+    netdiskType: "quark",
+    netdiskUrl: "",
+    netdiskCode: "",
+    views: 0,
+    tagsText: "",
     featured: false,
     status: 1,
   });
@@ -403,13 +475,16 @@ function openEdit(it: CourseItem, idx: number) {
     id: it.id,
     title: it.title,
     category: it.category,
+    coverUrl: it.coverUrl || "",
     cover: it.cover || 1,
-    price: it.price || 0,
-    originPrice: it.originPrice || 0,
-    sales: it.sales || 0,
-    tagsText: (it.tags || []).join(", "),
+    unlockType: it.unlockType || "free",
     desc: it.desc || "",
-    link: it.link || "",
+    content: it.content || "",
+    netdiskType: it.netdiskType || "quark",
+    netdiskUrl: it.netdiskUrl || "",
+    netdiskCode: it.netdiskCode || "",
+    views: it.views || 0,
+    tagsText: (it.tags || []).join(", "),
     featured: !!it.featured,
     status: it.status,
   });
@@ -426,17 +501,22 @@ function applyEdit() {
     .filter(Boolean)
     .slice(0, 4);
 
+  const netdiskUrl = form.netdiskUrl.trim();
   const payload: CourseItem = {
     id: form.id || `c_${Date.now()}`,
     title: form.title.trim(),
     category: form.category || categories.value[0],
+    coverUrl: form.coverUrl.trim(),
     cover: Number(form.cover) || 1,
-    price: Math.max(0, Number(form.price) || 0),
-    originPrice: Math.max(0, Number(form.originPrice) || 0) || undefined,
-    sales: Math.max(0, Number(form.sales) || 0),
-    tags,
+    unlockType: form.unlockType,
     desc: form.desc.trim(),
-    link: form.link.trim(),
+    content: form.content.trim(),
+    netdiskType: form.netdiskType,
+    hasNetdisk: !!netdiskUrl,
+    netdiskUrl,
+    netdiskCode: form.netdiskCode.trim(),
+    views: Math.max(0, Number(form.views) || 0),
+    tags,
     featured: form.featured,
     status: Number(form.status) === 0 ? 0 : 1,
     sort: form.idx >= 0 ? items.value[form.idx]?.sort : 999,
@@ -654,6 +734,14 @@ onMounted(() => {
   font-weight: 700;
   font-size: 14px;
 }
+.swatch-img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #eef0f5;
+}
 .cell-title {
   font-weight: 600;
   color: #111827;
@@ -664,13 +752,31 @@ onMounted(() => {
   color: #9ca3af;
   margin-top: 2px;
 }
-.price {
-  color: #dc2626;
-  font-weight: 700;
+.unlock-tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
 }
-.free {
+.unlock-tag.u-free {
+  background: #e8f7ee;
   color: #067a3d;
-  font-weight: 600;
+}
+.unlock-tag.u-ad {
+  background: #eee9ff;
+  color: #5b3fd6;
+}
+.unlock-tag.u-share {
+  background: #e5f5fd;
+  color: #0b7fb0;
+}
+.unlock-tag.u-vip {
+  background: #ffe9f0;
+  color: #c92a5e;
+}
+.disk {
+  font-size: 12.5px;
+  color: #374151;
 }
 .status {
   font-size: 12px;
@@ -740,6 +846,17 @@ onMounted(() => {
   line-height: 1.6;
   resize: vertical;
 }
+.content-area {
+  min-height: 180px;
+  font-family: inherit;
+  line-height: 1.75;
+}
+.field-hint {
+  margin: -6px 0 4px;
+  font-size: 11.5px;
+  color: #9ca3af;
+  text-align: right;
+}
 .btn {
   height: 34px;
   padding: 0 14px;
@@ -784,7 +901,7 @@ onMounted(() => {
 }
 .modal {
   width: 100%;
-  max-width: 560px;
+  max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
   background: #fff;

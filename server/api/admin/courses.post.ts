@@ -1,9 +1,10 @@
 import {
+  adminCourses,
   DEFAULT_CATEGORIES,
   normalizeCourse,
   readCourses,
   writeCourses,
-  type CourseItem,
+  type CourseRecord,
 } from "../../utils/adminCourses";
 import { tokenMatches } from "../../utils/adminResources";
 
@@ -38,7 +39,7 @@ export default defineEventHandler(async (event) => {
     }
     const items = body.items
       .map((x: unknown) => normalizeCourse(x))
-      .filter((x: CourseItem | null): x is CourseItem => !!x);
+      .filter((x: CourseRecord | null): x is CourseRecord => !!x);
     const categories =
       Array.isArray(body.categories) && body.categories.length
         ? body.categories.map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 12)
@@ -100,7 +101,7 @@ export default defineEventHandler(async (event) => {
       version: latest.version,
       updatedAt: latest.updatedAt,
       categories: latest.categories,
-      items: latest.items,
+      items: adminCourses(latest),
       total: latest.items.length,
     },
   };

@@ -125,8 +125,9 @@ export default defineNuxtConfig({
     "/api/auth/**": { swr: false, cache: false, cors: true },
     // 资源库后台接口不缓存，避免 401 或旧清单被缓存
     "/api/admin/**": { swr: false, cache: false, cors: true },
-    // 课程列表：后台保存后要立刻生效，不能被下面的 /** SWR 缓存 1 小时
+    // 课程列表与领取接口：后台保存后要立刻生效，不能被下面的 /** SWR 缓存 1 小时
     "/api/courses": { swr: false, cache: false, cors: true },
+    "/api/courses/**": { swr: false, cache: false, cors: true },
     // 搜索接口依赖 Cookie 鉴权，禁止缓存避免 401 被缓存
     "/api/search": { swr: false, cache: false, cors: true },
     // 图片代理不做 SWR，避免错误响应被缓存

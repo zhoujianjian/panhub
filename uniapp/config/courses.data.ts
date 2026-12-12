@@ -4,24 +4,69 @@
  * 真实数据由管理员在网页后台（/manage-5i）维护，存在服务器 data/courses.json，
  * 小程序启动时拉 /api/courses。网络异常或接口未部署时用下面的兜底数据渲染，
  * 保证页面不是空白。
+ *
+ * 注意：列表接口不下发网盘地址，只有 hasNetdisk 标记。
+ * 真实链接由 /api/courses/unlock 在看完广告后返回。
  */
+
+/** 解锁方式：限时免费 / 解锁有奖 / 分享有奖 / VIP专享 */
+export type UnlockType = "free" | "ad" | "share" | "vip";
+
+export type NetdiskType =
+  | "quark"
+  | "baidu"
+  | "aliyun"
+  | "uc"
+  | "xunlei"
+  | "115"
+  | "other";
 
 export interface CourseItem {
   id: string;
   title: string;
   category: string;
+  /** 封面图地址，留空时用渐变兜底 */
+  coverUrl: string;
   /** 封面渐变编号 1-8 */
   cover: number;
-  price: number;
-  originPrice?: number;
-  sales: number;
-  tags: string[];
+  unlockType: UnlockType;
   desc: string;
-  link: string;
+  /** 详情页正文，\n 分段 */
+  content: string;
+  netdiskType: NetdiskType;
+  hasNetdisk: boolean;
+  views: number;
+  tags: string[];
   featured?: boolean;
   status: number;
   sort?: number;
 }
+
+/** 顶部筛选用的解锁方式元数据（顺序即展示顺序） */
+export const UNLOCK_TABS: { key: UnlockType | "all"; label: string; icon: string; color: string }[] = [
+  { key: "all", label: "全部", icon: "🗂", color: "#ff4d4f" },
+  { key: "free", label: "限时免费", icon: "🎁", color: "#ff9500" },
+  { key: "ad", label: "解锁有奖", icon: "🔓", color: "#7c5cff" },
+  { key: "share", label: "分享有奖", icon: "🚀", color: "#12b7f5" },
+  { key: "vip", label: "VIP专享", icon: "👑", color: "#ff5d8f" },
+];
+
+export const UNLOCK_LABEL: Record<UnlockType, string> = {
+  free: "限时免费",
+  ad: "解锁有奖",
+  share: "分享有奖",
+  vip: "VIP专享",
+};
+
+export const NETDISK_LABEL: Record<NetdiskType, string> = {
+  quark: "夸克网盘",
+  baidu: "百度网盘",
+  aliyun: "阿里云盘",
+  uc: "UC 网盘",
+  xunlei: "迅雷云盘",
+  "115": "115 网盘",
+  other: "网盘",
+};
 
 export const FALLBACK_CATEGORIES = [
   "副业变现",
@@ -34,85 +79,103 @@ export const FALLBACK_CATEGORIES = [
 export const FALLBACK_COURSES: CourseItem[] = [
   {
     id: "f001",
-    title: "小红书起号实战：7 天从 0 到 1000 粉",
+    title: "小红书起号全流程：从 0 到 1000 粉的 21 天实操记录",
     category: "副业变现",
+    coverUrl: "",
     cover: 1,
-    price: 99,
-    originPrice: 299,
-    sales: 3214,
-    tags: ["视频课", "可回放"],
-    desc: "账号定位、选题库、封面公式、发布时间全套 SOP。",
-    link: "",
+    unlockType: "free",
+    desc: "账号定位、选题库、封面公式、发布时间，一套照着做就能出第一条爆款的 SOP。",
+    content:
+      "这套资料来自一个真实跑通的账号，从注册到第一篇破万赞，用了 21 天，全程截图留档。\n\n【第一部分：账号定位】\n定位要回答三个问题：给谁看、解决什么、为什么信你。资料里有一张定位九宫格，填完就知道自己该发什么。\n\n【第二部分：选题库搭建】\n附了一份 200 条的选题模板，按痛点型、对比型、清单型、故事型四类分好，直接套。\n\n【说明】\n资料为 PDF + 表格 + 录屏，共 1.2G，网盘自取，不需要任何费用。",
+    netdiskType: "quark",
+    hasNetdisk: true,
+    views: 12480,
+    tags: ["实操", "含模板", "PDF"],
     featured: true,
     status: 1,
   },
   {
     id: "f002",
-    title: "短视频带货实操：选品·剪辑·投流一条龙",
-    category: "副业变现",
-    cover: 2,
-    price: 199,
-    originPrice: 599,
-    sales: 1876,
-    tags: ["视频课", "案例拆解"],
-    desc: "从选品逻辑到千川投放，拆解真实起量账号的完整路径。",
-    link: "",
+    title: "Python 数据分析实战：Pandas + 可视化 20 个案例",
+    category: "技能进阶",
+    coverUrl: "",
+    cover: 7,
+    unlockType: "free",
+    desc: "从环境搭建到真实业务报表，20 个案例把 Pandas 用熟，附全部代码与数据集。",
+    content:
+      "学 Pandas 最大的问题是看完教程不知道拿来干什么。这份资料用 20 个真实业务场景倒推，每个案例都带着数据集和完整代码。\n\n【基础六讲】\n读取、筛选、分组、合并、透视、时间序列。每讲配 2 个练习。\n\n【实战 14 个案例】\n销售数据清洗、用户留存分析、A/B 实验检验、自动化周报生成。\n\n【说明】\n含 20 个 Jupyter Notebook、6 个数据集。约 400MB。",
+    netdiskType: "aliyun",
+    hasNetdisk: true,
+    views: 18340,
+    tags: ["Python", "含代码", "数据集"],
     featured: true,
     status: 1,
   },
   {
     id: "f003",
-    title: "Python 数据分析实战（Pandas + 可视化）",
-    category: "技能进阶",
-    cover: 3,
-    price: 169,
-    originPrice: 459,
-    sales: 2890,
-    tags: ["视频课", "含代码"],
-    desc: "从环境搭建到真实业务报表，20 个案例把 Pandas 用熟。",
-    link: "",
+    title: "无人直播带货：不露脸、不封号的合规玩法拆解",
+    category: "副业变现",
+    coverUrl: "",
+    cover: 2,
+    unlockType: "ad",
+    desc: "从选品、话术到推流规避，讲清楚无人直播到底怎么做才不会被判违规。",
+    content:
+      "无人直播不是放个录屏就完事，平台这两年打击力度很大。判违规的核心依据有三条：无真人互动、循环重复素材、诱导性话术。\n\n【第一课】\n区分录播挂机和半无人直播。前者必封，后者是目前唯一稳定的做法。\n\n【第二课：风控】\n哪些行为会触发人工审核、被限流后怎么申诉、账号矩阵怎么隔离。\n\n【说明】\n共 18 节视频 + 1 份文档，约 2.6G。",
+    netdiskType: "baidu",
+    hasNetdisk: true,
+    views: 8930,
+    tags: ["视频课", "风控", "选品"],
     featured: false,
     status: 1,
   },
   {
     id: "f004",
-    title: "Excel 高阶：函数·透视表·自动化",
-    category: "技能进阶",
-    cover: 4,
-    price: 99,
-    originPrice: 259,
-    sales: 4132,
-    tags: ["视频课", "含练习文件"],
-    desc: "VLOOKUP 进阶、动态数组、Power Query 自动清洗。",
-    link: "",
+    title: "AI 图文带货：数字人口播 + 商品卡全流程",
+    category: "副业变现",
+    coverUrl: "",
+    cover: 3,
+    unlockType: "share",
+    desc: "不需要出镜，用数字人做口播视频带货，从生成到发布一条龙。",
+    content:
+      "数字人口播是目前门槛最低的带货形式，一条视频从脚本到成片 30 分钟能做完。\n\n【工具链】\n文案、配音、数字人、剪辑四个环节，分别给了可用方案与选型建议。\n\n【脚本结构】\n带货视频的黄金结构是痛点 3 秒 + 产品 15 秒 + 对比 8 秒 + 行动 4 秒。\n\n【说明】\n含 12 个提示词、4 份脚本模板、1 个批量剪辑配置文件。约 800MB。",
+    netdiskType: "quark",
+    hasNetdisk: true,
+    views: 15620,
+    tags: ["AI", "数字人", "提示词"],
     featured: false,
     status: 1,
   },
   {
     id: "f005",
-    title: "网盘资源整理术：找到、验证、归档",
+    title: "简历模板 20 套：技术 / 运营 / 销售 / 应届四个方向",
     category: "免费专区",
-    cover: 5,
-    price: 0,
-    originPrice: 0,
-    sales: 8942,
-    tags: ["免费", "图文课"],
-    desc: "搜索技巧、失效链接判断、提取码识别、批量归档命名规范。",
-    link: "",
-    featured: true,
+    coverUrl: "",
+    cover: 6,
+    unlockType: "free",
+    desc: "Word 与 PDF 双版本，全部可编辑，直接改内容就能投。",
+    content:
+      "模板这东西网上很多，但大部分排版一改就乱。这 20 套是用 Word 样式做的，改文字不会崩版。\n\n【技术岗】\n重点在项目经历的写法，给了背景、动作、结果、数据四段式示例。\n\n【应届生】\n没有工作经历时怎么填，给了替代方案：课程项目、竞赛、社团、实习。\n\n【说明】\nWord + PDF，约 120MB。个人使用免费，请勿商用转卖。",
+    netdiskType: "aliyun",
+    hasNetdisk: true,
+    views: 32150,
+    tags: ["简历", "模板", "可编辑"],
+    featured: false,
     status: 1,
   },
   {
     id: "f006",
-    title: "求职简历模板包（20 套可编辑）",
+    title: "设计素材包：2000+ 商用免费字体与图标",
     category: "免费专区",
-    cover: 6,
-    price: 0,
-    originPrice: 0,
-    sales: 12035,
-    tags: ["免费", "资料包"],
-    desc: "技术、运营、销售、应届四个方向，Word 与 PDF 双版本。",
-    link: "",
+    coverUrl: "",
+    cover: 4,
+    unlockType: "share",
+    desc: "全部可商用，附授权说明，做海报、做 PPT、做小程序都能用。",
+    content:
+      "素材最怕版权问题。这份包里的字体和图标全部是可商用授权，每一类都附了授权原文。\n\n【字体 800+】\n按黑体、宋体、圆体、手写、英文五类分好。\n\n【图标 1200+】\nSVG 格式，可以改颜色和描边粗细。\n\n【说明】\n约 1.6G。可商用不等于可以转卖，请勿二次分发。",
+    netdiskType: "baidu",
+    hasNetdisk: true,
+    views: 29840,
+    tags: ["素材", "可商用", "字体"],
     featured: false,
     status: 1,
   },
@@ -120,17 +183,30 @@ export const FALLBACK_COURSES: CourseItem[] = [
 
 /** 8 套封面渐变，按 cover 编号取，避免依赖外链图片 */
 export const COVER_GRADIENTS: string[] = [
-  "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-  "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-  "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-  "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-  "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
-  "linear-gradient(135deg, #30cfd0 0%, #330867 100%)",
-  "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)",
-  "linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)",
+  "linear-gradient(150deg, #667eea 0%, #764ba2 100%)",
+  "linear-gradient(150deg, #f093fb 0%, #f5576c 100%)",
+  "linear-gradient(150deg, #4facfe 0%, #00f2fe 100%)",
+  "linear-gradient(150deg, #43e97b 0%, #38f9d7 100%)",
+  "linear-gradient(150deg, #fa709a 0%, #fee140 100%)",
+  "linear-gradient(150deg, #30cfd0 0%, #330867 100%)",
+  "linear-gradient(150deg, #f6d365 0%, #fda085 100%)",
+  "linear-gradient(150deg, #ff9a9e 0%, #a18cd1 100%)",
 ];
 
 export function coverStyle(cover: number): string {
   const idx = Math.min(COVER_GRADIENTS.length - 1, Math.max(0, (cover || 1) - 1));
   return `background:${COVER_GRADIENTS[idx]}`;
+}
+
+/** 浏览量缩写：1.2万 / 8932 */
+export function formatViews(n: number): string {
+  const v = Number(n) || 0;
+  if (v >= 10000) return `${(v / 10000).toFixed(1)}万`;
+  return String(v);
+}
+
+/** 无封面图时，用标题压成两行大字做视觉主体 */
+export function coverHeadline(title: string): string {
+  const t = String(title || "").replace(/[：:（(].*$/, "").trim();
+  return t.slice(0, 12) || "资源";
 }

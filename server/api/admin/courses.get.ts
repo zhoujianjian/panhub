@@ -1,4 +1,4 @@
-import { readCourses } from "../../utils/adminCourses";
+import { adminCourses, readCourses } from "../../utils/adminCourses";
 import { tokenMatches } from "../../utils/adminResources";
 
 /**
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
       version: file.version,
       updatedAt: file.updatedAt,
       categories: file.categories,
-      items: file.items,
+      items: adminCourses(file),
       total: file.items.length,
     },
   };

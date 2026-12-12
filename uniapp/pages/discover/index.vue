@@ -8,7 +8,7 @@
           class="search-input"
           v-model="keyword"
           type="text"
-          placeholder="搜课程、技能、资料"
+          placeholder="搜副业、技能、资料"
           placeholder-class="ph"
           confirm-type="search"
         />
@@ -16,7 +16,30 @@
       </view>
     </view>
 
-    <!-- 分类 -->
+    <!-- 解锁方式分类（带图标） -->
+    <scroll-view scroll-x class="tabs" :show-scrollbar="false">
+      <view class="tabs-inner">
+        <view
+          v-for="t in UNLOCK_TABS"
+          :key="t.key"
+          class="tab"
+          :class="{ active: t.key === activeUnlock }"
+          @click="activeUnlock = t.key"
+        >
+          <view
+            class="tab-icon"
+            :style="{
+              background: t.key === activeUnlock ? t.color : t.color + '1a',
+            }"
+          >
+            <text class="tab-emoji">{{ t.icon }}</text>
+          </view>
+          <text class="tab-label" :class="{ on: t.key === activeUnlock }">{{ t.label }}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 内容分类 -->
     <scroll-view scroll-x class="cats" :show-scrollbar="false">
       <view class="cats-inner">
         <view
@@ -31,95 +54,74 @@
       </view>
     </scroll-view>
 
-    <!-- 主推位 -->
-    <view v-if="showBanner" class="banner-wrap">
-      <swiper
-        class="banner"
-        :indicator-dots="true"
-        indicator-color="rgba(255,255,255,0.4)"
-        indicator-active-color="#ffffff"
-        :autoplay="true"
-        :interval="4000"
-        :duration="400"
-        :circular="true"
-      >
-        <swiper-item v-for="b in banners" :key="b.id">
-          <view class="banner-item" :style="coverStyle(b.cover)" @click="openDetail(b)">
-            <text class="banner-tag">{{ b.category }}</text>
-            <text class="banner-title">{{ b.title }}</text>
-            <text class="banner-sub">
-              {{ b.price === 0 ? "免费学习" : "¥" + b.price }} · {{ b.sales }} 人学过
-            </text>
-          </view>
-        </swiper-item>
-      </swiper>
-    </view>
-
     <!-- 统计条 -->
     <view class="stat-bar">
-      <text class="stat-text">{{ activeCat === "全部" ? "全部课程" : activeCat }} · {{ filtered.length }} 门</text>
+      <text class="stat-text">共 {{ filtered.length }} 份资料</text>
       <text class="stat-hint">{{ loading ? "加载中" : sourceLabel }}</text>
     </view>
 
-    <!-- 课程列表 -->
-    <view class="list">
-      <view v-for="item in filtered" :key="item.id" class="card" @click="openDetail(item)">
-        <view class="cover" :style="coverStyle(item.cover)">
-          <text class="cover-text">{{ item.title.slice(0, 1) }}</text>
-        </view>
-        <view class="meta">
-          <text class="title">{{ item.title }}</text>
-          <view class="tags">
-            <text v-for="(t, i) in item.tags" :key="i" class="tag">{{ t }}</text>
+    <!-- 双列瀑布流 -->
+    <view class="waterfall">
+      <view class="col">
+        <view
+          v-for="it in colLeft"
+          :key="it.id"
+          class="card"
+          @click="openItem(it)"
+        >
+          <view class="card-cover" :style="coverStyle(it.cover) + coverHeight(it)">
+            <image v-if="it.coverUrl" class="cover-img" :src="it.coverUrl" mode="aspectFill" />
+            <text v-else class="cover-headline">{{ coverHeadline(it.title) }}</text>
+            <view class="cover-badge" :class="'u-' + it.unlockType">
+              {{ unlockLabel(it.unlockType) }}
+            </view>
           </view>
-          <view class="price-row">
-            <text class="price" :class="{ free: item.price === 0 }">
-              {{ item.price === 0 ? "免费" : "¥" + item.price }}
-            </text>
-            <text v-if="item.originPrice && item.originPrice > item.price" class="origin">
-              ¥{{ item.originPrice }}
-            </text>
-            <text class="sales">{{ formatSales(item.sales) }}人学过</text>
+          <view class="card-body">
+            <text class="card-title">{{ it.title }}</text>
+            <view class="card-foot">
+              <text class="pill" :class="'u-' + it.unlockType">
+                {{ unlockLabel(it.unlockType) }}
+              </text>
+              <text class="foot-num">{{ formatViews(it.views) }}人领</text>
+            </view>
           </view>
         </view>
       </view>
 
-      <view v-if="!filtered.length && !loading" class="empty">
-        <text class="empty-title">没有匹配的课程</text>
-        <text class="empty-sub">换个关键词，或者点上面的分类看看</text>
+      <view class="col">
+        <view
+          v-for="it in colRight"
+          :key="it.id"
+          class="card"
+          @click="openItem(it)"
+        >
+          <view class="card-cover" :style="coverStyle(it.cover) + coverHeight(it)">
+            <image v-if="it.coverUrl" class="cover-img" :src="it.coverUrl" mode="aspectFill" />
+            <text v-else class="cover-headline">{{ coverHeadline(it.title) }}</text>
+            <view class="cover-badge" :class="'u-' + it.unlockType">
+              {{ unlockLabel(it.unlockType) }}
+            </view>
+          </view>
+          <view class="card-body">
+            <text class="card-title">{{ it.title }}</text>
+            <view class="card-foot">
+              <text class="pill" :class="'u-' + it.unlockType">
+                {{ unlockLabel(it.unlockType) }}
+              </text>
+              <text class="foot-num">{{ formatViews(it.views) }}人领</text>
+            </view>
+          </view>
+        </view>
       </view>
+    </view>
+
+    <view v-if="!filtered.length && !loading" class="empty">
+      <text class="empty-title">这个分类还没有内容</text>
+      <text class="empty-sub">换个分类或清空搜索词看看</text>
     </view>
 
     <view class="footer-note">
-      课程由管理员统一维护，内容与链接以详情页为准。本站仅做信息聚合，不存储任何课程文件。
-    </view>
-
-    <!-- 详情弹层 -->
-    <view v-if="detail" class="mask" @click="detail = null">
-      <view class="sheet" @click.stop>
-        <view class="sheet-cover" :style="coverStyle(detail.cover)">
-          <text class="sheet-cover-text">{{ detail.title.slice(0, 1) }}</text>
-        </view>
-        <text class="sheet-title">{{ detail.title }}</text>
-        <view class="sheet-tags">
-          <text class="sheet-cat">{{ detail.category }}</text>
-          <text v-for="(t, i) in detail.tags" :key="i" class="tag">{{ t }}</text>
-        </view>
-        <text class="sheet-desc">{{ detail.desc || "暂无介绍" }}</text>
-        <view class="sheet-price-row">
-          <text class="price" :class="{ free: detail.price === 0 }">
-            {{ detail.price === 0 ? "免费" : "¥" + detail.price }}
-          </text>
-          <text v-if="detail.originPrice && detail.originPrice > detail.price" class="origin">
-            ¥{{ detail.originPrice }}
-          </text>
-          <text class="sales">{{ formatSales(detail.sales) }}人学过</text>
-        </view>
-        <view class="sheet-actions">
-          <view class="btn ghost" @click="detail = null">关闭</view>
-          <view class="btn primary" @click="onAction">{{ detail.link ? "复制领取链接" : "了解详情" }}</view>
-        </view>
-      </view>
+      全部内容免费领取，不需要付费。本站仅聚合网盘分享信息，不存储、不上传任何文件。
     </view>
   </view>
 </template>
@@ -129,24 +131,30 @@ import { computed, onMounted, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import { fetchCourses } from "../../api/courses";
 import {
+  coverHeadline,
   coverStyle,
   FALLBACK_CATEGORIES,
   FALLBACK_COURSES,
+  formatViews,
+  UNLOCK_LABEL,
+  UNLOCK_TABS,
   type CourseItem,
+  type UnlockType,
 } from "../../config/courses.data";
 import { useClientConfig } from "../../composables/useClientConfig";
 
 const ALL = "全部";
+const CACHE_KEY = "panhub.courses.cache";
 
 const { getEffectiveApiBase } = useClientConfig();
 
 const keyword = ref("");
+const activeUnlock = ref<UnlockType | "all">("all");
 const activeCat = ref(ALL);
 const categories = ref<string[]>([...FALLBACK_CATEGORIES]);
 const items = ref<CourseItem[]>([...FALLBACK_COURSES]);
 const source = ref<"remote" | "fallback">("fallback");
 const loading = ref(true);
-const detail = ref<CourseItem | null>(null);
 
 const catList = computed(() => [ALL, ...categories.value]);
 
@@ -157,64 +165,53 @@ const sourceLabel = computed(() =>
 const filtered = computed(() => {
   const kw = keyword.value.trim().toLowerCase();
   return items.value.filter((it) => {
+    if (activeUnlock.value !== "all" && it.unlockType !== activeUnlock.value) return false;
     if (activeCat.value !== ALL && it.category !== activeCat.value) return false;
     if (!kw) return true;
-    const hay = `${it.title} ${it.desc} ${it.tags.join(" ")} ${it.category}`.toLowerCase();
+    const hay = `${it.title} ${it.desc} ${(it.tags || []).join(" ")} ${it.category}`.toLowerCase();
     return hay.includes(kw);
   });
 });
 
-const banners = computed(() => {
-  const feat = items.value.filter((x) => x.featured);
-  return (feat.length ? feat : items.value).slice(0, 3);
-});
+/** 双列分配：按顺序奇偶分，保证两列数量接近 */
+const colLeft = computed(() => filtered.value.filter((_, i) => i % 2 === 0));
+const colRight = computed(() => filtered.value.filter((_, i) => i % 2 === 1));
 
-const showBanner = computed(
-  () => !keyword.value.trim() && activeCat.value === ALL && banners.value.length > 0
-);
+const HEIGHTS = [140, 168, 128, 152, 176, 134];
 
-function formatSales(n: number): string {
-  if (n >= 10000) return `${(n / 10000).toFixed(1)}万`;
-  return String(n || 0);
+/** 用 id 派生一个稳定的封面高度，做出瀑布流的错落感 */
+function coverHeight(it: CourseItem): string {
+  let h = 0;
+  for (let i = 0; i < it.id.length; i += 1) h = (h * 31 + it.id.charCodeAt(i)) % 997;
+  return `height:${HEIGHTS[h % HEIGHTS.length]}px;`;
 }
 
-function openDetail(item: CourseItem) {
-  detail.value = item;
+function unlockLabel(t: UnlockType): string {
+  return UNLOCK_LABEL[t] || "限时免费";
 }
 
-async function onAction() {
-  const item = detail.value;
-  if (!item) return;
-  if (item.link) {
-    uni.setClipboardData({
-      data: item.link,
-      success: () => {
-        uni.showToast({ title: "链接已复制", icon: "success" });
-        detail.value = null;
-      },
-    });
-    return;
-  }
-  uni.showModal({
-    title: item.title,
-    content: "该课程详情与领取方式正在接入，可先在「我的」页联系管理员获取。",
-    showCancel: false,
-    confirmText: "知道了",
+function openItem(it: CourseItem) {
+  uni.navigateTo({
+    url: `/pages/course/detail?id=${encodeURIComponent(it.id)}`,
   });
 }
 
 async function load() {
   loading.value = true;
   try {
-    const apiBase = getEffectiveApiBase();
-    const res = await fetchCourses(apiBase);
+    const res = await fetchCourses(getEffectiveApiBase());
     if (res.items.length) {
       items.value = res.items;
       categories.value = res.categories;
       source.value = res.source;
-      // 当前选中的分类若被后台删掉，回落到「全部」
       if (activeCat.value !== ALL && !res.categories.includes(activeCat.value)) {
         activeCat.value = ALL;
+      }
+      // 写一份缓存给详情页秒开用
+      try {
+        uni.setStorageSync(CACHE_KEY, res.items);
+      } catch {
+        /* 存储满了也不影响主流程 */
       }
     }
   } finally {
@@ -231,106 +228,112 @@ onShow(() => {
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #f3f4f9;
-  padding-bottom: 24px;
+  background: #f5f6fa;
+  padding-bottom: 20px;
 }
 
 /* 搜索 */
 .search-wrap {
-  padding: 12px 14px 8px;
+  padding: 10px 12px 6px;
   background: #ffffff;
 }
 .search-box {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 38px;
+  gap: 7px;
+  height: 36px;
   padding: 0 12px;
   background: #f3f4f9;
-  border-radius: 19px;
+  border-radius: 18px;
 }
 .search-icon {
-  font-size: 14px;
-  opacity: 0.6;
+  font-size: 13px;
+  opacity: 0.55;
 }
 .search-input {
   flex: 1;
-  font-size: 14px;
+  font-size: 13.5px;
   color: #1f2937;
 }
 .ph {
   color: #9ca3af;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 .search-clear {
-  font-size: 13px;
+  font-size: 12px;
   color: #9ca3af;
   padding: 4px;
 }
 
-/* 分类 */
+/* 解锁方式 tabs */
+.tabs {
+  background: #ffffff;
+  white-space: nowrap;
+}
+.tabs-inner {
+  display: flex;
+  padding: 4px 6px 8px;
+}
+.tab {
+  width: 20%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.tab-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+.tab.active .tab-icon {
+  transform: scale(1.06);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+.tab-emoji {
+  font-size: 17px;
+  line-height: 1;
+}
+.tab-label {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+.tab-label.on {
+  color: #111827;
+  font-weight: 700;
+}
+
+/* 内容分类 */
 .cats {
   background: #ffffff;
-  border-bottom: 1px solid #eef0f5;
+  border-bottom: 1px solid #f0f1f5;
   white-space: nowrap;
 }
 .cats-inner {
   display: flex;
-  padding: 4px 10px 10px;
+  padding: 0 10px 8px;
 }
 .cat {
-  padding: 6px 12px;
-  margin-right: 4px;
-  border-radius: 14px;
+  padding: 4px 9px;
+  margin-right: 2px;
+  border-radius: 11px;
   flex-shrink: 0;
 }
 .cat-text {
-  font-size: 13.5px;
-  color: #4b5563;
+  font-size: 12px;
+  color: #9ca3af;
 }
 .cat.active {
-  background: #e8f7ee;
+  background: #f3f4f9;
 }
 .cat.active .cat-text {
-  color: #07c160;
+  color: #374151;
   font-weight: 600;
-}
-
-/* 主推 */
-.banner-wrap {
-  padding: 12px 14px 0;
-}
-.banner {
-  height: 132px;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.banner-item {
-  height: 132px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 12px;
-}
-.banner-tag {
-  align-self: flex-start;
-  font-size: 11px;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.22);
-  padding: 2px 8px;
-  border-radius: 8px;
-}
-.banner-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.35;
-}
-.banner-sub {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.9);
 }
 
 /* 统计条 */
@@ -338,101 +341,141 @@ onShow(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px 8px;
+  padding: 10px 14px 6px;
 }
 .stat-text {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #374151;
   font-weight: 600;
 }
 .stat-hint {
-  font-size: 11.5px;
-  color: #9ca3af;
+  font-size: 11px;
+  color: #b0b4be;
 }
 
-/* 列表 */
-.list {
-  padding: 0 14px;
-}
-.card {
+/* 瀑布流 */
+.waterfall {
   display: flex;
-  gap: 12px;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
+  gap: 9px;
+  padding: 0 11px;
+  align-items: flex-start;
 }
-.cover {
-  width: 76px;
-  height: 76px;
+.col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+/* 卡片 */
+.card {
+  background: #ffffff;
   border-radius: 10px;
-  flex-shrink: 0;
+  overflow: hidden;
+}
+.card-cover {
+  position: relative;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
-.cover-text {
-  font-size: 28px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.92);
+.cover-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
-.meta {
-  flex: 1;
-  min-width: 0;
+.cover-headline {
+  font-size: 17px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.35;
+  text-align: center;
+  letter-spacing: 0.5px;
+  z-index: 1;
+}
+.cover-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 10px;
+  color: #ffffff;
+  padding: 3px 7px;
+  border-radius: 0 0 8px 0;
+  z-index: 2;
+}
+.cover-badge.u-free {
+  background: #ff8a00;
+}
+.cover-badge.u-ad {
+  background: #7c5cff;
+}
+.cover-badge.u-share {
+  background: #12b7f5;
+}
+.cover-badge.u-vip {
+  background: #ff5d8f;
+}
+
+.card-body {
+  padding: 8px 9px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
-.title {
-  font-size: 14px;
+.card-title {
+  font-size: 13px;
   font-weight: 600;
   color: #111827;
-  line-height: 1.35;
+  line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.tags {
+.card-foot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
 }
-.tag {
-  font-size: 10.5px;
-  color: #6b7280;
-  background: #f3f4f9;
+.pill {
+  font-size: 10px;
   padding: 2px 6px;
   border-radius: 4px;
+  flex-shrink: 0;
 }
-.price-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.price {
-  font-size: 16px;
-  font-weight: 700;
-  color: #ff4d4f;
-}
-.price.free {
+.pill.u-free {
   color: #07c160;
+  background: #e8f7ee;
 }
-.origin {
-  font-size: 11px;
-  color: #c0c4cc;
-  text-decoration: line-through;
+.pill.u-ad {
+  color: #7c5cff;
+  background: #f0edff;
 }
-.sales {
-  font-size: 11px;
-  color: #9ca3af;
-  margin-left: auto;
+.pill.u-share {
+  color: #0f9cd6;
+  background: #e6f6fd;
+}
+.pill.u-vip {
+  color: #ff4d7d;
+  background: #ffeaf0;
+}
+.foot-num {
+  font-size: 10px;
+  color: #b0b4be;
+  flex-shrink: 0;
 }
 
 /* 空态 */
 .empty {
-  padding: 48px 20px;
+  padding: 44px 20px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -448,100 +491,10 @@ onShow(() => {
 }
 
 .footer-note {
-  padding: 18px 20px 8px;
+  padding: 20px 22px 8px;
   font-size: 11px;
   color: #9ca3af;
-  line-height: 1.6;
-  text-align: center;
-}
-
-/* 详情弹层 */
-.mask {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: flex-end;
-  z-index: 99;
-}
-.sheet {
-  width: 100%;
-  background: #ffffff;
-  border-radius: 16px 16px 0 0;
-  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.sheet-cover {
-  align-self: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sheet-cover-text {
-  font-size: 24px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.92);
-}
-.sheet-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #111827;
-  text-align: center;
-  line-height: 1.4;
-}
-.sheet-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-}
-.sheet-cat {
-  font-size: 10.5px;
-  color: #07c160;
-  background: #e8f7ee;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-.sheet-desc {
-  font-size: 13px;
-  color: #4b5563;
   line-height: 1.65;
-}
-.sheet-price-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 4px 0;
-}
-.sheet-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 6px;
-}
-.btn {
-  flex: 1;
-  height: 42px;
-  border-radius: 21px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-}
-.btn.ghost {
-  background: #f3f4f9;
-  color: #6b7280;
-}
-.btn.primary {
-  background: #07c160;
-  color: #ffffff;
-  font-weight: 600;
+  text-align: center;
 }
 </style>
